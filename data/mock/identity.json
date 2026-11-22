@@ -19,6 +19,12 @@
       "name": "张晨",
       "role": "student",
       "student_scope": ["202210700001"]
+    },
+    "career_001": {
+      "id": "career_001",
+      "name": "就业指导中心-王老师",
+      "role": "career",
+      "student_scope": ["*"]
     }
   }
 }

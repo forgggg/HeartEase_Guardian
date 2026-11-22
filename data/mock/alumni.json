@@ -1,0 +1,517 @@
+{
+  "alumni": [
+    {
+      "id": "201610700001",
+      "name": "陈志远",
+      "gender": "男",
+      "major": "计算机科学与技术",
+      "degree": "本科",
+      "college": "计算机科学与工程学院",
+      "grad_year": "2020",
+      "gpa": 3.58,
+      "rank": "20/104",
+      "cet4": 536,
+      "cet6": 481,
+      "certificates": ["CET-4", "CET-6", "软件设计师（中级）"],
+      "skills": ["Java", "Spring Boot", "MySQL", "Redis", "Git"],
+      "projects": [
+        {
+          "title": "校园二手交易平台",
+          "org": "课程设计",
+          "bullets": [
+            {"text": "基于 Spring Boot + Vue 实现商品发布、检索与订单流程，覆盖 3 个学院 1200+ 注册用户", "source": "mock"}
+          ]
+        },
+        {
+          "title": "基于 RAG 的课程问答助手",
+          "org": "实验室项目",
+          "bullets": [
+            {"text": "构建向量检索 + 重排流程，答案命中率提升至 86%", "source": "mock"}
+          ]
+        }
+      ],
+      "internships": [
+        {
+          "title": "后端开发实习生",
+          "org": "长安数科有限公司",
+          "start": "2019.07",
+          "end": "2019.09",
+          "bullets": [
+            {"text": "承担企业门户订单模块开发，独立完成 5 个 REST 接口与对应单元测试", "source": "mock"}
+          ]
+        }
+      ],
+      "awards": ["校级一等奖学金"],
+      "destinations": [
+        {"type": "就业", "organization": "华为技术有限公司", "position": "Java 后端开发工程师", "city": "西安", "start": "2020.07", "end": ""},
+        {"type": "实习", "organization": "长安数科有限公司", "position": "后端开发实习生", "city": "西安", "start": "2019.07", "end": "2019.09"}
+      ],
+      "city": "西安",
+      "tags": ["后端开发", "Java", "数据库"],
+      "region_intent": "西北",
+      "note": ""
+    },
+    {
+      "id": "201610700002",
+      "name": "林晓萌",
+      "gender": "女",
+      "major": "计算机科学与技术",
+      "degree": "本科",
+      "college": "计算机科学与工程学院",
+      "grad_year": "2020",
+      "gpa": 3.41,
+      "rank": "42/104",
+      "cet4": 512,
+      "cet6": 0,
+      "certificates": ["CET-4", "蓝桥杯省赛二等奖"],
+      "skills": ["JavaScript", "Vue", "HTML", "Git"],
+      "projects": [
+        {
+          "title": "学生成绩分析看板",
+          "org": "院系勤工助学",
+          "bullets": [
+            {"text": "使用 ECharts 实现专业/班级/课程三维下钻，替代原有人工统计表格", "source": "mock"}
+          ]
+        }
+      ],
+      "internships": [],
+      "awards": [],
+      "destinations": [
+        {"type": "就业", "organization": "字节跳动", "position": "前端开发工程师", "city": "北京", "start": "2020.07", "end": ""}
+      ],
+      "city": "北京",
+      "tags": ["前端开发", "Vue"],
+      "region_intent": "华北",
+      "note": ""
+    },
+    {
+      "id": "201610700003",
+      "name": "王凯",
+      "gender": "男",
+      "major": "计算机科学与技术",
+      "degree": "本科",
+      "college": "计算机科学与工程学院",
+      "grad_year": "2020",
+      "gpa": 3.28,
+      "rank": "61/104",
+      "cet4": 496,
+      "cet6": 0,
+      "certificates": ["CET-4"],
+      "skills": ["Python", "MySQL", "Git"],
+      "projects": [],
+      "internships": [
+        {
+          "title": "测试开发实习生",
+          "org": "三秦信息技术有限公司",
+          "start": "2019.07",
+          "end": "2019.09",
+          "bullets": [
+            {"text": "编写 120 条接口自动化用例，回归耗时从 3 小时压缩到 25 分钟", "source": "mock"}
+          ]
+        }
+      ],
+      "awards": [],
+      "destinations": [
+        {"type": "就业", "organization": "中软国际", "position": "测试开发工程师", "city": "西安", "start": "2020.07", "end": ""},
+        {"type": "实习", "organization": "三秦信息技术有限公司", "position": "测试开发实习生", "city": "西安", "start": "2019.07", "end": "2019.09"}
+      ],
+      "city": "西安",
+      "tags": ["软件测试", "测试"],
+      "region_intent": "西北",
+      "note": ""
+    },
+    {
+      "id": "201610700004",
+      "name": "赵雨萱",
+      "gender": "女",
+      "major": "计算机科学与技术",
+      "degree": "本科",
+      "college": "计算机科学与工程学院",
+      "grad_year": "2020",
+      "gpa": 3.72,
+      "rank": "12/104",
+      "cet4": 551,
+      "cet6": 476,
+      "certificates": ["CET-4", "CET-6", "全国大学生数学建模竞赛省三等奖"],
+      "skills": ["Python", "MySQL", "Redis", "Git"],
+      "projects": [
+        {
+          "title": "学生成绩分析看板",
+          "org": "院系勤工助学",
+          "bullets": [
+            {"text": "清洗 4 个年级 2100 条成绩数据，输出挂科预警名单", "source": "mock"}
+          ]
+        }
+      ],
+      "internships": [
+        {
+          "title": "数据分析实习生",
+          "org": "秦岭软件技术有限公司",
+          "start": "2020.01",
+          "end": "2020.03",
+          "bullets": [
+            {"text": "使用 SQL 与 Python 清洗 8 万条运营数据，产出 4 份周报看板", "source": "mock"}
+          ]
+        }
+      ],
+      "awards": ["校级三好学生"],
+      "destinations": [
+        {"type": "就业", "organization": "阿里云计算有限公司", "position": "数据分析工程师", "city": "杭州", "start": "2020.07", "end": ""},
+        {"type": "实习", "organization": "秦岭软件技术有限公司", "position": "数据分析实习生", "city": "西安", "start": "2020.01", "end": "2020.03"}
+      ],
+      "city": "杭州",
+      "tags": ["数据工程", "Python", "数据分析"],
+      "region_intent": "华东",
+      "note": ""
+    },
+    {
+      "id": "201610700005",
+      "name": "孙国强",
+      "gender": "男",
+      "major": "计算机科学与技术",
+      "degree": "本科",
+      "college": "计算机科学与工程学院",
+      "grad_year": "2020",
+      "gpa": 3.15,
+      "rank": "77/104",
+      "cet4": 487,
+      "cet6": 0,
+      "certificates": ["CET-4"],
+      "skills": ["Linux", "MySQL", "Git"],
+      "projects": [],
+      "internships": [],
+      "awards": [],
+      "destinations": [
+        {"type": "就业", "organization": "中国移动通信集团河南有限公司", "position": "网络运维工程师", "city": "郑州", "start": "2020.07", "end": ""}
+      ],
+      "city": "郑州",
+      "tags": ["网络运维", "网络"],
+      "region_intent": "华中",
+      "note": ""
+    },
+    {
+      "id": "201710700006",
+      "name": "周俊杰",
+      "gender": "男",
+      "major": "软件工程",
+      "degree": "本科",
+      "college": "计算机科学与工程学院",
+      "grad_year": "2021",
+      "gpa": 3.63,
+      "rank": "15/112",
+      "cet4": 528,
+      "cet6": 452,
+      "certificates": ["CET-4", "CET-6", "软件设计师（中级）"],
+      "skills": ["Java", "Spring Boot", "MySQL", "Redis"],
+      "projects": [
+        {
+          "title": "分布式文件存储实验",
+          "org": "课程实验",
+          "bullets": [
+            {"text": "实现分片上传与一致性哈希，3 节点集群下 200MB 文件上传耗时降低 35%", "source": "mock"}
+          ]
+        }
+      ],
+      "internships": [],
+      "awards": ["优秀学生干部"],
+      "destinations": [
+        {"type": "就业", "organization": "腾讯科技（深圳）有限公司", "position": "后端开发工程师", "city": "深圳", "start": "2021.07", "end": ""}
+      ],
+      "city": "深圳",
+      "tags": ["后端开发", "Java", "数据库"],
+      "region_intent": "华南",
+      "note": ""
+    },
+    {
+      "id": "201710700007",
+      "name": "吴静怡",
+      "gender": "女",
+      "major": "软件工程",
+      "degree": "本科",
+      "college": "计算机科学与工程学院",
+      "grad_year": "2021",
+      "gpa": 3.35,
+      "rank": "51/112",
+      "cet4": 503,
+      "cet6": 0,
+      "certificates": ["CET-4"],
+      "skills": ["JavaScript", "Vue", "HTML", "Git"],
+      "projects": [],
+      "internships": [],
+      "awards": [],
+      "destinations": [
+        {"type": "就业", "organization": "美团", "position": "前端开发工程师", "city": "上海", "start": "2021.07", "end": ""}
+      ],
+      "city": "上海",
+      "tags": ["前端开发", "Vue"],
+      "region_intent": "华东",
+      "note": ""
+    },
+    {
+      "id": "201710700008",
+      "name": "郑浩然",
+      "gender": "男",
+      "major": "计算机科学与技术",
+      "degree": "本科",
+      "college": "计算机科学与工程学院",
+      "grad_year": "2021",
+      "gpa": 3.82,
+      "rank": "9/104",
+      "cet4": 568,
+      "cet6": 503,
+      "certificates": ["CET-4", "CET-6", "软件设计师（中级）", "蓝桥杯省赛二等奖"],
+      "skills": ["Java", "Python", "MySQL", "Redis"],
+      "projects": [
+        {
+          "title": "基于 RAG 的课程问答助手",
+          "org": "实验室项目",
+          "bullets": [
+            {"text": "接入 6 门专业课讲义共 320 页，答案命中率提升至 86%", "source": "mock"}
+          ]
+        }
+      ],
+      "internships": [],
+      "awards": ["校级一等奖学金"],
+      "destinations": [
+        {"type": "升学", "organization": "西安电子科技大学", "position": "计算机科学与技术（硕士）", "city": "西安", "start": "2021.09", "end": ""}
+      ],
+      "city": "西安",
+      "tags": ["升学", "后端开发", "Python"],
+      "region_intent": "西北",
+      "note": ""
+    },
+    {
+      "id": "201710700009",
+      "name": "陈思颖",
+      "gender": "女",
+      "major": "计算机科学与技术",
+      "degree": "本科",
+      "college": "计算机科学与工程学院",
+      "grad_year": "2021",
+      "gpa": 3.55,
+      "rank": "33/104",
+      "cet4": 518,
+      "cet6": 468,
+      "certificates": ["CET-4", "CET-6"],
+      "skills": ["Python", "MySQL", "Git"],
+      "projects": [],
+      "internships": [],
+      "awards": [],
+      "destinations": [
+        {"type": "升学", "organization": "西北工业大学", "position": "软件工程（硕士）", "city": "西安", "start": "2021.09", "end": ""}
+      ],
+      "city": "西安",
+      "tags": ["升学", "软件测试"],
+      "region_intent": "西北",
+      "note": ""
+    },
+    {
+      "id": "201710700010",
+      "name": "高鹏飞",
+      "gender": "男",
+      "major": "计算机科学与技术",
+      "degree": "本科",
+      "college": "计算机科学与工程学院",
+      "grad_year": "2021",
+      "gpa": 3.21,
+      "rank": "69/104",
+      "cet4": 481,
+      "cet6": 0,
+      "certificates": ["CET-4"],
+      "skills": ["Linux", "MySQL", "Git"],
+      "projects": [],
+      "internships": [],
+      "awards": [],
+      "destinations": [
+        {"type": "就业", "organization": "国家电网有限公司", "position": "信息运维岗", "city": "西安", "start": "2021.07", "end": ""}
+      ],
+      "city": "西安",
+      "tags": ["网络运维", "通信"],
+      "region_intent": "西北",
+      "note": ""
+    },
+    {
+      "id": "201810700011",
+      "name": "何子昂",
+      "gender": "男",
+      "major": "计算机科学与技术",
+      "degree": "本科",
+      "college": "计算机科学与工程学院",
+      "grad_year": "2022",
+      "gpa": 3.44,
+      "rank": "44/108",
+      "cet4": 536,
+      "cet6": 0,
+      "certificates": ["CET-4", "软件设计师（中级）"],
+      "skills": ["Java", "Spring Boot", "MySQL", "Docker"],
+      "projects": [],
+      "internships": [
+        {
+          "title": "后端开发实习生",
+          "org": "长安数科有限公司",
+          "start": "2021.07",
+          "end": "2021.09",
+          "bullets": [
+            {"text": "定位并修复慢查询 3 处，订单列表接口平均耗时由 800ms 降至 210ms", "source": "mock"}
+          ]
+        }
+      ],
+      "awards": ["社会实践先进个人"],
+      "destinations": [
+        {"type": "就业", "organization": "招商银行股份有限公司", "position": "金融科技（Java 开发）", "city": "成都", "start": "2022.07", "end": ""},
+        {"type": "实习", "organization": "长安数科有限公司", "position": "后端开发实习生", "city": "西安", "start": "2021.07", "end": "2021.09"}
+      ],
+      "city": "成都",
+      "tags": ["后端开发", "Java", "金融科技"],
+      "region_intent": "西南",
+      "note": ""
+    },
+    {
+      "id": "201810700012",
+      "name": "罗雅文",
+      "gender": "女",
+      "major": "电子信息工程",
+      "degree": "本科",
+      "college": "自动化与信息工程学院",
+      "grad_year": "2022",
+      "gpa": 3.3,
+      "rank": "48/120",
+      "cet4": 512,
+      "cet6": 0,
+      "certificates": ["CET-4"],
+      "skills": ["JavaScript", "Vue", "HTML"],
+      "projects": [],
+      "internships": [],
+      "awards": [],
+      "destinations": [
+        {"type": "就业", "organization": "小红书科技有限公司", "position": "前端开发工程师", "city": "上海", "start": "2022.07", "end": ""}
+      ],
+      "city": "上海",
+      "tags": ["前端开发", "Vue"],
+      "region_intent": "华东",
+      "note": ""
+    },
+    {
+      "id": "201810700013",
+      "name": "马天宇",
+      "gender": "男",
+      "major": "软件工程",
+      "degree": "本科",
+      "college": "计算机科学与工程学院",
+      "grad_year": "2022",
+      "gpa": 3.68,
+      "rank": "18/112",
+      "cet4": 548,
+      "cet6": 471,
+      "certificates": ["CET-4", "CET-6"],
+      "skills": ["Python", "MySQL", "Redis", "Git"],
+      "projects": [],
+      "internships": [
+        {
+          "title": "数据分析实习生",
+          "org": "秦岭软件技术有限公司",
+          "start": "2021.01",
+          "end": "2021.03",
+          "bullets": [
+            {"text": "搭建用户留存分层模型，定位 2 个高流失环节并推动改版", "source": "mock"}
+          ]
+        }
+      ],
+      "awards": ["校级三好学生"],
+      "destinations": [
+        {"type": "就业", "organization": "京东科技控股股份有限公司", "position": "数据分析工程师", "city": "武汉", "start": "2022.07", "end": ""},
+        {"type": "实习", "organization": "秦岭软件技术有限公司", "position": "数据分析实习生", "city": "西安", "start": "2021.01", "end": "2021.03"}
+      ],
+      "city": "武汉",
+      "tags": ["数据工程", "Python", "数据分析"],
+      "region_intent": "华中",
+      "note": ""
+    },
+    {
+      "id": "201810700014",
+      "name": "唐可欣",
+      "gender": "女",
+      "major": "计算机科学与技术",
+      "degree": "本科",
+      "college": "计算机科学与工程学院",
+      "grad_year": "2022",
+      "gpa": 3.38,
+      "rank": "57/108",
+      "cet4": 504,
+      "cet6": 0,
+      "certificates": ["CET-4"],
+      "skills": ["Python", "MySQL", "Git"],
+      "projects": [],
+      "internships": [
+        {
+          "title": "测试开发实习生",
+          "org": "三秦信息技术有限公司",
+          "start": "2021.07",
+          "end": "2021.09",
+          "bullets": [
+            {"text": "复现并跟踪 17 个线上缺陷，推动 3 个高危问题在发版前修复", "source": "mock"}
+          ]
+        }
+      ],
+      "awards": [],
+      "destinations": [
+        {"type": "就业", "organization": "中兴通讯股份有限公司", "position": "测试工程师", "city": "西安", "start": "2022.07", "end": ""},
+        {"type": "实习", "organization": "三秦信息技术有限公司", "position": "测试开发实习生", "city": "西安", "start": "2021.07", "end": "2021.09"}
+      ],
+      "city": "西安",
+      "tags": ["软件测试", "通信"],
+      "region_intent": "西北",
+      "note": ""
+    },
+    {
+      "id": "201810700015",
+      "name": "石嘉伟",
+      "gender": "男",
+      "major": "计算机科学与技术",
+      "degree": "本科",
+      "college": "计算机科学与工程学院",
+      "grad_year": "2022",
+      "gpa": 3.51,
+      "rank": "39/108",
+      "cet4": 519,
+      "cet6": 0,
+      "certificates": ["CET-4"],
+      "skills": ["Linux", "MySQL", "Git"],
+      "projects": [],
+      "internships": [],
+      "awards": [],
+      "destinations": [
+        {"type": "升学", "organization": "重庆大学", "position": "网络空间安全（硕士）", "city": "重庆", "start": "2022.09", "end": ""}
+      ],
+      "city": "重庆",
+      "tags": ["升学", "网络运维", "网络"],
+      "region_intent": "西南",
+      "note": ""
+    },
+    {
+      "id": "201810700016",
+      "name": "韩梦琪",
+      "gender": "女",
+      "major": "网络工程",
+      "degree": "本科",
+      "college": "计算机科学与工程学院",
+      "grad_year": "2022",
+      "gpa": 3.29,
+      "rank": "52/108",
+      "cet4": 493,
+      "cet6": 0,
+      "certificates": ["CET-4"],
+      "skills": ["Java", "Spring Boot", "MySQL"],
+      "projects": [],
+      "internships": [],
+      "awards": [],
+      "destinations": [
+        {"type": "就业", "organization": "陕西省农村信用社联合社", "position": "科技部系统开发岗", "city": "西安", "start": "2022.07", "end": ""}
+      ],
+      "city": "西安",
+      "tags": ["后端开发", "Java", "国企"],
+      "region_intent": "西北",
+      "note": ""
+    }
+  ]
+}

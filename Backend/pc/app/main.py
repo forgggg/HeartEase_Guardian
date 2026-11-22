@@ -22,6 +22,10 @@ logger = logging.getLogger(__name__)
 async def lifespan(_: FastAPI):
     current = settings()
     load_mock()  # 坏 mock 文件在启动时直接失败
+    # 模块1 · 历届学生信息（本次新增）：坏 alumni.json 同样在启动时直接失败
+    from .alumni.data import load as load_alumni
+
+    load_alumni()
     if current.data_mode not in {"auto", "real", "mock"}:
         raise RuntimeError(f"DATA_MODE 非法：{current.data_mode}")
     if current.app_env == "prod" and current.identity_mode == "mock":
@@ -45,12 +49,17 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="鹏程 · 就业指导模块2（简历优化）",
-    version="0.3.0",
-    description="5.1 简历撰写 + 5.2 简历修改。默认不调用模型；身份通过 X-User-Id 传入。",
+    title="鹏程 · 就业指导模块",
+    version="0.4.0",
+    description=(
+        "模块1 就业研判（4.1 历届学生信息查询与相似案例匹配）"
+        " + 模块2 简历优化（5.1 简历撰写 + 5.2 简历修改）。"
+        "默认不调用模型；身份通过 X-User-Id 传入。"
+    ),
     lifespan=lifespan,
     openapi_tags=[
         {"name": "学生", "description": "学生检索与画像（字段级来源：db/mock）"},
+        {"name": "历届学生", "description": "模块1 · 4.1：历届学生知识库检索、录入维护、相似案例匹配"},
         {"name": "简历撰写", "description": "5.1 生成、编辑、版本、导出"},
         {"name": "简历修改", "description": "5.2 上传诊断、逐条建议、采纳/驳回"},
         {"name": "导出", "description": "docx / pdf"},
