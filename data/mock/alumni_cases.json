@@ -1,0 +1,3625 @@
+[
+  {
+    "case_id": "alumni_2023_001",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.44,
+      "skill_ids": [
+        "java",
+        "spring_boot",
+        "mysql",
+        "redis",
+        "git"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_backend",
+        "database"
+      ],
+      "internship_tags": [
+        "web_backend"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "backend_java",
+      "job_title": "Java 开发工程师",
+      "company_id": "company_01",
+      "organization": "岚栈云桥科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2023-07-09"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_001"
+    }
+  },
+  {
+    "case_id": "alumni_2023_002",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.1,
+      "skill_ids": [
+        "css",
+        "git",
+        "javascript",
+        "typescript",
+        "vue"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_ui",
+        "frontend_integration"
+      ],
+      "internship_tags": [
+        "web_ui"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "frontend_web",
+      "job_title": "Web 前端开发工程师",
+      "company_id": "company_02",
+      "organization": "榫云程数信息技术有限公司",
+      "city_id": "610100",
+      "observed_on": "2023-07-10"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_002"
+    }
+  },
+  {
+    "case_id": "alumni_2023_003",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.82,
+      "skill_ids": [
+        "postman",
+        "pytest",
+        "python"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "qa_automation",
+      "job_title": "自动化测试工程师",
+      "company_id": "company_03",
+      "organization": "桐序科联软件有限公司",
+      "city_id": "510100",
+      "observed_on": "2023-07-11"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_003"
+    }
+  },
+  {
+    "case_id": "alumni_2023_004",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.38,
+      "skill_ids": [
+        "etl",
+        "python",
+        "spark",
+        "sql"
+      ],
+      "certificate_ids": [
+        "cet4",
+        "cet6"
+      ],
+      "project_tags": [
+        "data_pipeline"
+      ],
+      "internship_tags": [
+        "data_pipeline"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "data_engineering",
+      "job_title": "数据开发工程师",
+      "company_id": "company_04",
+      "organization": "禾境远帆数字科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2023-07-12"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_004"
+    }
+  },
+  {
+    "case_id": "alumni_2023_005",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.22,
+      "skill_ids": [
+        "docker",
+        "kubernetes",
+        "linux"
+      ],
+      "certificate_ids": [],
+      "project_tags": [
+        "service_deploy",
+        "monitoring"
+      ],
+      "internship_tags": [
+        "service_deploy"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "ops_cloud",
+      "job_title": "云平台运维工程师",
+      "company_id": "company_05",
+      "organization": "陶川格讯软件有限公司",
+      "city_id": "610400",
+      "observed_on": "2023-07-13"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_005"
+    }
+  },
+  {
+    "case_id": "alumni_2023_006",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.14,
+      "skill_ids": [
+        "linux",
+        "log_analysis",
+        "networking"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "security_ops",
+        "network_ops"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "security_engineering",
+      "job_title": "安全运维工程师",
+      "company_id": "company_06",
+      "organization": "橡桥维度科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2023-07-14"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_006"
+    }
+  },
+  {
+    "case_id": "alumni_2023_007",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.0,
+      "skill_ids": [
+        "java",
+        "mysql",
+        "spring_boot"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_backend",
+        "database"
+      ],
+      "internship_tags": [
+        "web_backend"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "backend_java",
+      "job_title": "Java 开发工程师",
+      "company_id": "company_07",
+      "organization": "鹤屿澄算科技有限公司",
+      "city_id": "510100",
+      "observed_on": "2023-07-15"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_007"
+    }
+  },
+  {
+    "case_id": "alumni_2023_008",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 2.91,
+      "skill_ids": [
+        "git",
+        "javascript",
+        "typescript",
+        "vue"
+      ],
+      "certificate_ids": [
+        "cet4",
+        "cet6"
+      ],
+      "project_tags": [
+        "web_ui"
+      ],
+      "internship_tags": [
+        "web_ui"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "frontend_web",
+      "job_title": "Web 前端开发工程师",
+      "company_id": "company_08",
+      "organization": "杉渡融栈云计算有限公司",
+      "city_id": "410100",
+      "observed_on": "2023-07-16"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_008"
+    }
+  },
+  {
+    "case_id": "alumni_2023_009",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.32,
+      "skill_ids": [
+        "playwright",
+        "pytest",
+        "python"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "qa_automation",
+      "job_title": "自动化测试工程师",
+      "company_id": "company_09",
+      "organization": "稻汀叠影软件有限公司",
+      "city_id": "330100",
+      "observed_on": "2023-07-17"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_009"
+    }
+  },
+  {
+    "case_id": "alumni_2023_010",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.02,
+      "skill_ids": [
+        "etl",
+        "pandas",
+        "python",
+        "spark",
+        "sql"
+      ],
+      "certificate_ids": [],
+      "project_tags": [
+        "data_pipeline",
+        "data_quality"
+      ],
+      "internship_tags": [
+        "data_pipeline"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "data_engineering",
+      "job_title": "数据开发工程师",
+      "company_id": "company_10",
+      "organization": "苔原刻度信息技术有限公司",
+      "city_id": "440300",
+      "observed_on": "2023-07-18"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_010"
+    }
+  },
+  {
+    "case_id": "alumni_2023_011",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.15,
+      "skill_ids": [
+        "docker",
+        "kubernetes",
+        "linux",
+        "networking",
+        "prometheus",
+        "shell"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "service_deploy",
+        "monitoring"
+      ],
+      "internship_tags": [
+        "service_deploy"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "ops_cloud",
+      "job_title": "云平台运维工程师",
+      "company_id": "company_11",
+      "organization": "檬舟矩元科技有限公司",
+      "city_id": "610300",
+      "observed_on": "2023-07-19"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_011"
+    }
+  },
+  {
+    "case_id": "alumni_2023_012",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 2.89,
+      "skill_ids": [
+        "linux",
+        "log_analysis",
+        "networking",
+        "python"
+      ],
+      "certificate_ids": [
+        "cet4",
+        "cet6"
+      ],
+      "project_tags": [
+        "security_ops"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "security_engineering",
+      "job_title": "安全运维工程师",
+      "company_id": "company_12",
+      "organization": "芦汀观澜云服务有限公司",
+      "city_id": "610100",
+      "observed_on": "2023-07-20"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_012"
+    }
+  },
+  {
+    "case_id": "alumni_2023_013",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.79,
+      "skill_ids": [
+        "git",
+        "java",
+        "mysql",
+        "spring_boot"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_backend",
+        "database"
+      ],
+      "internship_tags": [
+        "web_backend"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "backend_java",
+      "job_title": "Java 开发工程师",
+      "company_id": "company_01",
+      "organization": "岚栈云桥科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2023-07-21"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_013"
+    }
+  },
+  {
+    "case_id": "alumni_2023_014",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.51,
+      "skill_ids": [
+        "css",
+        "javascript",
+        "typescript",
+        "vue"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_ui",
+        "frontend_integration"
+      ],
+      "internship_tags": [
+        "web_ui"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "frontend_web",
+      "job_title": "Web 前端开发工程师",
+      "company_id": "company_02",
+      "organization": "榫云程数信息技术有限公司",
+      "city_id": "610100",
+      "observed_on": "2023-07-08"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_014"
+    }
+  },
+  {
+    "case_id": "alumni_2023_015",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.11,
+      "skill_ids": [
+        "git",
+        "pytest",
+        "python"
+      ],
+      "certificate_ids": [],
+      "project_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "qa_automation",
+      "job_title": "自动化测试工程师",
+      "company_id": "company_03",
+      "organization": "桐序科联软件有限公司",
+      "city_id": "510100",
+      "observed_on": "2023-07-09"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_015"
+    }
+  },
+  {
+    "case_id": "alumni_2023_016",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.49,
+      "skill_ids": [
+        "etl",
+        "python",
+        "sql"
+      ],
+      "certificate_ids": [
+        "cet4",
+        "cet6"
+      ],
+      "project_tags": [
+        "data_pipeline"
+      ],
+      "internship_tags": [
+        "data_pipeline"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "data_engineering",
+      "job_title": "数据开发工程师",
+      "company_id": "company_04",
+      "organization": "禾境远帆数字科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2023-07-10"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_016"
+    }
+  },
+  {
+    "case_id": "alumni_2023_017",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.61,
+      "skill_ids": [
+        "docker",
+        "kubernetes",
+        "linux",
+        "shell"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "service_deploy",
+        "monitoring"
+      ],
+      "internship_tags": [
+        "service_deploy"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "ops_cloud",
+      "job_title": "云平台运维工程师",
+      "company_id": "company_05",
+      "organization": "陶川格讯软件有限公司",
+      "city_id": "610400",
+      "observed_on": "2023-07-11"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_017"
+    }
+  },
+  {
+    "case_id": "alumni_2023_018",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.63,
+      "skill_ids": [
+        "linux",
+        "log_analysis",
+        "python"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "security_ops",
+        "network_ops"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "security_engineering",
+      "job_title": "安全运维工程师",
+      "company_id": "company_06",
+      "organization": "橡桥维度科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2023-07-12"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_018"
+    }
+  },
+  {
+    "case_id": "alumni_2023_019",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 2.88,
+      "skill_ids": [
+        "git",
+        "java",
+        "mysql",
+        "redis",
+        "spring_boot"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_backend",
+        "database"
+      ],
+      "internship_tags": [
+        "web_backend"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "backend_java",
+      "job_title": "Java 开发工程师",
+      "company_id": "company_07",
+      "organization": "鹤屿澄算科技有限公司",
+      "city_id": "510100",
+      "observed_on": "2023-07-13"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_019"
+    }
+  },
+  {
+    "case_id": "alumni_2023_020",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.06,
+      "skill_ids": [
+        "css",
+        "git",
+        "javascript",
+        "typescript",
+        "vue"
+      ],
+      "certificate_ids": [
+        "cet6"
+      ],
+      "project_tags": [
+        "web_ui"
+      ],
+      "internship_tags": [
+        "web_ui"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "frontend_web",
+      "job_title": "Web 前端开发工程师",
+      "company_id": "company_08",
+      "organization": "杉渡融栈云计算有限公司",
+      "city_id": "410100",
+      "observed_on": "2023-07-14"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_020"
+    }
+  },
+  {
+    "case_id": "alumni_2023_021",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.57,
+      "skill_ids": [
+        "playwright",
+        "pytest",
+        "python"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "qa_automation",
+      "job_title": "自动化测试工程师",
+      "company_id": "company_09",
+      "organization": "稻汀叠影软件有限公司",
+      "city_id": "330100",
+      "observed_on": "2023-07-15"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_021"
+    }
+  },
+  {
+    "case_id": "alumni_2023_022",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-04-15",
+      "gpa": 3.05,
+      "skill_ids": [
+        "etl",
+        "pandas",
+        "python",
+        "spark",
+        "sql"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "data_pipeline",
+        "data_quality"
+      ],
+      "internship_tags": [
+        "data_pipeline"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "data_engineering",
+      "job_title": "数据开发工程师",
+      "company_id": "company_10",
+      "organization": "苔原刻度信息技术有限公司",
+      "city_id": "440300",
+      "observed_on": "2023-07-16"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_022"
+    }
+  },
+  {
+    "case_id": "alumni_2023_023",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2022-05-31",
+      "gpa": 3.64,
+      "skill_ids": [
+        "git",
+        "java",
+        "mysql",
+        "redis",
+        "spring_boot"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_backend",
+        "database"
+      ],
+      "internship_tags": [
+        "web_backend"
+      ]
+    },
+    "outcome": {
+      "type": "internship",
+      "role_id": "backend_java",
+      "job_title": "Java 开发实习生",
+      "company_id": "company_11",
+      "organization": "檬舟矩元科技有限公司",
+      "city_id": "610300",
+      "observed_on": "2022-07-17"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_023"
+    }
+  },
+  {
+    "case_id": "alumni_2023_024",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2022-05-31",
+      "gpa": 3.8,
+      "skill_ids": [
+        "css",
+        "javascript",
+        "typescript"
+      ],
+      "certificate_ids": [
+        "cet4",
+        "cet6"
+      ],
+      "project_tags": [
+        "web_ui"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "internship",
+      "role_id": "frontend_web",
+      "job_title": "Web 前端开发实习生",
+      "company_id": "company_12",
+      "organization": "芦汀观澜云服务有限公司",
+      "city_id": "610100",
+      "observed_on": "2022-07-18"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_024"
+    }
+  },
+  {
+    "case_id": "alumni_2023_025",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2022-05-31",
+      "gpa": 3.04,
+      "skill_ids": [
+        "git",
+        "playwright",
+        "pytest",
+        "python"
+      ],
+      "certificate_ids": [],
+      "project_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "internship_tags": [
+        "functional_testing"
+      ]
+    },
+    "outcome": {
+      "type": "internship",
+      "role_id": "qa_automation",
+      "job_title": "自动化测试实习生",
+      "company_id": "company_01",
+      "organization": "岚栈云桥科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2022-07-19"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_025"
+    }
+  },
+  {
+    "case_id": "alumni_2023_026",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2022-05-31",
+      "gpa": 3.44,
+      "skill_ids": [
+        "etl",
+        "pandas",
+        "python",
+        "sql"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "data_pipeline",
+        "data_quality"
+      ],
+      "internship_tags": [
+        "data_pipeline"
+      ]
+    },
+    "outcome": {
+      "type": "internship",
+      "role_id": "data_engineering",
+      "job_title": "数据开发实习生",
+      "company_id": "company_02",
+      "organization": "榫云程数信息技术有限公司",
+      "city_id": "610100",
+      "observed_on": "2022-07-20"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_026"
+    }
+  },
+  {
+    "case_id": "alumni_2023_027",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2022-05-31",
+      "gpa": 2.89,
+      "skill_ids": [
+        "docker",
+        "kubernetes",
+        "linux",
+        "networking",
+        "prometheus",
+        "shell"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "service_deploy",
+        "monitoring"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "internship",
+      "role_id": "ops_cloud",
+      "job_title": "云平台运维实习生",
+      "company_id": "company_03",
+      "organization": "桐序科联软件有限公司",
+      "city_id": "510100",
+      "observed_on": "2022-07-21"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_027"
+    }
+  },
+  {
+    "case_id": "alumni_2023_028",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-02-28",
+      "gpa": 2.96,
+      "skill_ids": [
+        "docker",
+        "kubernetes",
+        "linux",
+        "networking",
+        "prometheus",
+        "shell"
+      ],
+      "certificate_ids": [
+        "cet4",
+        "cet6"
+      ],
+      "project_tags": [
+        "service_deploy"
+      ],
+      "internship_tags": [
+        "service_deploy"
+      ]
+    },
+    "outcome": {
+      "type": "further_study",
+      "role_id": null,
+      "job_title": null,
+      "company_id": null,
+      "organization": "沐川工科大学",
+      "city_id": "610100",
+      "observed_on": "2023-09-12",
+      "study_degree_id": "master",
+      "study_field": "软件工程"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_028"
+    }
+  },
+  {
+    "case_id": "alumni_2023_029",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-02-28",
+      "gpa": 2.89,
+      "skill_ids": [
+        "linux",
+        "log_analysis",
+        "networking"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "security_ops",
+        "network_ops"
+      ],
+      "internship_tags": [
+        "security_ops"
+      ]
+    },
+    "outcome": {
+      "type": "further_study",
+      "role_id": null,
+      "job_title": null,
+      "company_id": null,
+      "organization": "岚汇工程大学",
+      "city_id": "510100",
+      "observed_on": "2023-09-13",
+      "study_degree_id": "master",
+      "study_field": "网络空间安全"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_029"
+    }
+  },
+  {
+    "case_id": "alumni_2023_030",
+    "graduation_year": 2023,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-02-28",
+      "gpa": 3.73,
+      "skill_ids": [
+        "git",
+        "java",
+        "redis",
+        "spring_boot"
+      ],
+      "certificate_ids": [],
+      "project_tags": [
+        "web_backend",
+        "database"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "further_study",
+      "role_id": null,
+      "job_title": null,
+      "company_id": null,
+      "organization": "望沅理工大学",
+      "city_id": "440300",
+      "observed_on": "2023-09-14",
+      "study_degree_id": "master",
+      "study_field": "计算机技术"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2023_030"
+    }
+  },
+  {
+    "case_id": "alumni_2024_001",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 2.92,
+      "skill_ids": [
+        "java",
+        "spring_boot",
+        "mysql",
+        "redis",
+        "git"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_backend",
+        "database"
+      ],
+      "internship_tags": [
+        "web_backend"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "backend_java",
+      "job_title": "Java 开发工程师",
+      "company_id": "company_02",
+      "organization": "榫云程数信息技术有限公司",
+      "city_id": "610100",
+      "observed_on": "2024-07-09"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_001"
+    }
+  },
+  {
+    "case_id": "alumni_2024_002",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 3.81,
+      "skill_ids": [
+        "css",
+        "git",
+        "javascript",
+        "typescript",
+        "vue"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_ui",
+        "frontend_integration"
+      ],
+      "internship_tags": [
+        "web_ui"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "frontend_web",
+      "job_title": "Web 前端开发工程师",
+      "company_id": "company_03",
+      "organization": "桐序科联软件有限公司",
+      "city_id": "510100",
+      "observed_on": "2024-07-10"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_002"
+    }
+  },
+  {
+    "case_id": "alumni_2024_003",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 3.04,
+      "skill_ids": [
+        "git",
+        "playwright",
+        "postman",
+        "pytest",
+        "python"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "qa_automation",
+      "job_title": "自动化测试工程师",
+      "company_id": "company_04",
+      "organization": "禾境远帆数字科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2024-07-11"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_003"
+    }
+  },
+  {
+    "case_id": "alumni_2024_004",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 2.87,
+      "skill_ids": [
+        "etl",
+        "python",
+        "sql"
+      ],
+      "certificate_ids": [
+        "cet4",
+        "cet6"
+      ],
+      "project_tags": [
+        "data_pipeline"
+      ],
+      "internship_tags": [
+        "data_pipeline"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "data_engineering",
+      "job_title": "数据开发工程师",
+      "company_id": "company_05",
+      "organization": "陶川格讯软件有限公司",
+      "city_id": "610400",
+      "observed_on": "2024-07-12"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_004"
+    }
+  },
+  {
+    "case_id": "alumni_2024_005",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 3.53,
+      "skill_ids": [
+        "docker",
+        "linux",
+        "prometheus",
+        "shell"
+      ],
+      "certificate_ids": [],
+      "project_tags": [
+        "service_deploy",
+        "monitoring"
+      ],
+      "internship_tags": [
+        "service_deploy"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "ops_cloud",
+      "job_title": "云平台运维工程师",
+      "company_id": "company_06",
+      "organization": "橡桥维度科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2024-07-13"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_005"
+    }
+  },
+  {
+    "case_id": "alumni_2024_006",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 3.04,
+      "skill_ids": [
+        "linux",
+        "log_analysis",
+        "python"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "security_ops",
+        "network_ops"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "security_engineering",
+      "job_title": "安全运维工程师",
+      "company_id": "company_07",
+      "organization": "鹤屿澄算科技有限公司",
+      "city_id": "510100",
+      "observed_on": "2024-07-14"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_006"
+    }
+  },
+  {
+    "case_id": "alumni_2024_007",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 3.14,
+      "skill_ids": [
+        "java",
+        "mysql",
+        "spring_boot"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_backend",
+        "database"
+      ],
+      "internship_tags": [
+        "web_backend"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "backend_java",
+      "job_title": "Java 开发工程师",
+      "company_id": "company_08",
+      "organization": "杉渡融栈云计算有限公司",
+      "city_id": "410100",
+      "observed_on": "2024-07-15"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_007"
+    }
+  },
+  {
+    "case_id": "alumni_2024_008",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 3.0,
+      "skill_ids": [
+        "css",
+        "git",
+        "javascript",
+        "typescript",
+        "vue"
+      ],
+      "certificate_ids": [
+        "cet4",
+        "cet6"
+      ],
+      "project_tags": [
+        "web_ui"
+      ],
+      "internship_tags": [
+        "web_ui"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "frontend_web",
+      "job_title": "Web 前端开发工程师",
+      "company_id": "company_09",
+      "organization": "稻汀叠影软件有限公司",
+      "city_id": "330100",
+      "observed_on": "2024-07-16"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_008"
+    }
+  },
+  {
+    "case_id": "alumni_2024_009",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 2.94,
+      "skill_ids": [
+        "postman",
+        "pytest",
+        "python"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "qa_automation",
+      "job_title": "自动化测试工程师",
+      "company_id": "company_10",
+      "organization": "苔原刻度信息技术有限公司",
+      "city_id": "440300",
+      "observed_on": "2024-07-17"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_009"
+    }
+  },
+  {
+    "case_id": "alumni_2024_010",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 3.49,
+      "skill_ids": [
+        "etl",
+        "python",
+        "sql"
+      ],
+      "certificate_ids": [],
+      "project_tags": [
+        "data_pipeline",
+        "data_quality"
+      ],
+      "internship_tags": [
+        "data_pipeline"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "data_engineering",
+      "job_title": "数据开发工程师",
+      "company_id": "company_11",
+      "organization": "檬舟矩元科技有限公司",
+      "city_id": "610300",
+      "observed_on": "2024-07-18"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_010"
+    }
+  },
+  {
+    "case_id": "alumni_2024_011",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 2.97,
+      "skill_ids": [
+        "docker",
+        "kubernetes",
+        "linux",
+        "networking",
+        "prometheus",
+        "shell"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "service_deploy",
+        "monitoring"
+      ],
+      "internship_tags": [
+        "service_deploy"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "ops_cloud",
+      "job_title": "云平台运维工程师",
+      "company_id": "company_12",
+      "organization": "芦汀观澜云服务有限公司",
+      "city_id": "610100",
+      "observed_on": "2024-07-19"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_011"
+    }
+  },
+  {
+    "case_id": "alumni_2024_012",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 3.46,
+      "skill_ids": [
+        "linux",
+        "log_analysis",
+        "networking"
+      ],
+      "certificate_ids": [
+        "cet4",
+        "cet6"
+      ],
+      "project_tags": [
+        "security_ops"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "security_engineering",
+      "job_title": "安全运维工程师",
+      "company_id": "company_01",
+      "organization": "岚栈云桥科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2024-07-20"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_012"
+    }
+  },
+  {
+    "case_id": "alumni_2024_013",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 3.65,
+      "skill_ids": [
+        "git",
+        "java",
+        "mysql",
+        "redis",
+        "spring_boot"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_backend",
+        "database"
+      ],
+      "internship_tags": [
+        "web_backend"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "backend_java",
+      "job_title": "Java 开发工程师",
+      "company_id": "company_02",
+      "organization": "榫云程数信息技术有限公司",
+      "city_id": "610100",
+      "observed_on": "2024-07-21"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_013"
+    }
+  },
+  {
+    "case_id": "alumni_2024_014",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 2.94,
+      "skill_ids": [
+        "git",
+        "javascript",
+        "typescript",
+        "vue"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_ui",
+        "frontend_integration"
+      ],
+      "internship_tags": [
+        "web_ui"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "frontend_web",
+      "job_title": "Web 前端开发工程师",
+      "company_id": "company_03",
+      "organization": "桐序科联软件有限公司",
+      "city_id": "510100",
+      "observed_on": "2024-07-08"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_014"
+    }
+  },
+  {
+    "case_id": "alumni_2024_015",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 3.83,
+      "skill_ids": [
+        "git",
+        "pytest",
+        "python"
+      ],
+      "certificate_ids": [],
+      "project_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "qa_automation",
+      "job_title": "自动化测试工程师",
+      "company_id": "company_04",
+      "organization": "禾境远帆数字科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2024-07-09"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_015"
+    }
+  },
+  {
+    "case_id": "alumni_2024_016",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 3.84,
+      "skill_ids": [
+        "etl",
+        "pandas",
+        "python",
+        "sql"
+      ],
+      "certificate_ids": [
+        "cet4",
+        "cet6"
+      ],
+      "project_tags": [
+        "data_pipeline"
+      ],
+      "internship_tags": [
+        "data_pipeline"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "data_engineering",
+      "job_title": "数据开发工程师",
+      "company_id": "company_05",
+      "organization": "陶川格讯软件有限公司",
+      "city_id": "610400",
+      "observed_on": "2024-07-10"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_016"
+    }
+  },
+  {
+    "case_id": "alumni_2024_017",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 3.5,
+      "skill_ids": [
+        "docker",
+        "linux",
+        "networking",
+        "prometheus"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "service_deploy",
+        "monitoring"
+      ],
+      "internship_tags": [
+        "service_deploy"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "ops_cloud",
+      "job_title": "云平台运维工程师",
+      "company_id": "company_06",
+      "organization": "橡桥维度科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2024-07-11"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_017"
+    }
+  },
+  {
+    "case_id": "alumni_2024_018",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 3.42,
+      "skill_ids": [
+        "linux",
+        "log_analysis",
+        "networking"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "security_ops",
+        "network_ops"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "security_engineering",
+      "job_title": "安全运维工程师",
+      "company_id": "company_07",
+      "organization": "鹤屿澄算科技有限公司",
+      "city_id": "510100",
+      "observed_on": "2024-07-12"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_018"
+    }
+  },
+  {
+    "case_id": "alumni_2024_019",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 3.38,
+      "skill_ids": [
+        "git",
+        "java",
+        "redis",
+        "spring_boot"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_backend",
+        "database"
+      ],
+      "internship_tags": [
+        "web_backend"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "backend_java",
+      "job_title": "Java 开发工程师",
+      "company_id": "company_08",
+      "organization": "杉渡融栈云计算有限公司",
+      "city_id": "410100",
+      "observed_on": "2024-07-13"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_019"
+    }
+  },
+  {
+    "case_id": "alumni_2024_020",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 3.56,
+      "skill_ids": [
+        "css",
+        "git",
+        "javascript",
+        "typescript",
+        "vue"
+      ],
+      "certificate_ids": [
+        "cet6"
+      ],
+      "project_tags": [
+        "web_ui"
+      ],
+      "internship_tags": [
+        "web_ui"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "frontend_web",
+      "job_title": "Web 前端开发工程师",
+      "company_id": "company_09",
+      "organization": "稻汀叠影软件有限公司",
+      "city_id": "330100",
+      "observed_on": "2024-07-14"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_020"
+    }
+  },
+  {
+    "case_id": "alumni_2024_021",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 3.31,
+      "skill_ids": [
+        "git",
+        "playwright",
+        "postman",
+        "pytest",
+        "python"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "qa_automation",
+      "job_title": "自动化测试工程师",
+      "company_id": "company_10",
+      "organization": "苔原刻度信息技术有限公司",
+      "city_id": "440300",
+      "observed_on": "2024-07-15"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_021"
+    }
+  },
+  {
+    "case_id": "alumni_2024_022",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-04-15",
+      "gpa": 2.95,
+      "skill_ids": [
+        "etl",
+        "pandas",
+        "python",
+        "spark",
+        "sql"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "data_pipeline",
+        "data_quality"
+      ],
+      "internship_tags": [
+        "data_pipeline"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "data_engineering",
+      "job_title": "数据开发工程师",
+      "company_id": "company_11",
+      "organization": "檬舟矩元科技有限公司",
+      "city_id": "610300",
+      "observed_on": "2024-07-16"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_022"
+    }
+  },
+  {
+    "case_id": "alumni_2024_023",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-05-31",
+      "gpa": 3.85,
+      "skill_ids": [
+        "java",
+        "redis",
+        "spring_boot"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_backend",
+        "database"
+      ],
+      "internship_tags": [
+        "web_backend"
+      ]
+    },
+    "outcome": {
+      "type": "internship",
+      "role_id": "backend_java",
+      "job_title": "Java 开发实习生",
+      "company_id": "company_12",
+      "organization": "芦汀观澜云服务有限公司",
+      "city_id": "610100",
+      "observed_on": "2023-07-17"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_023"
+    }
+  },
+  {
+    "case_id": "alumni_2024_024",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-05-31",
+      "gpa": 3.73,
+      "skill_ids": [
+        "css",
+        "git",
+        "javascript",
+        "typescript",
+        "vue"
+      ],
+      "certificate_ids": [
+        "cet4",
+        "cet6"
+      ],
+      "project_tags": [
+        "web_ui"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "internship",
+      "role_id": "frontend_web",
+      "job_title": "Web 前端开发实习生",
+      "company_id": "company_01",
+      "organization": "岚栈云桥科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2023-07-18"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_024"
+    }
+  },
+  {
+    "case_id": "alumni_2024_025",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-05-31",
+      "gpa": 3.49,
+      "skill_ids": [
+        "git",
+        "postman",
+        "pytest",
+        "python"
+      ],
+      "certificate_ids": [],
+      "project_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "internship_tags": [
+        "functional_testing"
+      ]
+    },
+    "outcome": {
+      "type": "internship",
+      "role_id": "qa_automation",
+      "job_title": "自动化测试实习生",
+      "company_id": "company_02",
+      "organization": "榫云程数信息技术有限公司",
+      "city_id": "610100",
+      "observed_on": "2023-07-19"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_025"
+    }
+  },
+  {
+    "case_id": "alumni_2024_026",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-05-31",
+      "gpa": 3.64,
+      "skill_ids": [
+        "pandas",
+        "python",
+        "sql"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "data_pipeline",
+        "data_quality"
+      ],
+      "internship_tags": [
+        "data_pipeline"
+      ]
+    },
+    "outcome": {
+      "type": "internship",
+      "role_id": "data_engineering",
+      "job_title": "数据开发实习生",
+      "company_id": "company_03",
+      "organization": "桐序科联软件有限公司",
+      "city_id": "510100",
+      "observed_on": "2023-07-20"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_026"
+    }
+  },
+  {
+    "case_id": "alumni_2024_027",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2023-05-31",
+      "gpa": 3.15,
+      "skill_ids": [
+        "docker",
+        "kubernetes",
+        "linux",
+        "networking",
+        "prometheus",
+        "shell"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "service_deploy",
+        "monitoring"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "internship",
+      "role_id": "ops_cloud",
+      "job_title": "云平台运维实习生",
+      "company_id": "company_04",
+      "organization": "禾境远帆数字科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2023-07-21"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_027"
+    }
+  },
+  {
+    "case_id": "alumni_2024_028",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-02-28",
+      "gpa": 3.02,
+      "skill_ids": [
+        "docker",
+        "kubernetes",
+        "linux",
+        "networking",
+        "prometheus",
+        "shell"
+      ],
+      "certificate_ids": [
+        "cet4",
+        "cet6"
+      ],
+      "project_tags": [
+        "service_deploy"
+      ],
+      "internship_tags": [
+        "service_deploy"
+      ]
+    },
+    "outcome": {
+      "type": "further_study",
+      "role_id": null,
+      "job_title": null,
+      "company_id": null,
+      "organization": "沐川工科大学",
+      "city_id": "610100",
+      "observed_on": "2024-09-12",
+      "study_degree_id": "master",
+      "study_field": "软件工程"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_028"
+    }
+  },
+  {
+    "case_id": "alumni_2024_029",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-02-28",
+      "gpa": 3.0,
+      "skill_ids": [
+        "linux",
+        "log_analysis",
+        "python"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "security_ops",
+        "network_ops"
+      ],
+      "internship_tags": [
+        "security_ops"
+      ]
+    },
+    "outcome": {
+      "type": "further_study",
+      "role_id": null,
+      "job_title": null,
+      "company_id": null,
+      "organization": "岚汇工程大学",
+      "city_id": "510100",
+      "observed_on": "2024-09-13",
+      "study_degree_id": "master",
+      "study_field": "网络空间安全"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_029"
+    }
+  },
+  {
+    "case_id": "alumni_2024_030",
+    "graduation_year": 2024,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-02-28",
+      "gpa": 3.05,
+      "skill_ids": [
+        "java",
+        "redis",
+        "spring_boot"
+      ],
+      "certificate_ids": [],
+      "project_tags": [
+        "web_backend",
+        "database"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "further_study",
+      "role_id": null,
+      "job_title": null,
+      "company_id": null,
+      "organization": "望沅理工大学",
+      "city_id": "440300",
+      "observed_on": "2024-09-14",
+      "study_degree_id": "master",
+      "study_field": "计算机技术"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2024_030"
+    }
+  },
+  {
+    "case_id": "alumni_2025_001",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.8,
+      "skill_ids": [
+        "java",
+        "spring_boot",
+        "mysql",
+        "redis",
+        "git"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_backend",
+        "database"
+      ],
+      "internship_tags": [
+        "web_backend"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "backend_java",
+      "job_title": "Java 开发工程师",
+      "company_id": "company_03",
+      "organization": "桐序科联软件有限公司",
+      "city_id": "510100",
+      "observed_on": "2025-07-09"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_001"
+    }
+  },
+  {
+    "case_id": "alumni_2025_002",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.52,
+      "skill_ids": [
+        "css",
+        "javascript",
+        "typescript"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_ui",
+        "frontend_integration"
+      ],
+      "internship_tags": [
+        "web_ui"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "frontend_web",
+      "job_title": "Web 前端开发工程师",
+      "company_id": "company_04",
+      "organization": "禾境远帆数字科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2025-07-10"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_002"
+    }
+  },
+  {
+    "case_id": "alumni_2025_003",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.16,
+      "skill_ids": [
+        "git",
+        "pytest",
+        "python"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "qa_automation",
+      "job_title": "自动化测试工程师",
+      "company_id": "company_05",
+      "organization": "陶川格讯软件有限公司",
+      "city_id": "610400",
+      "observed_on": "2025-07-11"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_003"
+    }
+  },
+  {
+    "case_id": "alumni_2025_004",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 2.91,
+      "skill_ids": [
+        "etl",
+        "python",
+        "spark",
+        "sql"
+      ],
+      "certificate_ids": [
+        "cet4",
+        "cet6"
+      ],
+      "project_tags": [
+        "data_pipeline"
+      ],
+      "internship_tags": [
+        "data_pipeline"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "data_engineering",
+      "job_title": "数据开发工程师",
+      "company_id": "company_06",
+      "organization": "橡桥维度科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2025-07-12"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_004"
+    }
+  },
+  {
+    "case_id": "alumni_2025_005",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.92,
+      "skill_ids": [
+        "docker",
+        "kubernetes",
+        "linux"
+      ],
+      "certificate_ids": [],
+      "project_tags": [
+        "service_deploy",
+        "monitoring"
+      ],
+      "internship_tags": [
+        "service_deploy"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "ops_cloud",
+      "job_title": "云平台运维工程师",
+      "company_id": "company_07",
+      "organization": "鹤屿澄算科技有限公司",
+      "city_id": "510100",
+      "observed_on": "2025-07-13"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_005"
+    }
+  },
+  {
+    "case_id": "alumni_2025_006",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.75,
+      "skill_ids": [
+        "linux",
+        "log_analysis",
+        "networking",
+        "python"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "security_ops",
+        "network_ops"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "security_engineering",
+      "job_title": "安全运维工程师",
+      "company_id": "company_08",
+      "organization": "杉渡融栈云计算有限公司",
+      "city_id": "410100",
+      "observed_on": "2025-07-14"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_006"
+    }
+  },
+  {
+    "case_id": "alumni_2025_007",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.25,
+      "skill_ids": [
+        "git",
+        "java",
+        "mysql",
+        "redis",
+        "spring_boot"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_backend",
+        "database"
+      ],
+      "internship_tags": [
+        "web_backend"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "backend_java",
+      "job_title": "Java 开发工程师",
+      "company_id": "company_09",
+      "organization": "稻汀叠影软件有限公司",
+      "city_id": "330100",
+      "observed_on": "2025-07-15"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_007"
+    }
+  },
+  {
+    "case_id": "alumni_2025_008",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.93,
+      "skill_ids": [
+        "css",
+        "git",
+        "javascript",
+        "typescript",
+        "vue"
+      ],
+      "certificate_ids": [
+        "cet4",
+        "cet6"
+      ],
+      "project_tags": [
+        "web_ui"
+      ],
+      "internship_tags": [
+        "web_ui"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "frontend_web",
+      "job_title": "Web 前端开发工程师",
+      "company_id": "company_10",
+      "organization": "苔原刻度信息技术有限公司",
+      "city_id": "440300",
+      "observed_on": "2025-07-16"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_008"
+    }
+  },
+  {
+    "case_id": "alumni_2025_009",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.86,
+      "skill_ids": [
+        "git",
+        "playwright",
+        "postman",
+        "pytest",
+        "python"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "qa_automation",
+      "job_title": "自动化测试工程师",
+      "company_id": "company_11",
+      "organization": "檬舟矩元科技有限公司",
+      "city_id": "610300",
+      "observed_on": "2025-07-17"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_009"
+    }
+  },
+  {
+    "case_id": "alumni_2025_010",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.58,
+      "skill_ids": [
+        "etl",
+        "pandas",
+        "python",
+        "spark",
+        "sql"
+      ],
+      "certificate_ids": [],
+      "project_tags": [
+        "data_pipeline",
+        "data_quality"
+      ],
+      "internship_tags": [
+        "data_pipeline"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "data_engineering",
+      "job_title": "数据开发工程师",
+      "company_id": "company_12",
+      "organization": "芦汀观澜云服务有限公司",
+      "city_id": "610100",
+      "observed_on": "2025-07-18"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_010"
+    }
+  },
+  {
+    "case_id": "alumni_2025_011",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.65,
+      "skill_ids": [
+        "docker",
+        "kubernetes",
+        "linux",
+        "networking",
+        "prometheus",
+        "shell"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "service_deploy",
+        "monitoring"
+      ],
+      "internship_tags": [
+        "service_deploy"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "ops_cloud",
+      "job_title": "云平台运维工程师",
+      "company_id": "company_01",
+      "organization": "岚栈云桥科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2025-07-19"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_011"
+    }
+  },
+  {
+    "case_id": "alumni_2025_012",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.83,
+      "skill_ids": [
+        "linux",
+        "log_analysis",
+        "networking",
+        "python"
+      ],
+      "certificate_ids": [
+        "cet4",
+        "cet6"
+      ],
+      "project_tags": [
+        "security_ops"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "security_engineering",
+      "job_title": "安全运维工程师",
+      "company_id": "company_02",
+      "organization": "榫云程数信息技术有限公司",
+      "city_id": "610100",
+      "observed_on": "2025-07-20"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_012"
+    }
+  },
+  {
+    "case_id": "alumni_2025_013",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.36,
+      "skill_ids": [
+        "java",
+        "mysql",
+        "redis",
+        "spring_boot"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_backend",
+        "database"
+      ],
+      "internship_tags": [
+        "web_backend"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "backend_java",
+      "job_title": "Java 开发工程师",
+      "company_id": "company_03",
+      "organization": "桐序科联软件有限公司",
+      "city_id": "510100",
+      "observed_on": "2025-07-21"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_013"
+    }
+  },
+  {
+    "case_id": "alumni_2025_014",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.88,
+      "skill_ids": [
+        "css",
+        "git",
+        "javascript",
+        "typescript"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_ui",
+        "frontend_integration"
+      ],
+      "internship_tags": [
+        "web_ui"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "frontend_web",
+      "job_title": "Web 前端开发工程师",
+      "company_id": "company_04",
+      "organization": "禾境远帆数字科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2025-07-08"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_014"
+    }
+  },
+  {
+    "case_id": "alumni_2025_015",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.17,
+      "skill_ids": [
+        "git",
+        "postman",
+        "pytest",
+        "python"
+      ],
+      "certificate_ids": [],
+      "project_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "qa_automation",
+      "job_title": "自动化测试工程师",
+      "company_id": "company_05",
+      "organization": "陶川格讯软件有限公司",
+      "city_id": "610400",
+      "observed_on": "2025-07-09"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_015"
+    }
+  },
+  {
+    "case_id": "alumni_2025_016",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.91,
+      "skill_ids": [
+        "etl",
+        "pandas",
+        "python",
+        "sql"
+      ],
+      "certificate_ids": [
+        "cet4",
+        "cet6"
+      ],
+      "project_tags": [
+        "data_pipeline"
+      ],
+      "internship_tags": [
+        "data_pipeline"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "data_engineering",
+      "job_title": "数据开发工程师",
+      "company_id": "company_06",
+      "organization": "橡桥维度科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2025-07-10"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_016"
+    }
+  },
+  {
+    "case_id": "alumni_2025_017",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 2.85,
+      "skill_ids": [
+        "docker",
+        "kubernetes",
+        "linux",
+        "networking",
+        "prometheus",
+        "shell"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "service_deploy",
+        "monitoring"
+      ],
+      "internship_tags": [
+        "service_deploy"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "ops_cloud",
+      "job_title": "云平台运维工程师",
+      "company_id": "company_07",
+      "organization": "鹤屿澄算科技有限公司",
+      "city_id": "510100",
+      "observed_on": "2025-07-11"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_017"
+    }
+  },
+  {
+    "case_id": "alumni_2025_018",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.64,
+      "skill_ids": [
+        "linux",
+        "log_analysis",
+        "networking",
+        "python"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "security_ops",
+        "network_ops"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "security_engineering",
+      "job_title": "安全运维工程师",
+      "company_id": "company_08",
+      "organization": "杉渡融栈云计算有限公司",
+      "city_id": "410100",
+      "observed_on": "2025-07-12"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_018"
+    }
+  },
+  {
+    "case_id": "alumni_2025_019",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.19,
+      "skill_ids": [
+        "git",
+        "java",
+        "mysql",
+        "redis",
+        "spring_boot"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_backend",
+        "database"
+      ],
+      "internship_tags": [
+        "web_backend"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "backend_java",
+      "job_title": "Java 开发工程师",
+      "company_id": "company_09",
+      "organization": "稻汀叠影软件有限公司",
+      "city_id": "330100",
+      "observed_on": "2025-07-13"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_019"
+    }
+  },
+  {
+    "case_id": "alumni_2025_020",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.17,
+      "skill_ids": [
+        "css",
+        "javascript",
+        "typescript"
+      ],
+      "certificate_ids": [
+        "cet6"
+      ],
+      "project_tags": [
+        "web_ui"
+      ],
+      "internship_tags": [
+        "web_ui"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "frontend_web",
+      "job_title": "Web 前端开发工程师",
+      "company_id": "company_10",
+      "organization": "苔原刻度信息技术有限公司",
+      "city_id": "440300",
+      "observed_on": "2025-07-14"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_020"
+    }
+  },
+  {
+    "case_id": "alumni_2025_021",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.13,
+      "skill_ids": [
+        "playwright",
+        "pytest",
+        "python"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "qa_automation",
+      "job_title": "自动化测试工程师",
+      "company_id": "company_11",
+      "organization": "檬舟矩元科技有限公司",
+      "city_id": "610300",
+      "observed_on": "2025-07-15"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_021"
+    }
+  },
+  {
+    "case_id": "alumni_2025_022",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-04-15",
+      "gpa": 3.61,
+      "skill_ids": [
+        "etl",
+        "python",
+        "spark",
+        "sql"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "data_pipeline",
+        "data_quality"
+      ],
+      "internship_tags": [
+        "data_pipeline"
+      ]
+    },
+    "outcome": {
+      "type": "employment",
+      "role_id": "data_engineering",
+      "job_title": "数据开发工程师",
+      "company_id": "company_12",
+      "organization": "芦汀观澜云服务有限公司",
+      "city_id": "610100",
+      "observed_on": "2025-07-16"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_022"
+    }
+  },
+  {
+    "case_id": "alumni_2025_023",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-05-31",
+      "gpa": 3.74,
+      "skill_ids": [
+        "git",
+        "java",
+        "mysql",
+        "redis",
+        "spring_boot"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "web_backend",
+        "database"
+      ],
+      "internship_tags": [
+        "web_backend"
+      ]
+    },
+    "outcome": {
+      "type": "internship",
+      "role_id": "backend_java",
+      "job_title": "Java 开发实习生",
+      "company_id": "company_01",
+      "organization": "岚栈云桥科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2024-07-17"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_023"
+    }
+  },
+  {
+    "case_id": "alumni_2025_024",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-05-31",
+      "gpa": 3.8,
+      "skill_ids": [
+        "git",
+        "javascript",
+        "typescript"
+      ],
+      "certificate_ids": [
+        "cet4",
+        "cet6"
+      ],
+      "project_tags": [
+        "web_ui"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "internship",
+      "role_id": "frontend_web",
+      "job_title": "Web 前端开发实习生",
+      "company_id": "company_02",
+      "organization": "榫云程数信息技术有限公司",
+      "city_id": "610100",
+      "observed_on": "2024-07-18"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_024"
+    }
+  },
+  {
+    "case_id": "alumni_2025_025",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-05-31",
+      "gpa": 2.89,
+      "skill_ids": [
+        "git",
+        "postman",
+        "pytest",
+        "python"
+      ],
+      "certificate_ids": [],
+      "project_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "internship_tags": [
+        "functional_testing"
+      ]
+    },
+    "outcome": {
+      "type": "internship",
+      "role_id": "qa_automation",
+      "job_title": "自动化测试实习生",
+      "company_id": "company_03",
+      "organization": "桐序科联软件有限公司",
+      "city_id": "510100",
+      "observed_on": "2024-07-19"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_025"
+    }
+  },
+  {
+    "case_id": "alumni_2025_026",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-05-31",
+      "gpa": 3.55,
+      "skill_ids": [
+        "etl",
+        "python",
+        "sql"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "data_pipeline",
+        "data_quality"
+      ],
+      "internship_tags": [
+        "data_pipeline"
+      ]
+    },
+    "outcome": {
+      "type": "internship",
+      "role_id": "data_engineering",
+      "job_title": "数据开发实习生",
+      "company_id": "company_04",
+      "organization": "禾境远帆数字科技有限公司",
+      "city_id": "610100",
+      "observed_on": "2024-07-20"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_026"
+    }
+  },
+  {
+    "case_id": "alumni_2025_027",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2024-05-31",
+      "gpa": 3.35,
+      "skill_ids": [
+        "docker",
+        "linux",
+        "prometheus"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "service_deploy",
+        "monitoring"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "internship",
+      "role_id": "ops_cloud",
+      "job_title": "云平台运维实习生",
+      "company_id": "company_05",
+      "organization": "陶川格讯软件有限公司",
+      "city_id": "610400",
+      "observed_on": "2024-07-21"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_027"
+    }
+  },
+  {
+    "case_id": "alumni_2025_028",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-02-28",
+      "gpa": 3.92,
+      "skill_ids": [
+        "docker",
+        "linux",
+        "networking",
+        "prometheus",
+        "shell"
+      ],
+      "certificate_ids": [
+        "cet4",
+        "cet6"
+      ],
+      "project_tags": [
+        "service_deploy"
+      ],
+      "internship_tags": [
+        "service_deploy"
+      ]
+    },
+    "outcome": {
+      "type": "further_study",
+      "role_id": null,
+      "job_title": null,
+      "company_id": null,
+      "organization": "沐川工科大学",
+      "city_id": "610100",
+      "observed_on": "2025-09-12",
+      "study_degree_id": "master",
+      "study_field": "软件工程"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_028"
+    }
+  },
+  {
+    "case_id": "alumni_2025_029",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-02-28",
+      "gpa": 3.35,
+      "skill_ids": [
+        "linux",
+        "log_analysis",
+        "networking",
+        "python"
+      ],
+      "certificate_ids": [
+        "cet4"
+      ],
+      "project_tags": [
+        "security_ops",
+        "network_ops"
+      ],
+      "internship_tags": [
+        "security_ops"
+      ]
+    },
+    "outcome": {
+      "type": "further_study",
+      "role_id": null,
+      "job_title": null,
+      "company_id": null,
+      "organization": "岚汇工程大学",
+      "city_id": "510100",
+      "observed_on": "2025-09-13",
+      "study_degree_id": "master",
+      "study_field": "网络空间安全"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_029"
+    }
+  },
+  {
+    "case_id": "alumni_2025_030",
+    "graduation_year": 2025,
+    "school": "西安理工大学",
+    "college": "计算机科学与工程学院",
+    "major_id": "080901",
+    "degree_id": "bachelor",
+    "profile_at_application": {
+      "as_of": "2025-02-28",
+      "gpa": 3.83,
+      "skill_ids": [
+        "java",
+        "mysql",
+        "spring_boot"
+      ],
+      "certificate_ids": [],
+      "project_tags": [
+        "web_backend",
+        "database"
+      ],
+      "internship_tags": []
+    },
+    "outcome": {
+      "type": "further_study",
+      "role_id": null,
+      "job_title": null,
+      "company_id": null,
+      "organization": "望沅理工大学",
+      "city_id": "440300",
+      "observed_on": "2025-09-14",
+      "study_degree_id": "master",
+      "study_field": "计算机技术"
+    },
+    "source": {
+      "kind": "synthetic",
+      "record_id": "alumni_2025_030"
+    }
+  }
+]

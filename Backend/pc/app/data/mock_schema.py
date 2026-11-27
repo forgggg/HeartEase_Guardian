@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
+
+from ..models import StudentExperience, StudentPreferences
 
 
 class MockCourse(BaseModel):
@@ -102,6 +105,62 @@ class IdentityFile(BaseModel):
     users: dict[str, MockUser]
 
 
+class FixedExperiences(BaseModel):
+    skill_ids: list[str] | None
+    certificate_ids: list[str] | None
+    projects: list[StudentExperience]
+    internships: list[StudentExperience]
+    awards: list[str]
+
+
+class CatalogItem(BaseModel):
+    name: str
+    aliases: list[str] = []
+
+
+class CareerTaxonomy(BaseModel):
+    roles: dict[str, CatalogItem]
+    skills: dict[str, CatalogItem]
+    certificates: dict[str, CatalogItem]
+    cities: dict[str, CatalogItem]
+    experience_tags: dict[str, CatalogItem]
+    majors: dict[str, CatalogItem]
+    degrees: dict[str, CatalogItem]
+    industries: dict[str, CatalogItem]
+
+    def major_id(self, name: str) -> str | None:
+        return self._find_id(name, self.majors)
+
+    def degree_id(self, name: str) -> str | None:
+        return self._find_id(name, self.degrees)
+
+    @staticmethod
+    def _find_id(name: str, catalog: dict[str, CatalogItem]) -> str | None:
+        name = name.strip().casefold()
+        for key, item in catalog.items():
+            if name == key.casefold() or any(
+                name == label.strip().casefold() for label in (item.name, *item.aliases)
+            ):
+                return key
+        return None
+
+
+class MockPreferences(StudentPreferences):
+    @model_validator(mode="after")
+    def check_city_restriction(self) -> MockPreferences:
+        if self.city_restriction and not self.city_ids:
+            raise ValueError("限定城市时须提供至少一个城市")
+        return self
+
+
+class FixedProfileData(BaseModel):
+    experiences: dict[str, FixedExperiences]
+    preferences: dict[str, MockPreferences]
+    taxonomy: CareerTaxonomy
+    dataset_version: str | None = None
+    as_of: date | None = None
+
+
 class MockBundle(BaseModel):
     students: dict[str, MockStudent]
     academic: dict[str, AcademicEntry]
@@ -112,3 +171,4 @@ class MockBundle(BaseModel):
     rules: RulesFile
     identity: IdentityFile
     manifest: dict = {}
+    fixed_profiles: FixedProfileData | None = None

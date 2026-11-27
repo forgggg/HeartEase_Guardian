@@ -1,8 +1,18 @@
 {
-  "version": 1,
-  "generated_at": "2026-11-17",
-  "data_as_of": "2026-11-16",
+  "version": 2,
+  "generated_at": "2026-11-21",
+  "data_as_of": "2026-05-01",
   "source_file": "就业.xlsx",
   "students": 20,
-  "note": "students/academic 由 freeze_mock.py 冻结；覆盖字段见 app/data/source.py REAL_FIELDS"
+  "note": "学生基本信息此前从就业.xlsx 提取，成绩沿用固定演示数据，其他模块1样例均为合成数据。演示时间为2026届毕业前；招聘和历届库独立于原就业表。",
+  "dataset_version": "2.0.0",
+  "seed": 20260501,
+  "synthetic": true,
+  "student_experiences": 20,
+  "student_preferences": 20,
+  "alumni_cases": 90,
+  "companies": 12,
+  "jobs": 36,
+  "scenarios": 15,
+  "identities": 5
 }

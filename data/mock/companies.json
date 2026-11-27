@@ -1,0 +1,146 @@
+[
+  {
+    "company_id": "company_01",
+    "name": "岚栈云桥科技有限公司",
+    "type": "民营企业",
+    "industry_id": "enterprise_software",
+    "headquarters_city_id": "610100",
+    "description": "面向团队协作场景开发工单和资产管理系统",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "company_01"
+    }
+  },
+  {
+    "company_id": "company_02",
+    "name": "榫云程数信息技术有限公司",
+    "type": "民营企业",
+    "industry_id": "data_services",
+    "headquarters_city_id": "610100",
+    "description": "建设企业报表和运营数据平台",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "company_02"
+    }
+  },
+  {
+    "company_id": "company_03",
+    "name": "桐序科联软件有限公司",
+    "type": "民营企业",
+    "industry_id": "enterprise_software",
+    "headquarters_city_id": "510100",
+    "description": "为园区运营提供业务管理软件",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "company_03"
+    }
+  },
+  {
+    "company_id": "company_04",
+    "name": "禾境远帆数字科技有限公司",
+    "type": "民营企业",
+    "industry_id": "retail_tech",
+    "headquarters_city_id": "610100",
+    "description": "开发零售库存、门店和会员系统",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "company_04"
+    }
+  },
+  {
+    "company_id": "company_05",
+    "name": "陶川格讯软件有限公司",
+    "type": "民营企业",
+    "industry_id": "quality_services",
+    "headquarters_city_id": "610400",
+    "description": "提供应用测试和质量工具",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "company_05"
+    }
+  },
+  {
+    "company_id": "company_06",
+    "name": "橡桥维度科技有限公司",
+    "type": "民营企业",
+    "industry_id": "industrial_digital",
+    "headquarters_city_id": "610100",
+    "description": "开发工厂设备运营与能耗分析软件",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "company_06"
+    }
+  },
+  {
+    "company_id": "company_07",
+    "name": "鹤屿澄算科技有限公司",
+    "type": "民营企业",
+    "industry_id": "data_services",
+    "headquarters_city_id": "510100",
+    "description": "建设数据采集与指标计算平台",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "company_07"
+    }
+  },
+  {
+    "company_id": "company_08",
+    "name": "杉渡融栈云计算有限公司",
+    "type": "民营企业",
+    "industry_id": "cloud_services",
+    "headquarters_city_id": "410100",
+    "description": "提供应用部署和托管服务",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "company_08"
+    }
+  },
+  {
+    "company_id": "company_09",
+    "name": "稻汀叠影软件有限公司",
+    "type": "民营企业",
+    "industry_id": "retail_tech",
+    "headquarters_city_id": "330100",
+    "description": "开发门店应用和导购工具",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "company_09"
+    }
+  },
+  {
+    "company_id": "company_10",
+    "name": "苔原刻度信息技术有限公司",
+    "type": "民营企业",
+    "industry_id": "enterprise_software",
+    "headquarters_city_id": "440300",
+    "description": "建设现场作业和移动协作工具",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "company_10"
+    }
+  },
+  {
+    "company_id": "company_11",
+    "name": "檬舟矩元科技有限公司",
+    "type": "民营企业",
+    "industry_id": "industrial_digital",
+    "headquarters_city_id": "610300",
+    "description": "为生产线开发数据记录和查询工具",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "company_11"
+    }
+  },
+  {
+    "company_id": "company_12",
+    "name": "芦汀观澜云服务有限公司",
+    "type": "民营企业",
+    "industry_id": "cloud_services",
+    "headquarters_city_id": "610100",
+    "description": "为小型研发团队提供云环境和监控工具",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "company_12"
+    }
+  }
+]

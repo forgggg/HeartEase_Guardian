@@ -1,0 +1,318 @@
+{
+  "version": 1,
+  "data_as_of": "2026-05-01",
+  "dataset_version": "2.0.0",
+  "note": "预期结果为模块1及共享画像接入后的验收契约。overrides 仅在单条验收用例的内存副本生效。",
+  "cases": [
+    {
+      "id": "S01",
+      "title": "西安 Java 岗位筛选、硬性证书排除和企业去重",
+      "input": {
+        "actor_id": "teacher_001",
+        "student_id": "202210700001",
+        "role_ids": [
+          "backend_java"
+        ]
+      },
+      "expected": {
+        "status": 200,
+        "eligible_job_ids": [
+          "job_001",
+          "job_002"
+        ],
+        "ranked_job_ids": [
+          "job_002",
+          "job_001"
+        ],
+        "company_count": 1,
+        "job_count": 2,
+        "alumni_supported_role_ids": [
+          "backend_java"
+        ],
+        "excluded_reasons_contains": {
+          "job_003": [
+            "REQUIRED_CERTIFICATE_MISSING"
+          ],
+          "job_004": [
+            "CITY_NOT_ACCEPTED"
+          ]
+        }
+      }
+    },
+    {
+      "id": "S02",
+      "title": "同一查询排除已过期、关闭和未发布的招聘",
+      "input": {
+        "actor_id": "teacher_001",
+        "student_id": "202210700001",
+        "role_ids": [
+          "backend_java"
+        ]
+      },
+      "expected": {
+        "excluded_reasons_contains": {
+          "job_025": [
+            "JOB_EXPIRED"
+          ],
+          "job_029": [
+            "JOB_CLOSED"
+          ],
+          "job_033": [
+            "NOT_YET_PUBLISHED"
+          ]
+        }
+      }
+    },
+    {
+      "id": "S03",
+      "title": "证书情况未知与确认证书缺失分开处理",
+      "input": {
+        "actor_id": "teacher_001",
+        "student_id": "202210700008",
+        "role_ids": [
+          "qa_automation"
+        ]
+      },
+      "expected": {
+        "pending_jobs": {
+          "job_008": [
+            "certificate_ids"
+          ]
+        },
+        "eligible_job_ids": [
+          "job_009",
+          "job_022"
+        ],
+        "company_count": 2,
+        "job_count": 2,
+        "excluded_reasons_contains": {
+          "job_010": [
+            "REQUIRED_SKILL_MISSING"
+          ]
+        }
+      }
+    },
+    {
+      "id": "S04",
+      "title": "最低 GPA 与学历要求独立校验",
+      "input": {
+        "actor_id": "teacher_001",
+        "student_id": "202210700004",
+        "role_ids": [
+          "data_engineering"
+        ]
+      },
+      "expected": {
+        "eligible_job_ids": [
+          "job_011",
+          "job_013",
+          "job_023"
+        ],
+        "company_count": 3,
+        "job_count": 3,
+        "excluded_reasons_contains": {
+          "job_012": [
+            "GPA_TOO_LOW"
+          ],
+          "job_014": [
+            "DEGREE_TOO_LOW"
+          ]
+        }
+      }
+    },
+    {
+      "id": "S05",
+      "title": "存在历史案例，但没有对应的在招岗位",
+      "input": {
+        "actor_id": "teacher_001",
+        "student_id": "202210700020",
+        "role_ids": [
+          "security_engineering"
+        ]
+      },
+      "expected": {
+        "eligible_job_ids": [],
+        "company_count": 0,
+        "job_count": 0,
+        "historical_only_role_ids": [
+          "security_engineering"
+        ]
+      }
+    },
+    {
+      "id": "S06",
+      "title": "存在当前岗位，但暂无相似历史案例",
+      "input": {
+        "actor_id": "teacher_001",
+        "student_id": "202210700017",
+        "role_ids": [
+          "mobile_android"
+        ]
+      },
+      "expected": {
+        "eligible_job_ids": [
+          "job_020"
+        ],
+        "company_count": 1,
+        "job_count": 1,
+        "alumni_supported_role_ids": [],
+        "alumni_score_by_job": {
+          "job_020": 0
+        }
+      }
+    },
+    {
+      "id": "S07",
+      "title": "指定城市下没有符合条件岗位",
+      "input": {
+        "actor_id": "teacher_001",
+        "student_id": "202210700020"
+      },
+      "expected": {
+        "eligible_job_ids": [],
+        "ranked_job_ids": [],
+        "company_count": 0,
+        "job_count": 0
+      }
+    },
+    {
+      "id": "S08",
+      "title": "学生不能查询其他学生",
+      "input": {
+        "actor_id": "student_001",
+        "student_id": "202210700002"
+      },
+      "expected": {
+        "status": 403,
+        "code": "FORBIDDEN_STUDENT"
+      }
+    },
+    {
+      "id": "S09",
+      "title": "限定范围的辅导员不能查询范围外学生",
+      "input": {
+        "actor_id": "teacher_003",
+        "student_id": "202210700003"
+      },
+      "expected": {
+        "status": 403,
+        "code": "FORBIDDEN_STUDENT"
+      }
+    },
+    {
+      "id": "S10",
+      "title": "同名学生需要确认学号",
+      "input": {
+        "actor_id": "teacher_001",
+        "student_name": "张晨"
+      },
+      "overrides": [
+        {
+          "file": "students.json",
+          "record_id": "202210700020",
+          "field": "name",
+          "value": "张晨"
+        }
+      ],
+      "expected": {
+        "decision": "needs_student_selection",
+        "candidate_ids": [
+          "202210700001",
+          "202210700020"
+        ]
+      }
+    },
+    {
+      "id": "S11",
+      "title": "模型不可用时结构化结果保持一致",
+      "input": {
+        "actor_id": "teacher_001",
+        "student_id": "202210700001",
+        "role_ids": [
+          "backend_java"
+        ],
+        "llm_available": false
+      },
+      "expected": {
+        "same_structured_result_as": "S01",
+        "explanation_mode": "template"
+      }
+    },
+    {
+      "id": "S12",
+      "title": "重复请求的计数、得分、排序及案例一致",
+      "input": {
+        "actor_id": "teacher_001",
+        "student_id": "202210700001",
+        "role_ids": [
+          "backend_java"
+        ],
+        "repeat": 2
+      },
+      "expected": {
+        "same_structured_result_as": "S01",
+        "repeat_results_equal": true
+      }
+    },
+    {
+      "id": "S13",
+      "title": "岗位推荐和简历撰写共用同一组学生经历",
+      "input": {
+        "actor_id": "teacher_001",
+        "student_id": "202210700001",
+        "role_ids": [
+          "backend_java"
+        ],
+        "resume_template_id": "tech"
+      },
+      "expected": {
+        "handoff_job_id": "job_002",
+        "resume_target_role": "Java 业务平台开发工程师",
+        "shared_project_titles": [
+          "校园设备借用服务"
+        ],
+        "shared_internship_titles": [
+          "Java 开发实习生"
+        ]
+      }
+    },
+    {
+      "id": "S14",
+      "title": "业务日期当天截止或发布的岗位仍有效",
+      "input": {
+        "actor_id": "teacher_001",
+        "student_id": "202210700016",
+        "role_ids": [
+          "backend_java"
+        ]
+      },
+      "expected": {
+        "eligible_job_ids_contains": [
+          "job_024"
+        ]
+      },
+      "additional_check": {
+        "scenario_id": "S03",
+        "eligible_job_ids_contains": [
+          "job_022"
+        ]
+      }
+    },
+    {
+      "id": "S15",
+      "title": "管理员可以查询学生，未填求职意向能如实返回",
+      "input": {
+        "actor_id": "admin_001",
+        "student_id": "202210700019"
+      },
+      "expected": {
+        "status": 200,
+        "preferences": {
+          "role_ids": null,
+          "city_ids": null,
+          "city_restriction": null
+        }
+      }
+    }
+  ]
+}

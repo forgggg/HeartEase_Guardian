@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -18,6 +19,19 @@ class Experience(BaseModel):
     start: str = ""
     end: str = ""
     bullets: list[Bullet] = []
+
+
+class StudentExperience(Experience):
+    tags: list[str] | None = None
+    skill_ids: list[str] | None = None
+
+
+class StudentPreferences(BaseModel):
+    role_ids: list[str] | None = None
+    city_ids: list[str] | None = None
+    city_restriction: bool | None = None
+    industry_ids: list[str] | None = None
+    path: Literal["employment", "further_study", "undecided"] | None = None
 
 
 class Course(BaseModel):
@@ -56,11 +70,35 @@ class StudentProfile(BaseModel):
     cet6: int | None = None
     courses: list[Course] = []
     skills: list[str] = []
-    projects: list[Experience] = []
-    internships: list[Experience] = []
+    projects: list[StudentExperience] = []
+    internships: list[StudentExperience] = []
     certificates: list[str] = []
     awards: list[str] = []
     sources: dict[str, Source] = {}
+    major_id: str | None = None
+    degree_id: str | None = None
+    skill_ids: list[str] | None = None
+    certificate_ids: list[str] | None = None
+    preferences: StudentPreferences | None = None
+    dataset_version: str | None = None
+    profile_as_of: date | None = None
+
+
+class StudentMatchProfile(BaseModel):
+    """招聘和历届案例匹配使用的字段。"""
+
+    student_id: str
+    major_id: str | None = None
+    degree_id: str | None = None
+    graduation_year: int | None = None
+    gpa: float | None = None
+    skill_ids: list[str] | None = None
+    certificate_ids: list[str] | None = None
+    project_tags: list[str] | None = None
+    internship_tags: list[str] | None = None
+    preferences: StudentPreferences | None = None
+    dataset_version: str | None = None
+    profile_as_of: date | None = None
 
 
 class Education(BaseModel):

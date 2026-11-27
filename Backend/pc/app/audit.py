@@ -24,6 +24,7 @@ RESUME_EXPORT = "resume.export"
 SUGGESTION_ACCEPT = "suggestion.accept"
 SUGGESTION_REJECT = "suggestion.reject"
 STUDENT_VIEW = "student.view"
+RECRUITMENT_MATCH = "recruitment.match"
 AUTH_DENIED = "auth.denied"
 
 

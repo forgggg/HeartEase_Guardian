@@ -1,5 +1,7 @@
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -25,6 +27,8 @@ class Settings(BaseSettings):
     default_user: str = ""
     resume_llm_polish: str = "off"  # off | on
     store_backend: str = "json"  # json | mysql
+    recruitment_backend: Literal["mock", "mysql"] = "mock"
+    recruitment_as_of: date | None = None
     database_url: str = ""
     db_pool_size: int = 5
     log_level: str = "INFO"

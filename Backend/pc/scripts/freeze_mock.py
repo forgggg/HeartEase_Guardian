@@ -15,6 +15,7 @@ REPO_DIR = PC_DIR.parent.parent
 sys.path.insert(0, str(PC_DIR))
 
 from app.data.mocks import build_mock  # noqa: E402
+from app.data.mock_store import load  # noqa: E402
 from app.data.xlsx import read_rows  # noqa: E402
 from app.models import StudentProfile  # noqa: E402
 
@@ -42,6 +43,13 @@ IDENTITY = {
 
 def main() -> None:
     rows = [r for r in read_rows(SOURCE) if r.get("学号")]
+    bundle = load()
+    if fixed := bundle.fixed_profiles:
+        current_ids = {row["学号"] for row in rows}
+        orphan_ids = (fixed.experiences.keys() | fixed.preferences.keys()) - current_ids
+        if orphan_ids:
+            raise SystemExit(f"就业表缺少固定画像对应的学号：{sorted(orphan_ids)}")
+
     MOCK_DIR.mkdir(parents=True, exist_ok=True)
 
     students: dict[str, dict] = {}
@@ -70,14 +78,16 @@ def main() -> None:
     (MOCK_DIR / "academic.json").write_text(
         json.dumps(academic, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    manifest = {
+    manifest = dict(bundle.manifest) if bundle.fixed_profiles else {
         "version": 1,
-        "generated_at": date.today().isoformat(),
         "data_as_of": "2026-11-16",
-        "source_file": SOURCE.name,
-        "students": len(students),
         "note": "students/academic 由 freeze_mock.py 冻结；覆盖字段见 app/data/source.py REAL_FIELDS",
     }
+    manifest.update(
+        generated_at=date.today().isoformat(),
+        source_file=SOURCE.name,
+        students=len(students),
+    )
     (MOCK_DIR / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
     )

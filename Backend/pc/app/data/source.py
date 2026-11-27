@@ -4,7 +4,8 @@ from functools import lru_cache
 
 from ..config import settings
 from ..errors import AppError
-from ..models import StudentBrief, StudentProfile
+from ..models import Source, StudentBrief, StudentProfile
+from .mock_schema import MockBundle
 from .mock_store import load
 from .mocks import build_mock
 from .xlsx import read_rows
@@ -70,18 +71,19 @@ def _mock_rows() -> dict[str, dict[str, str]]:
     return {sid: student.model_dump() for sid, student in load().students.items()}
 
 
-def _base(current: str) -> dict[str, dict[str, str]]:
+def _base(current: str) -> tuple[dict[str, dict[str, str]], Source]:
     if current == "mock":
-        return _mock_rows()
-    rows = dict(_xlsx_rows())
+        return _mock_rows(), "mock"
+    rows = _xlsx_rows()
     if rows:
-        return rows
+        return rows, "db"
     if current == "auto":
-        return _mock_rows()
-    return {}
+        return _mock_rows(), "mock"
+    return {}, "db"
 
 
 def all_students() -> list[StudentBrief]:
+    rows, _ = _base(mode())
     return [
         StudentBrief(
             id=row["id"],
@@ -90,7 +92,7 @@ def all_students() -> list[StudentBrief]:
             degree=row.get("degree", ""),
             class_name=row.get("class_name", ""),
         )
-        for row in _base(mode()).values()
+        for row in rows.values()
     ]
 
 
@@ -106,14 +108,10 @@ def search(query: str = "") -> list[StudentBrief]:
 
 def profile(student_id: str) -> StudentProfile:
     current = mode()
-    row = _base(current).get(student_id)
+    rows, origin = _base(current)
+    row = rows.get(student_id)
     if row is None:
         raise KeyError(student_id)
-
-    student = StudentProfile(**row)
-    student.sources = {
-        field: ("mock" if current == "mock" else "db") for field in REAL_FIELDS
-    }
 
     if current == "real":
         raise AppError(
@@ -123,12 +121,51 @@ def profile(student_id: str) -> StudentProfile:
             "当前未接入真实学业库；改用 DATA_MODE=auto 或 mock 可继续演示",
         )
 
-    mock = build_mock(student)
-    for field, value in mock.items():
-        setattr(student, field, value)
-        student.sources[field] = "mock"
+    sources = dict.fromkeys(REAL_FIELDS, origin)
+    bundle = load()
+    if bundle.fixed_profiles is not None:
+        fields = _fixed_profile_fields(row, bundle, sources)
+    else:
+        fields = build_mock(StudentProfile(**row))
+        sources.update(dict.fromkeys(fields, "mock"))
+    return StudentProfile(**row, **fields, sources=sources)
 
-    return student
+
+def _fixed_profile_fields(
+    row: dict[str, str], bundle: MockBundle, sources: dict[str, Source]
+) -> dict:
+    fixed = bundle.fixed_profiles
+    assert fixed is not None
+    sid = row["id"]
+    fields: dict = {}
+    if academic := bundle.academic.get(sid):
+        values = academic.model_dump()
+        values["cet4"] = academic.cet4 or None
+        values["cet6"] = academic.cet6 or None
+        fields.update(values)
+
+    if experiences := fixed.experiences.get(sid):
+        fields.update(experiences.model_dump())
+        fields["skills"] = [
+            fixed.taxonomy.skills[key].name for key in experiences.skill_ids or []
+        ]
+        fields["certificates"] = [
+            fixed.taxonomy.certificates[key].name for key in experiences.certificate_ids or []
+        ]
+    if preferences := fixed.preferences.get(sid):
+        fields["preferences"] = preferences.model_dump()
+    sources.update(dict.fromkeys(fields, "mock"))
+
+    if sid in bundle.students:
+        fields.update(dataset_version=fixed.dataset_version, profile_as_of=fixed.as_of)
+    for key, value in (
+        ("major_id", fixed.taxonomy.major_id(row.get("major", ""))),
+        ("degree_id", fixed.taxonomy.degree_id(row.get("degree", ""))),
+    ):
+        fields[key] = value
+        if value is not None:
+            sources[key] = "derived"
+    return fields
 
 
 def target_role_hint(student: StudentProfile) -> str:

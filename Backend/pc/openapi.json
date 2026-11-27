@@ -1,6 +1,75 @@
 {
   "components": {
     "schemas": {
+      "AlumniOutcome": {
+        "properties": {
+          "city_id": {
+            "title": "City Id",
+            "type": "string"
+          },
+          "job_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Title"
+          },
+          "observed_on": {
+            "format": "date",
+            "title": "Observed On",
+            "type": "string"
+          },
+          "organization": {
+            "title": "Organization",
+            "type": "string"
+          },
+          "role_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Id"
+          },
+          "study_field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Study Field"
+          },
+          "type": {
+            "enum": [
+              "employment",
+              "internship",
+              "further_study"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "role_id",
+          "job_title",
+          "organization",
+          "city_id",
+          "observed_on"
+        ],
+        "title": "AlumniOutcome",
+        "type": "object"
+      },
       "Analysis": {
         "examples": [
           {
@@ -305,6 +374,261 @@
         "title": "Bullet",
         "type": "object"
       },
+      "CareerDirection": {
+        "properties": {
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/CaseMatch"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "eligible_job_count": {
+            "title": "Eligible Job Count",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role_id": {
+            "title": "Role Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role_id",
+          "name",
+          "cases",
+          "eligible_job_count"
+        ],
+        "title": "CareerDirection",
+        "type": "object"
+      },
+      "CaseMatch": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "graduation_year": {
+            "title": "Graduation Year",
+            "type": "integer"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/AlumniOutcome"
+          },
+          "shared_internship_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Shared Internship Tags",
+            "type": "array"
+          },
+          "shared_project_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Shared Project Tags",
+            "type": "array"
+          },
+          "shared_skill_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Shared Skill Ids",
+            "type": "array"
+          },
+          "similarity": {
+            "description": "0–100，演示画像相似度",
+            "title": "Similarity",
+            "type": "number"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RecruitmentSource"
+          }
+        },
+        "required": [
+          "case_id",
+          "graduation_year",
+          "similarity",
+          "shared_skill_ids",
+          "shared_project_tags",
+          "shared_internship_tags",
+          "outcome",
+          "source"
+        ],
+        "title": "CaseMatch",
+        "type": "object"
+      },
+      "Company": {
+        "properties": {
+          "company_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Company Id",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "headquarters_city_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9_]+$",
+            "title": "Headquarters City Id",
+            "type": "string"
+          },
+          "industry_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9_]+$",
+            "title": "Industry Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RecruitmentSource"
+          },
+          "type": {
+            "maxLength": 64,
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "company_id",
+          "name",
+          "type",
+          "industry_id",
+          "headquarters_city_id",
+          "description",
+          "source"
+        ],
+        "title": "Company",
+        "type": "object"
+      },
+      "ConsultRequest": {
+        "properties": {
+          "question": {
+            "examples": [
+              "张晨想在西安做 Java 后端，有什么建议？"
+            ],
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "ConsultRequest",
+        "type": "object"
+      },
+      "Consultation": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "city_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "City Ids",
+            "type": "array"
+          },
+          "company_count": {
+            "title": "Company Count",
+            "type": "integer"
+          },
+          "dataset_version": {
+            "title": "Dataset Version",
+            "type": "string"
+          },
+          "directions": {
+            "items": {
+              "$ref": "#/components/schemas/CareerDirection"
+            },
+            "title": "Directions",
+            "type": "array"
+          },
+          "job_count": {
+            "title": "Job Count",
+            "type": "integer"
+          },
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendedJob"
+            },
+            "title": "Jobs",
+            "type": "array"
+          },
+          "pending_job_count": {
+            "title": "Pending Job Count",
+            "type": "integer"
+          },
+          "pending_jobs": {
+            "items": {
+              "$ref": "#/components/schemas/JobMatch"
+            },
+            "title": "Pending Jobs",
+            "type": "array"
+          },
+          "role_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Role Ids",
+            "type": "array"
+          },
+          "rule_version": {
+            "title": "Rule Version",
+            "type": "integer"
+          },
+          "student_id": {
+            "title": "Student Id",
+            "type": "string"
+          },
+          "student_name": {
+            "title": "Student Name",
+            "type": "string"
+          },
+          "study_cases": {
+            "items": {
+              "$ref": "#/components/schemas/CaseMatch"
+            },
+            "title": "Study Cases",
+            "type": "array"
+          }
+        },
+        "required": [
+          "student_id",
+          "student_name",
+          "as_of",
+          "dataset_version",
+          "rule_version",
+          "role_ids",
+          "city_ids",
+          "company_count",
+          "job_count",
+          "pending_job_count",
+          "directions",
+          "study_cases",
+          "jobs",
+          "pending_jobs"
+        ],
+        "title": "Consultation",
+        "type": "object"
+      },
       "Course": {
         "properties": {
           "credit": {
@@ -541,6 +865,311 @@
         "title": "Health",
         "type": "object"
       },
+      "Job": {
+        "properties": {
+          "apply_url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apply Url"
+          },
+          "city_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9_]+$",
+            "title": "City Id",
+            "type": "string"
+          },
+          "closes_on": {
+            "format": "date",
+            "title": "Closes On",
+            "type": "string"
+          },
+          "company_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Company Id",
+            "type": "string"
+          },
+          "duties": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Duties",
+            "type": "array"
+          },
+          "graduation_years": {
+            "items": {
+              "maximum": 2200.0,
+              "minimum": 1900.0,
+              "type": "integer"
+            },
+            "title": "Graduation Years",
+            "type": "array"
+          },
+          "headcount": {
+            "exclusiveMinimum": 0.0,
+            "title": "Headcount",
+            "type": "integer"
+          },
+          "job_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Job Id",
+            "type": "string"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/JobPreferences"
+          },
+          "published_on": {
+            "format": "date",
+            "title": "Published On",
+            "type": "string"
+          },
+          "requirements": {
+            "$ref": "#/components/schemas/JobRequirements"
+          },
+          "role_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9_]+$",
+            "title": "Role Id",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RecruitmentSource"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "company_id",
+          "role_id",
+          "title",
+          "city_id",
+          "headcount",
+          "duties",
+          "graduation_years",
+          "requirements",
+          "preferences",
+          "published_on",
+          "closes_on",
+          "status",
+          "apply_url",
+          "source"
+        ],
+        "title": "Job",
+        "type": "object"
+      },
+      "JobMatch": {
+        "properties": {
+          "company": {
+            "$ref": "#/components/schemas/Company"
+          },
+          "decision": {
+            "enum": [
+              "eligible",
+              "needs_confirmation",
+              "ineligible"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "excluded_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Excluded Reasons",
+            "type": "array"
+          },
+          "job": {
+            "$ref": "#/components/schemas/Job"
+          },
+          "matched_conditions": {
+            "items": {
+              "enum": [
+                "city_ids",
+                "graduation_year",
+                "degree_id",
+                "major_id",
+                "skill_ids",
+                "certificate_ids",
+                "gpa"
+              ],
+              "type": "string"
+            },
+            "title": "Matched Conditions",
+            "type": "array"
+          },
+          "missing_fields": {
+            "items": {
+              "enum": [
+                "city_ids",
+                "graduation_year",
+                "degree_id",
+                "major_id",
+                "skill_ids",
+                "certificate_ids",
+                "gpa"
+              ],
+              "type": "string"
+            },
+            "title": "Missing Fields",
+            "type": "array"
+          }
+        },
+        "required": [
+          "job",
+          "company",
+          "decision",
+          "matched_conditions",
+          "missing_fields",
+          "excluded_reasons"
+        ],
+        "title": "JobMatch",
+        "type": "object"
+      },
+      "JobPreferences": {
+        "properties": {
+          "preferred_certificate_ids": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z0-9_]+$",
+              "type": "string"
+            },
+            "title": "Preferred Certificate Ids",
+            "type": "array"
+          },
+          "preferred_experience_tags": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z0-9_]+$",
+              "type": "string"
+            },
+            "title": "Preferred Experience Tags",
+            "type": "array"
+          },
+          "preferred_gpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Gpa"
+          },
+          "preferred_skill_ids": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z0-9_]+$",
+              "type": "string"
+            },
+            "title": "Preferred Skill Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "preferred_skill_ids",
+          "preferred_certificate_ids",
+          "preferred_experience_tags",
+          "preferred_gpa"
+        ],
+        "title": "JobPreferences",
+        "type": "object"
+      },
+      "JobRequirements": {
+        "properties": {
+          "major_ids": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z0-9_]+$",
+              "type": "string"
+            },
+            "title": "Major Ids",
+            "type": "array"
+          },
+          "min_degree_id": {
+            "anyOf": [
+              {
+                "enum": [
+                  "bachelor",
+                  "master"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Degree Id"
+          },
+          "minimum_gpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum Gpa"
+          },
+          "required_certificate_ids": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z0-9_]+$",
+              "type": "string"
+            },
+            "title": "Required Certificate Ids",
+            "type": "array"
+          },
+          "required_skill_ids": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z0-9_]+$",
+              "type": "string"
+            },
+            "title": "Required Skill Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "major_ids",
+          "min_degree_id",
+          "required_skill_ids",
+          "required_certificate_ids",
+          "minimum_gpa"
+        ],
+        "title": "JobRequirements",
+        "type": "object"
+      },
       "QualityReport": {
         "properties": {
           "findings": {
@@ -573,6 +1202,206 @@
           }
         },
         "title": "QualityReport",
+        "type": "object"
+      },
+      "RecommendedJob": {
+        "properties": {
+          "breakdown": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ScorePart"
+            },
+            "propertyNames": {
+              "enum": [
+                "major",
+                "gpa",
+                "skills",
+                "certificates",
+                "experience",
+                "city",
+                "alumni"
+              ]
+            },
+            "title": "Breakdown",
+            "type": "object"
+          },
+          "certificate_gaps": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certificate Gaps"
+          },
+          "evidence_case_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Case Ids",
+            "type": "array"
+          },
+          "match": {
+            "$ref": "#/components/schemas/JobMatch"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "演示匹配度，信息不足时为空",
+            "title": "Score"
+          },
+          "skill_gaps": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Gaps"
+          }
+        },
+        "required": [
+          "match",
+          "score",
+          "breakdown",
+          "evidence_case_ids",
+          "skill_gaps",
+          "certificate_gaps"
+        ],
+        "title": "RecommendedJob",
+        "type": "object"
+      },
+      "RecruitmentMatches": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "company_count": {
+            "description": "所有符合条件岗位去重后的企业数",
+            "title": "Company Count",
+            "type": "integer"
+          },
+          "data_source": {
+            "enum": [
+              "mock",
+              "mysql"
+            ],
+            "title": "Data Source",
+            "type": "string"
+          },
+          "ineligible_job_count": {
+            "title": "Ineligible Job Count",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/JobMatch"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "job_count": {
+            "description": "分页前符合条件的岗位数",
+            "title": "Job Count",
+            "type": "integer"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "pending_job_count": {
+            "title": "Pending Job Count",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "eligible",
+              "needs_confirmation",
+              "ineligible"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "student_dataset_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Student Dataset Version"
+          },
+          "student_id": {
+            "title": "Student Id",
+            "type": "string"
+          },
+          "total": {
+            "description": "当前状态筛选下的岗位总数",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "student_id",
+          "as_of",
+          "data_source",
+          "student_dataset_version",
+          "company_count",
+          "job_count",
+          "pending_job_count",
+          "ineligible_job_count",
+          "status",
+          "total",
+          "limit",
+          "offset",
+          "items"
+        ],
+        "title": "RecruitmentMatches",
+        "type": "object"
+      },
+      "RecruitmentSource": {
+        "properties": {
+          "kind": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Kind",
+            "type": "string"
+          },
+          "record_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Record Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "record_id"
+        ],
+        "title": "RecruitmentSource",
         "type": "object"
       },
       "ResumeDoc": {
@@ -855,6 +1684,41 @@
         "title": "RuleCatalog",
         "type": "object"
       },
+      "ScorePart": {
+        "properties": {
+          "points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
+          },
+          "status": {
+            "enum": [
+              "scored",
+              "unknown",
+              "not_applicable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "points",
+          "weight",
+          "status"
+        ],
+        "title": "ScorePart",
+        "type": "object"
+      },
       "StudentBrief": {
         "properties": {
           "class_name": {
@@ -888,6 +1752,145 @@
         "title": "StudentBrief",
         "type": "object"
       },
+      "StudentExperience": {
+        "properties": {
+          "bullets": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Bullet"
+            },
+            "title": "Bullets",
+            "type": "array"
+          },
+          "end": {
+            "default": "",
+            "title": "End",
+            "type": "string"
+          },
+          "org": {
+            "default": "",
+            "title": "Org",
+            "type": "string"
+          },
+          "skill_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Ids"
+          },
+          "start": {
+            "default": "",
+            "title": "Start",
+            "type": "string"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "StudentExperience",
+        "type": "object"
+      },
+      "StudentPreferences": {
+        "properties": {
+          "city_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City Ids"
+          },
+          "city_restriction": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City Restriction"
+          },
+          "industry_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry Ids"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "enum": [
+                  "employment",
+                  "further_study",
+                  "undecided"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          },
+          "role_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Ids"
+          }
+        },
+        "title": "StudentPreferences",
+        "type": "object"
+      },
       "StudentProfile": {
         "properties": {
           "awards": {
@@ -897,6 +1900,20 @@
             },
             "title": "Awards",
             "type": "array"
+          },
+          "certificate_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certificate Ids"
           },
           "certificates": {
             "default": [],
@@ -946,10 +1963,32 @@
             "title": "Courses",
             "type": "array"
           },
+          "dataset_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Version"
+          },
           "degree": {
             "default": "",
             "title": "Degree",
             "type": "string"
+          },
+          "degree_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Degree Id"
           },
           "email": {
             "default": "",
@@ -994,7 +2033,7 @@
           "internships": {
             "default": [],
             "items": {
-              "$ref": "#/components/schemas/Experience"
+              "$ref": "#/components/schemas/StudentExperience"
             },
             "title": "Internships",
             "type": "array"
@@ -1014,6 +2053,17 @@
             "title": "Major Direction",
             "type": "string"
           },
+          "major_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Major Id"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -1023,10 +2073,32 @@
             "title": "Phone",
             "type": "string"
           },
+          "preferences": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudentPreferences"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "profile_as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile As Of"
+          },
           "projects": {
             "default": [],
             "items": {
-              "$ref": "#/components/schemas/Experience"
+              "$ref": "#/components/schemas/StudentExperience"
             },
             "title": "Projects",
             "type": "array"
@@ -1040,6 +2112,20 @@
             "default": "",
             "title": "School",
             "type": "string"
+          },
+          "skill_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Ids"
           },
           "skills": {
             "default": [],
@@ -1416,9 +2502,9 @@
     }
   },
   "info": {
-    "description": "5.1 简历撰写 + 5.2 简历修改。默认不调用模型；身份通过 X-User-Id 传入。",
-    "title": "鹏程 · 就业指导模块2（简历优化）",
-    "version": "0.3.0"
+    "description": "就业咨询演示、企业招聘匹配、简历撰写和简历修改。身份通过 X-User-Id 传入。",
+    "title": "鹏程 · 就业指导",
+    "version": "0.4.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -1569,6 +2655,92 @@
         ]
       }
     },
+    "/career/consult": {
+      "post": {
+        "operationId": "consult_career_consult_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consultation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "HTTP 401"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "HTTP 403"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "HTTP 503"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "演示 4.1 历届案例、4.2 招聘匹配与 4.3 综合推荐",
+        "tags": [
+          "就业咨询"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "health_health_get",
@@ -1587,6 +2759,164 @@
         "summary": "健康检查",
         "tags": [
           "元数据"
+        ]
+      }
+    },
+    "/recruitment/matches": {
+      "get": {
+        "operationId": "recruitment_matches_recruitment_matches_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "examples": [
+                "202210700001"
+              ],
+              "maxLength": 32,
+              "minLength": 1,
+              "title": "Student Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "仅查询指定岗位方向，可重复传参；省略时查询所有方向",
+            "in": "query",
+            "name": "role_ids",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "maxLength": 64,
+                    "minLength": 1,
+                    "pattern": "^[a-z0-9_]+$",
+                    "type": "string"
+                  },
+                  "maxItems": 20,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "仅查询指定岗位方向，可重复传参；省略时查询所有方向",
+              "title": "Role Ids"
+            }
+          },
+          {
+            "description": "选择要分页查看的岗位状态",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "eligible",
+              "description": "选择要分页查看的岗位状态",
+              "enum": [
+                "eligible",
+                "needs_confirmation",
+                "ineligible"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 2147483647,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecruitmentMatches"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "HTTP 401"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "HTTP 403"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "HTTP 503"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "4.2 根据共享学生画像查询匹配的招聘企业和岗位",
+        "tags": [
+          "招聘匹配"
         ]
       }
     },
@@ -2573,6 +3903,14 @@
     {
       "description": "学生检索与画像（字段级来源：db/mock）",
       "name": "学生"
+    },
+    {
+      "description": "按招聘条件查找符合条件、待确认或不符合的岗位",
+      "name": "招聘匹配"
+    },
+    {
+      "description": "演示往届案例匹配和综合岗位推荐",
+      "name": "就业咨询"
     },
     {
       "description": "5.1 生成、编辑、版本、导出",

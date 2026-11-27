@@ -1,0 +1,310 @@
+{
+  "202210700001": {
+    "role_ids": [
+      "backend_java"
+    ],
+    "city_ids": [
+      "610100"
+    ],
+    "city_restriction": true,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700001"
+    }
+  },
+  "202210700002": {
+    "role_ids": [
+      "frontend_web"
+    ],
+    "city_ids": [
+      "610100",
+      "510100"
+    ],
+    "city_restriction": false,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700002"
+    }
+  },
+  "202210700003": {
+    "role_ids": [
+      "qa_automation"
+    ],
+    "city_ids": [
+      "610400",
+      "610100"
+    ],
+    "city_restriction": false,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700003"
+    }
+  },
+  "202210700004": {
+    "role_ids": [
+      "data_engineering"
+    ],
+    "city_ids": [
+      "610100",
+      "510100"
+    ],
+    "city_restriction": false,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700004"
+    }
+  },
+  "202210700005": {
+    "role_ids": [
+      "ops_cloud"
+    ],
+    "city_ids": [
+      "610100"
+    ],
+    "city_restriction": false,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700005"
+    }
+  },
+  "202210700006": {
+    "role_ids": [
+      "backend_java"
+    ],
+    "city_ids": [
+      "510100",
+      "440300"
+    ],
+    "city_restriction": false,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700006"
+    }
+  },
+  "202210700007": {
+    "role_ids": [
+      "frontend_web"
+    ],
+    "city_ids": [
+      "510100",
+      "330100"
+    ],
+    "city_restriction": false,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700007"
+    }
+  },
+  "202210700008": {
+    "role_ids": [
+      "qa_automation"
+    ],
+    "city_ids": [
+      "610100",
+      "610400"
+    ],
+    "city_restriction": false,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700008"
+    }
+  },
+  "202210700009": {
+    "role_ids": [
+      "data_engineering"
+    ],
+    "city_ids": [
+      "510100"
+    ],
+    "city_restriction": true,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700009"
+    }
+  },
+  "202210700010": {
+    "role_ids": [
+      "ops_cloud"
+    ],
+    "city_ids": [
+      "410100",
+      "610100"
+    ],
+    "city_restriction": false,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700010"
+    }
+  },
+  "202210700011": {
+    "role_ids": [
+      "backend_java"
+    ],
+    "city_ids": [
+      "610100"
+    ],
+    "city_restriction": false,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700011"
+    }
+  },
+  "202210700012": {
+    "role_ids": [
+      "frontend_web"
+    ],
+    "city_ids": [
+      "610100"
+    ],
+    "city_restriction": true,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700012"
+    }
+  },
+  "202210700013": {
+    "role_ids": [
+      "qa_automation"
+    ],
+    "city_ids": [
+      "610400",
+      "610100"
+    ],
+    "city_restriction": false,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700013"
+    }
+  },
+  "202210700014": {
+    "role_ids": [
+      "data_engineering"
+    ],
+    "city_ids": [
+      "610100"
+    ],
+    "city_restriction": true,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700014"
+    }
+  },
+  "202210700015": {
+    "role_ids": [
+      "ops_cloud"
+    ],
+    "city_ids": [
+      "610100",
+      "410100"
+    ],
+    "city_restriction": false,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700015"
+    }
+  },
+  "202210700016": {
+    "role_ids": [
+      "backend_java"
+    ],
+    "city_ids": [
+      "610100",
+      "610300"
+    ],
+    "city_restriction": false,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700016"
+    }
+  },
+  "202210700017": {
+    "role_ids": [
+      "mobile_android"
+    ],
+    "city_ids": [
+      "440300"
+    ],
+    "city_restriction": true,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700017"
+    }
+  },
+  "202210700018": {
+    "role_ids": [
+      "qa_automation"
+    ],
+    "city_ids": [
+      "610400",
+      "610300"
+    ],
+    "city_restriction": false,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700018"
+    }
+  },
+  "202210700019": {
+    "role_ids": null,
+    "city_ids": null,
+    "city_restriction": null,
+    "industry_ids": null,
+    "path": "undecided",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700019"
+    }
+  },
+  "202210700020": {
+    "role_ids": [
+      "ops_cloud",
+      "security_engineering"
+    ],
+    "city_ids": [
+      "420100"
+    ],
+    "city_restriction": true,
+    "industry_ids": [],
+    "path": "employment",
+    "source": {
+      "kind": "synthetic",
+      "record_id": "preferences:202210700020"
+    }
+  }
+}

@@ -1,0 +1,1698 @@
+[
+  {
+    "job_id": "job_001",
+    "company_id": "company_01",
+    "role_id": "backend_java",
+    "title": "Java 后端开发工程师",
+    "city_id": "610100",
+    "headcount": 3,
+    "duties": [
+      "开发业务接口并维护接口文档",
+      "参与数据库设计及接口测试"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "java",
+        "mysql"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": 3.2
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "spring_boot",
+        "redis"
+      ],
+      "preferred_certificate_ids": [
+        "software_designer"
+      ],
+      "preferred_experience_tags": [
+        "web_backend",
+        "database"
+      ],
+      "preferred_gpa": 3.6
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_001"
+    }
+  },
+  {
+    "job_id": "job_002",
+    "company_id": "company_01",
+    "role_id": "backend_java",
+    "title": "Java 业务平台开发工程师",
+    "city_id": "610100",
+    "headcount": 4,
+    "duties": [
+      "开发业务接口并维护接口文档",
+      "参与数据库设计及接口测试"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "java"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "spring_boot",
+        "git"
+      ],
+      "preferred_certificate_ids": [
+        "software_designer"
+      ],
+      "preferred_experience_tags": [
+        "web_backend",
+        "database"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_002"
+    }
+  },
+  {
+    "job_id": "job_003",
+    "company_id": "company_02",
+    "role_id": "backend_java",
+    "title": "Java 数据服务开发工程师",
+    "city_id": "610100",
+    "headcount": 5,
+    "duties": [
+      "开发业务接口并维护接口文档",
+      "参与数据库设计及接口测试"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "java"
+      ],
+      "required_certificate_ids": [
+        "cet6"
+      ],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "mysql",
+        "redis"
+      ],
+      "preferred_certificate_ids": [
+        "software_designer"
+      ],
+      "preferred_experience_tags": [
+        "web_backend",
+        "database"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_003"
+    }
+  },
+  {
+    "job_id": "job_004",
+    "company_id": "company_03",
+    "role_id": "backend_java",
+    "title": "Java 园区应用开发工程师",
+    "city_id": "510100",
+    "headcount": 6,
+    "duties": [
+      "开发业务接口并维护接口文档",
+      "参与数据库设计及接口测试"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "java",
+        "mysql"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "spring_boot"
+      ],
+      "preferred_certificate_ids": [
+        "software_designer"
+      ],
+      "preferred_experience_tags": [
+        "web_backend",
+        "database"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_004"
+    }
+  },
+  {
+    "job_id": "job_005",
+    "company_id": "company_04",
+    "role_id": "frontend_web",
+    "title": "Vue 前端开发工程师",
+    "city_id": "610100",
+    "headcount": 2,
+    "duties": [
+      "实现业务页面与可复用组件",
+      "联调接口并处理浏览器兼容问题"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "javascript",
+        "vue"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "typescript",
+        "css"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "web_ui",
+        "frontend_integration"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_005"
+    }
+  },
+  {
+    "job_id": "job_006",
+    "company_id": "company_04",
+    "role_id": "frontend_web",
+    "title": "零售后台前端工程师",
+    "city_id": "610100",
+    "headcount": 3,
+    "duties": [
+      "实现业务页面与可复用组件",
+      "联调接口并处理浏览器兼容问题"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "javascript"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "vue",
+        "git"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "web_ui",
+        "frontend_integration"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_006"
+    }
+  },
+  {
+    "job_id": "job_007",
+    "company_id": "company_03",
+    "role_id": "frontend_web",
+    "title": "园区门户前端工程师",
+    "city_id": "510100",
+    "headcount": 4,
+    "duties": [
+      "实现业务页面与可复用组件",
+      "联调接口并处理浏览器兼容问题"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "javascript"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": 3.3
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "react",
+        "typescript"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "web_ui",
+        "frontend_integration"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_007"
+    }
+  },
+  {
+    "job_id": "job_008",
+    "company_id": "company_05",
+    "role_id": "qa_automation",
+    "title": "接口自动化测试工程师",
+    "city_id": "610400",
+    "headcount": 5,
+    "duties": [
+      "设计测试用例及执行回归测试",
+      "维护接口自动化脚本与缺陷记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "postman"
+      ],
+      "required_certificate_ids": [
+        "cet4"
+      ],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "pytest",
+        "python"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_008"
+    }
+  },
+  {
+    "job_id": "job_009",
+    "company_id": "company_05",
+    "role_id": "qa_automation",
+    "title": "软件功能测试工程师",
+    "city_id": "610400",
+    "headcount": 6,
+    "duties": [
+      "设计测试用例及执行回归测试",
+      "维护接口自动化脚本与缺陷记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "postman"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "pytest"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_009"
+    }
+  },
+  {
+    "job_id": "job_010",
+    "company_id": "company_06",
+    "role_id": "qa_automation",
+    "title": "质量平台测试开发工程师",
+    "city_id": "610100",
+    "headcount": 2,
+    "duties": [
+      "设计测试用例及执行回归测试",
+      "维护接口自动化脚本与缺陷记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "python",
+        "pytest"
+      ],
+      "required_certificate_ids": [
+        "cet6"
+      ],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "playwright",
+        "git"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_010"
+    }
+  },
+  {
+    "job_id": "job_011",
+    "company_id": "company_02",
+    "role_id": "data_engineering",
+    "title": "数据清洗开发工程师",
+    "city_id": "610100",
+    "headcount": 3,
+    "duties": [
+      "开发数据清洗及入库任务",
+      "配置数据质量检查并处理异常记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "python",
+        "sql"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "etl",
+        "pandas"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "data_pipeline",
+        "data_quality"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_011"
+    }
+  },
+  {
+    "job_id": "job_012",
+    "company_id": "company_02",
+    "role_id": "data_engineering",
+    "title": "数据仓库开发工程师",
+    "city_id": "610100",
+    "headcount": 4,
+    "duties": [
+      "开发数据清洗及入库任务",
+      "配置数据质量检查并处理异常记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "sql"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": 3.4
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "spark",
+        "etl"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "data_pipeline",
+        "data_quality"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_012"
+    }
+  },
+  {
+    "job_id": "job_013",
+    "company_id": "company_07",
+    "role_id": "data_engineering",
+    "title": "指标平台数据开发工程师",
+    "city_id": "510100",
+    "headcount": 5,
+    "duties": [
+      "开发数据清洗及入库任务",
+      "配置数据质量检查并处理异常记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "sql",
+        "etl"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "spark",
+        "python"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "data_pipeline",
+        "data_quality"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_013"
+    }
+  },
+  {
+    "job_id": "job_014",
+    "company_id": "company_07",
+    "role_id": "data_engineering",
+    "title": "数据平台研发工程师",
+    "city_id": "510100",
+    "headcount": 6,
+    "duties": [
+      "开发数据清洗及入库任务",
+      "配置数据质量检查并处理异常记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "master",
+      "required_skill_ids": [
+        "python",
+        "sql"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "spark",
+        "pandas"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "data_pipeline",
+        "data_quality"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_014"
+    }
+  },
+  {
+    "job_id": "job_015",
+    "company_id": "company_08",
+    "role_id": "ops_cloud",
+    "title": "云平台应用运维工程师",
+    "city_id": "410100",
+    "headcount": 2,
+    "duties": [
+      "维护应用部署与运行配置",
+      "跟踪监控告警并编写值班记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "linux",
+        "docker"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "prometheus",
+        "kubernetes"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "service_deploy",
+        "monitoring"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_015"
+    }
+  },
+  {
+    "job_id": "job_016",
+    "company_id": "company_08",
+    "role_id": "ops_cloud",
+    "title": "网络与系统运维工程师",
+    "city_id": "410100",
+    "headcount": 3,
+    "duties": [
+      "维护应用部署与运行配置",
+      "跟踪监控告警并编写值班记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "linux"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "networking",
+        "shell"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "service_deploy",
+        "monitoring"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_016"
+    }
+  },
+  {
+    "job_id": "job_017",
+    "company_id": "company_12",
+    "role_id": "ops_cloud",
+    "title": "容器平台运维工程师",
+    "city_id": "610100",
+    "headcount": 4,
+    "duties": [
+      "维护应用部署与运行配置",
+      "跟踪监控告警并编写值班记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "linux",
+        "docker"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "kubernetes",
+        "prometheus"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "service_deploy",
+        "monitoring"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_017"
+    }
+  },
+  {
+    "job_id": "job_018",
+    "company_id": "company_12",
+    "role_id": "ops_cloud",
+    "title": "监控平台运维工程师",
+    "city_id": "610100",
+    "headcount": 5,
+    "duties": [
+      "维护应用部署与运行配置",
+      "跟踪监控告警并编写值班记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "linux"
+      ],
+      "required_certificate_ids": [
+        "cet4"
+      ],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "prometheus",
+        "shell"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "service_deploy",
+        "monitoring"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_018"
+    }
+  },
+  {
+    "job_id": "job_019",
+    "company_id": "company_09",
+    "role_id": "frontend_web",
+    "title": "会员系统前端工程师",
+    "city_id": "330100",
+    "headcount": 6,
+    "duties": [
+      "实现业务页面与可复用组件",
+      "联调接口并处理浏览器兼容问题"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "javascript",
+        "react"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "typescript"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "web_ui",
+        "frontend_integration"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_019"
+    }
+  },
+  {
+    "job_id": "job_020",
+    "company_id": "company_10",
+    "role_id": "mobile_android",
+    "title": "Android 客户端开发工程师",
+    "city_id": "440300",
+    "headcount": 2,
+    "duties": [
+      "开发 Android 页面及接口联调",
+      "编写移动端功能测试用例"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "kotlin",
+        "android_sdk"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "git"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "mobile_app"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_020"
+    }
+  },
+  {
+    "job_id": "job_021",
+    "company_id": "company_11",
+    "role_id": "backend_java",
+    "title": "工业应用 Java 开发工程师",
+    "city_id": "610300",
+    "headcount": 3,
+    "duties": [
+      "开发业务接口并维护接口文档",
+      "参与数据库设计及接口测试"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "java"
+      ],
+      "required_certificate_ids": [
+        "software_designer"
+      ],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "spring_boot",
+        "mysql"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "web_backend",
+        "database"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_021"
+    }
+  },
+  {
+    "job_id": "job_022",
+    "company_id": "company_11",
+    "role_id": "qa_automation",
+    "title": "生产系统测试工程师",
+    "city_id": "610300",
+    "headcount": 4,
+    "duties": [
+      "设计测试用例及执行回归测试",
+      "维护接口自动化脚本与缺陷记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "postman"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "python",
+        "pytest"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-05-01",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_022"
+    }
+  },
+  {
+    "job_id": "job_023",
+    "company_id": "company_06",
+    "role_id": "data_engineering",
+    "title": "工业数据处理工程师",
+    "city_id": "610100",
+    "headcount": 5,
+    "duties": [
+      "开发数据清洗及入库任务",
+      "配置数据质量检查并处理异常记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "sql"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "python",
+        "pandas"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "data_pipeline",
+        "data_quality"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_023"
+    }
+  },
+  {
+    "job_id": "job_024",
+    "company_id": "company_10",
+    "role_id": "backend_java",
+    "title": "协作工具后端开发工程师",
+    "city_id": "440300",
+    "headcount": 6,
+    "duties": [
+      "开发业务接口并维护接口文档",
+      "参与数据库设计及接口测试"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "java",
+        "spring_boot"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": 3.5
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "redis"
+      ],
+      "preferred_certificate_ids": [
+        "software_designer"
+      ],
+      "preferred_experience_tags": [
+        "web_backend",
+        "database"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-05-01",
+    "closes_on": "2026-06-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_024"
+    }
+  },
+  {
+    "job_id": "job_025",
+    "company_id": "company_01",
+    "role_id": "backend_java",
+    "title": "Java 订单服务开发工程师",
+    "city_id": "610100",
+    "headcount": 2,
+    "duties": [
+      "开发业务接口并维护接口文档",
+      "参与数据库设计及接口测试"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "java",
+        "mysql"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": 3.2
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "spring_boot",
+        "redis"
+      ],
+      "preferred_certificate_ids": [
+        "software_designer"
+      ],
+      "preferred_experience_tags": [
+        "web_backend",
+        "database"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-03-01",
+    "closes_on": "2026-04-30",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_025"
+    }
+  },
+  {
+    "job_id": "job_026",
+    "company_id": "company_04",
+    "role_id": "frontend_web",
+    "title": "库存系统前端工程师",
+    "city_id": "610100",
+    "headcount": 3,
+    "duties": [
+      "实现业务页面与可复用组件",
+      "联调接口并处理浏览器兼容问题"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "javascript",
+        "vue"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "typescript",
+        "css"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "web_ui",
+        "frontend_integration"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-03-01",
+    "closes_on": "2026-04-30",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_026"
+    }
+  },
+  {
+    "job_id": "job_027",
+    "company_id": "company_05",
+    "role_id": "qa_automation",
+    "title": "设备接口测试工程师",
+    "city_id": "610400",
+    "headcount": 4,
+    "duties": [
+      "设计测试用例及执行回归测试",
+      "维护接口自动化脚本与缺陷记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "postman"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "pytest"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-03-01",
+    "closes_on": "2026-04-30",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_027"
+    }
+  },
+  {
+    "job_id": "job_028",
+    "company_id": "company_02",
+    "role_id": "data_engineering",
+    "title": "运营数据开发工程师",
+    "city_id": "610100",
+    "headcount": 5,
+    "duties": [
+      "开发数据清洗及入库任务",
+      "配置数据质量检查并处理异常记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "python",
+        "sql"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "etl",
+        "pandas"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "data_pipeline",
+        "data_quality"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-03-01",
+    "closes_on": "2026-04-30",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_028"
+    }
+  },
+  {
+    "job_id": "job_029",
+    "company_id": "company_01",
+    "role_id": "backend_java",
+    "title": "Java 工单系统开发工程师",
+    "city_id": "610100",
+    "headcount": 6,
+    "duties": [
+      "开发业务接口并维护接口文档",
+      "参与数据库设计及接口测试"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "java"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "spring_boot",
+        "git"
+      ],
+      "preferred_certificate_ids": [
+        "software_designer"
+      ],
+      "preferred_experience_tags": [
+        "web_backend",
+        "database"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "closed",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_029"
+    }
+  },
+  {
+    "job_id": "job_030",
+    "company_id": "company_07",
+    "role_id": "data_engineering",
+    "title": "数据采集工程师",
+    "city_id": "510100",
+    "headcount": 2,
+    "duties": [
+      "开发数据清洗及入库任务",
+      "配置数据质量检查并处理异常记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "sql",
+        "etl"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "spark",
+        "python"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "data_pipeline",
+        "data_quality"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "closed",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_030"
+    }
+  },
+  {
+    "job_id": "job_031",
+    "company_id": "company_08",
+    "role_id": "ops_cloud",
+    "title": "云主机运维工程师",
+    "city_id": "410100",
+    "headcount": 3,
+    "duties": [
+      "维护应用部署与运行配置",
+      "跟踪监控告警并编写值班记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "linux"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "networking",
+        "shell"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "service_deploy",
+        "monitoring"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "closed",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_031"
+    }
+  },
+  {
+    "job_id": "job_032",
+    "company_id": "company_06",
+    "role_id": "qa_automation",
+    "title": "应用回归测试工程师",
+    "city_id": "610100",
+    "headcount": 4,
+    "duties": [
+      "设计测试用例及执行回归测试",
+      "维护接口自动化脚本与缺陷记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "python",
+        "pytest"
+      ],
+      "required_certificate_ids": [
+        "cet6"
+      ],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "playwright",
+        "git"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-04-10",
+    "closes_on": "2026-06-15",
+    "status": "closed",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_032"
+    }
+  },
+  {
+    "job_id": "job_033",
+    "company_id": "company_01",
+    "role_id": "backend_java",
+    "title": "Java 资产管理开发工程师",
+    "city_id": "610100",
+    "headcount": 5,
+    "duties": [
+      "开发业务接口并维护接口文档",
+      "参与数据库设计及接口测试"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "java",
+        "mysql"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": 3.2
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "spring_boot",
+        "redis"
+      ],
+      "preferred_certificate_ids": [
+        "software_designer"
+      ],
+      "preferred_experience_tags": [
+        "web_backend",
+        "database"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-05-02",
+    "closes_on": "2026-07-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_033"
+    }
+  },
+  {
+    "job_id": "job_034",
+    "company_id": "company_03",
+    "role_id": "frontend_web",
+    "title": "园区工作台前端工程师",
+    "city_id": "510100",
+    "headcount": 6,
+    "duties": [
+      "实现业务页面与可复用组件",
+      "联调接口并处理浏览器兼容问题"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "javascript"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": 3.3
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "react",
+        "typescript"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "web_ui",
+        "frontend_integration"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-05-02",
+    "closes_on": "2026-07-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_034"
+    }
+  },
+  {
+    "job_id": "job_035",
+    "company_id": "company_12",
+    "role_id": "ops_cloud",
+    "title": "云环境监控工程师",
+    "city_id": "610100",
+    "headcount": 2,
+    "duties": [
+      "维护应用部署与运行配置",
+      "跟踪监控告警并编写值班记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "linux",
+        "docker"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "kubernetes",
+        "prometheus"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "service_deploy",
+        "monitoring"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-05-02",
+    "closes_on": "2026-07-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_035"
+    }
+  },
+  {
+    "job_id": "job_036",
+    "company_id": "company_11",
+    "role_id": "qa_automation",
+    "title": "数据采集工具测试工程师",
+    "city_id": "610300",
+    "headcount": 3,
+    "duties": [
+      "设计测试用例及执行回归测试",
+      "维护接口自动化脚本与缺陷记录"
+    ],
+    "graduation_years": [
+      2026
+    ],
+    "requirements": {
+      "major_ids": [
+        "080901"
+      ],
+      "min_degree_id": "bachelor",
+      "required_skill_ids": [
+        "postman"
+      ],
+      "required_certificate_ids": [],
+      "minimum_gpa": null
+    },
+    "preferences": {
+      "preferred_skill_ids": [
+        "python",
+        "pytest"
+      ],
+      "preferred_certificate_ids": [],
+      "preferred_experience_tags": [
+        "functional_testing",
+        "test_automation"
+      ],
+      "preferred_gpa": null
+    },
+    "published_on": "2026-05-02",
+    "closes_on": "2026-07-15",
+    "status": "open",
+    "apply_url": null,
+    "source": {
+      "kind": "synthetic",
+      "record_id": "job_036"
+    }
+  }
+]
