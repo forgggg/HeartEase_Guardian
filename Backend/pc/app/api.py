@@ -596,3 +596,9 @@ def export_resume(
         media_type=media,
         headers={"Content-Disposition": f'attachment; filename="{resume_id}.{format}"'},
     )
+
+
+# ── 模块1 · 历届学生信息查询（本次新增，见 app/alumni/）──
+from .alumni import router as alumni_router  # noqa: E402
+
+router.include_router(alumni_router)

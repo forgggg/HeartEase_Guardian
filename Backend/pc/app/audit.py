@@ -27,6 +27,14 @@ STUDENT_VIEW = "student.view"
 RECRUITMENT_MATCH = "recruitment.match"
 AUTH_DENIED = "auth.denied"
 
+# ── 模块1 · 历届学生信息（本次新增，见 app/alumni/）──
+ALUMNI_VIEW = "alumni.view"
+ALUMNI_MATCH = "alumni.match"
+ALUMNI_CREATE = "alumni.create"
+ALUMNI_UPDATE = "alumni.update"
+ALUMNI_DELETE = "alumni.delete"
+ALUMNI_WRITE_DENIED = "alumni.write_denied"
+
 
 def _uses_mysql() -> bool:
     return settings().store_backend.strip().lower() == "mysql"

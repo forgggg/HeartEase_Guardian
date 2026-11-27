@@ -18,7 +18,12 @@ SQL_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "sql" / "
 
 
 def _test_url():
-    url = make_url(settings().database_url)
+    # 模块1开发时补充：未配置 DATABASE_URL 时 make_url("") 会直接抛错，
+    # 与文件头“连不上自动 skip”的约定不符，这里改为统一 skip。
+    try:
+        url = make_url(settings().database_url)
+    except Exception:
+        pytest.skip("未配置可用的 DATABASE_URL")
     if not url.database:
         pytest.skip("未配置 DATABASE_URL")
     return url.set(database=f"{url.database}_test")

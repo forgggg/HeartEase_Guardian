@@ -95,7 +95,8 @@ class MockStudent(BaseModel):
 class MockUser(BaseModel):
     id: str
     name: str
-    role: Literal["counselor", "student", "admin"]
+    # 模块1新增：career = 就业指导中心（维护历届学生/招聘信息）
+    role: Literal["counselor", "student", "admin", "career"]
     student_scope: list[str] = []
 
 
