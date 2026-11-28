@@ -17,7 +17,7 @@ from ..errors import AppError
 from ..models import StudentMatchProfile
 from ..storage.db import engine as mysql_engine
 from ..util import TZ
-from .models import Decision, RecruitmentMatches
+from .models import Decision, JobMatch, RecruitmentMatches
 from .query import fetch_matches
 from .seed import RecruitmentSeedError, import_mock_records, read_mock_records
 from .tables import metadata
@@ -90,3 +90,18 @@ def find_matches(
         student_dataset_version=profile.dataset_version, status=status, total=counts[count_key],
         limit=limit, offset=offset, items=items, **counts,
     )
+
+
+def collect_matches(
+    profile: StudentMatchProfile, role_ids: list[str],
+) -> tuple[RecruitmentMatches, list[JobMatch], list[JobMatch]]:
+    """就业咨询读取完整的符合条件和待确认清单。"""
+    page_size = 100
+    first = find_matches(profile, role_ids, "eligible", page_size, 0)
+    eligible = list(first.items)
+    for offset in range(page_size, first.total, page_size):
+        eligible.extend(find_matches(profile, role_ids, "eligible", page_size, offset).items)
+    pending = []
+    for offset in range(0, first.pending_job_count, page_size):
+        pending.extend(find_matches(profile, role_ids, "needs_confirmation", page_size, offset).items)
+    return first, eligible, pending

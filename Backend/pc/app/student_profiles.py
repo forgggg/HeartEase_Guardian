@@ -22,8 +22,12 @@ def _experience_tags(items: list[StudentExperience], known: bool) -> list[str] |
 
 
 def get_matching_profile(student_id: str, user: CurrentUser) -> StudentMatchProfile:
-    """从同一份画像提取模块1检索和匹配所需字段。"""
-    student = get_profile(student_id, user)
+    """独立招聘接口从统一入口读取画像。"""
+    return to_match_profile(get_profile(student_id, user))
+
+
+def to_match_profile(student: StudentProfile) -> StudentMatchProfile:
+    """从已读取的画像提取匹配字段。"""
     year = student.grad_year
     return StudentMatchProfile(
         student_id=student.id,

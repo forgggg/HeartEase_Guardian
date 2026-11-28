@@ -20,7 +20,7 @@ from .errors import AppError, error_responses
 from .identity import CurrentUser, can_access, get_current_user
 from .models import StudentMatchProfile, StudentPreferences
 from .recruitment.models import JobMatch, RecruitmentSource
-from .recruitment.service import find_matches
+from .recruitment.service import collect_matches
 from .student_profiles import get_matching_profile
 
 router = APIRouter(prefix="/career", tags=["就业咨询"])
@@ -134,20 +134,28 @@ class Consultation(BaseModel):
 
 
 @lru_cache
-def _career_data(root: Path) -> tuple[list[AlumniCase], CareerRules]:
+def load_career_rules(root: Path) -> CareerRules:
     try:
-        cases = TypeAdapter(list[AlumniCase]).validate_json((root / "alumni_cases.json").read_bytes())
         rules = CareerRules.model_validate_json((root / "matching_rules.json").read_bytes())
-        if len({item.case_id for item in cases}) != len(cases):
-            raise ValueError("往届案例 ID 重复")
-        if any(item.source.kind != "synthetic" for item in cases):
-            raise ValueError("演示案例必须标注 synthetic")
         for weights, keys in (
             (rules.alumni_matching.weights, ALUMNI_FACTORS), (rules.job_scoring.weights, JOB_FACTORS),
         ):
             if set(weights) != keys or any(weight <= 0 for weight in weights.values()):
                 raise ValueError("评分规则缺少权重或含无效权重")
-        return cases, rules
+        return rules
+    except (OSError, ValueError) as exc:
+        raise AppError(503, "CAREER_DATA_UNAVAILABLE", "演示匹配规则无法读取") from exc
+
+
+@lru_cache
+def _career_data(root: Path) -> tuple[list[AlumniCase], CareerRules]:
+    try:
+        cases = TypeAdapter(list[AlumniCase]).validate_json((root / "alumni_cases.json").read_bytes())
+        if len({item.case_id for item in cases}) != len(cases):
+            raise ValueError("往届案例 ID 重复")
+        if any(item.source.kind != "synthetic" for item in cases):
+            raise ValueError("演示案例必须标注 synthetic")
+        return cases, load_career_rules(root)
     except (OSError, ValueError) as exc:
         raise AppError(503, "CAREER_DATA_UNAVAILABLE", "演示案例或匹配规则无法读取") from exc
 
@@ -226,7 +234,10 @@ def _coverage(target: list[str], actual: list[str] | None) -> tuple[bool, Fracti
     return bool(target), Fraction(len(_shared(target, actual)), len(target)) if target and actual is not None else None
 
 
-def _score_job(student: StudentMatchProfile, match: JobMatch, evidence: list, rules: JobRules):
+def score_job(
+    student: StudentMatchProfile, match: JobMatch,
+    evidence: list[tuple[Fraction, str]], rules: JobRules,
+):
     req, pref = match.job.requirements, match.job.preferences
     target = pref.preferred_gpa if pref.preferred_gpa is not None else req.minimum_gpa
     gpa = Fraction(str(student.gpa)) if student.gpa is not None else None
@@ -267,7 +278,7 @@ def _score_job(student: StudentMatchProfile, match: JobMatch, evidence: list, ru
     certs = student.certificate_ids
     item = RecommendedJob(
         match=match, score=round(float(score), rules.score_precision) if score is not None else None,
-        breakdown=parts, evidence_case_ids=[case.case_id for _, case in evidence],
+        breakdown=parts, evidence_case_ids=[case_id for _, case_id in evidence],
         skill_gaps=sorted(set(pref.preferred_skill_ids) - set(skills)) if skills is not None else None,
         certificate_gaps=sorted(set(pref.preferred_certificate_ids) - set(certs)) if certs is not None else None,
     )
@@ -327,13 +338,7 @@ def consult(req: ConsultRequest, user: Annotated[CurrentUser, Depends(get_curren
             "preferences": preferences.model_copy(update={"city_ids": cities, "city_restriction": True}),
         })
 
-    eligible = find_matches(student, roles, "eligible", 100, 0)
-    jobs = list(eligible.items)
-    for offset in range(100, eligible.total, 100):
-        jobs.extend(find_matches(student, roles, "eligible", 100, offset).items)
-    pending = []
-    for offset in range(0, eligible.pending_job_count, 100):
-        pending.extend(find_matches(student, roles, "needs_confirmation", 100, offset).items)
+    eligible, jobs, pending = collect_matches(student, roles)
     cases, rules = _career_data(config.mock_dir)
     history, studies = _alumni_matches(student, cases, rules.alumni_matching, eligible.as_of, roles)
     job_counts = defaultdict(int)
@@ -341,7 +346,8 @@ def consult(req: ConsultRequest, user: Annotated[CurrentUser, Depends(get_curren
     for match in jobs:
         role = match.job.role_id
         job_counts[role] += 1
-        recommendations.append(_score_job(student, match, history.get(role, []), rules.job_scoring))
+        evidence = [(score, case.case_id) for score, case in history.get(role, [])]
+        recommendations.append(score_job(student, match, evidence, rules.job_scoring))
     recommendations.sort(key=lambda item: item[0])
     directions = [
         CareerDirection(role_id=role, name=snapshot.taxonomy.roles[role].name,

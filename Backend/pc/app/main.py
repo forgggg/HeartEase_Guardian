@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from . import errors
 from .api import router
 from .career import router as career_router
+from .career_recommendations import router as career_recommendations_router
 from .config import settings
 from .data.mock_store import load as load_mock
 from .logging_setup import REQUEST_ID, setup_logging
@@ -112,3 +113,4 @@ async def access_log(request: Request, call_next):
 app.include_router(router)
 app.include_router(recruitment_router)
 app.include_router(career_router)
+app.include_router(career_recommendations_router)
