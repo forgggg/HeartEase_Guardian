@@ -1,0 +1,363 @@
+{
+  "version": 1,
+  "roles": {
+    "backend_java": {
+      "name": "Java 后端开发",
+      "aliases": [
+        "Java开发",
+        "后端开发",
+        "Java后端"
+      ]
+    },
+    "frontend_web": {
+      "name": "Web 前端开发",
+      "aliases": [
+        "Web前端",
+        "前端开发",
+        "前端"
+      ]
+    },
+    "qa_automation": {
+      "name": "软件测试与自动化",
+      "aliases": [
+        "自动化测试",
+        "测试开发",
+        "软件测试"
+      ]
+    },
+    "data_engineering": {
+      "name": "数据工程",
+      "aliases": [
+        "数据开发",
+        "数据仓库开发",
+        "数据平台开发"
+      ]
+    },
+    "ops_cloud": {
+      "name": "云平台与运维",
+      "aliases": [
+        "云平台运维",
+        "网络运维",
+        "运维开发"
+      ]
+    },
+    "security_engineering": {
+      "name": "安全工程",
+      "aliases": [
+        "安全运维",
+        "信息安全"
+      ]
+    },
+    "mobile_android": {
+      "name": "Android 开发",
+      "aliases": [
+        "安卓开发",
+        "Android开发"
+      ]
+    }
+  },
+  "skills": {
+    "java": {
+      "name": "Java",
+      "aliases": []
+    },
+    "spring_boot": {
+      "name": "Spring Boot",
+      "aliases": [
+        "SpringBoot"
+      ]
+    },
+    "mysql": {
+      "name": "MySQL",
+      "aliases": []
+    },
+    "redis": {
+      "name": "Redis",
+      "aliases": []
+    },
+    "git": {
+      "name": "Git",
+      "aliases": []
+    },
+    "javascript": {
+      "name": "JavaScript",
+      "aliases": [
+        "JS"
+      ]
+    },
+    "typescript": {
+      "name": "TypeScript",
+      "aliases": [
+        "TS"
+      ]
+    },
+    "vue": {
+      "name": "Vue",
+      "aliases": [
+        "Vue.js"
+      ]
+    },
+    "react": {
+      "name": "React",
+      "aliases": [
+        "React.js"
+      ]
+    },
+    "css": {
+      "name": "CSS",
+      "aliases": [
+        "CSS3"
+      ]
+    },
+    "python": {
+      "name": "Python",
+      "aliases": []
+    },
+    "pytest": {
+      "name": "pytest",
+      "aliases": []
+    },
+    "postman": {
+      "name": "Postman",
+      "aliases": []
+    },
+    "playwright": {
+      "name": "Playwright",
+      "aliases": []
+    },
+    "sql": {
+      "name": "SQL",
+      "aliases": []
+    },
+    "pandas": {
+      "name": "pandas",
+      "aliases": []
+    },
+    "spark": {
+      "name": "Spark",
+      "aliases": [
+        "Apache Spark"
+      ]
+    },
+    "etl": {
+      "name": "ETL",
+      "aliases": []
+    },
+    "linux": {
+      "name": "Linux",
+      "aliases": []
+    },
+    "docker": {
+      "name": "Docker",
+      "aliases": []
+    },
+    "kubernetes": {
+      "name": "Kubernetes",
+      "aliases": [
+        "K8s"
+      ]
+    },
+    "prometheus": {
+      "name": "Prometheus",
+      "aliases": []
+    },
+    "shell": {
+      "name": "Shell",
+      "aliases": [
+        "Bash"
+      ]
+    },
+    "networking": {
+      "name": "计算机网络",
+      "aliases": [
+        "TCP/IP"
+      ]
+    },
+    "log_analysis": {
+      "name": "日志分析",
+      "aliases": []
+    },
+    "kotlin": {
+      "name": "Kotlin",
+      "aliases": []
+    },
+    "android_sdk": {
+      "name": "Android SDK",
+      "aliases": [
+        "Android开发工具包"
+      ]
+    }
+  },
+  "certificates": {
+    "cet4": {
+      "name": "大学英语四级",
+      "aliases": [
+        "CET-4",
+        "四级"
+      ]
+    },
+    "cet6": {
+      "name": "大学英语六级",
+      "aliases": [
+        "CET-6",
+        "六级"
+      ]
+    },
+    "software_designer": {
+      "name": "软件设计师（中级）",
+      "aliases": [
+        "软考中级软件设计师"
+      ]
+    }
+  },
+  "cities": {
+    "610100": {
+      "name": "西安市",
+      "aliases": [
+        "西安"
+      ]
+    },
+    "610300": {
+      "name": "宝鸡市",
+      "aliases": [
+        "宝鸡"
+      ]
+    },
+    "610400": {
+      "name": "咸阳市",
+      "aliases": [
+        "咸阳"
+      ]
+    },
+    "510100": {
+      "name": "成都市",
+      "aliases": [
+        "成都"
+      ]
+    },
+    "410100": {
+      "name": "郑州市",
+      "aliases": [
+        "郑州"
+      ]
+    },
+    "420100": {
+      "name": "武汉市",
+      "aliases": [
+        "武汉"
+      ]
+    },
+    "330100": {
+      "name": "杭州市",
+      "aliases": [
+        "杭州"
+      ]
+    },
+    "440300": {
+      "name": "深圳市",
+      "aliases": [
+        "深圳"
+      ]
+    }
+  },
+  "experience_tags": {
+    "web_backend": {
+      "name": "后端接口开发",
+      "aliases": []
+    },
+    "database": {
+      "name": "数据库设计",
+      "aliases": []
+    },
+    "web_ui": {
+      "name": "前端页面开发",
+      "aliases": []
+    },
+    "frontend_integration": {
+      "name": "前后端联调",
+      "aliases": []
+    },
+    "functional_testing": {
+      "name": "功能测试",
+      "aliases": []
+    },
+    "test_automation": {
+      "name": "测试自动化",
+      "aliases": []
+    },
+    "data_pipeline": {
+      "name": "数据流水线",
+      "aliases": []
+    },
+    "data_quality": {
+      "name": "数据质量",
+      "aliases": []
+    },
+    "service_deploy": {
+      "name": "服务部署",
+      "aliases": []
+    },
+    "monitoring": {
+      "name": "监控与告警",
+      "aliases": []
+    },
+    "network_ops": {
+      "name": "网络维护",
+      "aliases": []
+    },
+    "security_ops": {
+      "name": "安全运行维护",
+      "aliases": []
+    },
+    "mobile_app": {
+      "name": "移动应用开发",
+      "aliases": []
+    }
+  },
+  "majors": {
+    "080901": {
+      "name": "计算机科学与技术",
+      "aliases": [
+        "计科"
+      ]
+    }
+  },
+  "degrees": {
+    "bachelor": {
+      "name": "本科",
+      "aliases": []
+    },
+    "master": {
+      "name": "硕士",
+      "aliases": [
+        "硕士研究生"
+      ]
+    }
+  },
+  "industries": {
+    "enterprise_software": {
+      "name": "企业软件",
+      "aliases": []
+    },
+    "cloud_services": {
+      "name": "云计算服务",
+      "aliases": []
+    },
+    "industrial_digital": {
+      "name": "工业数字化",
+      "aliases": []
+    },
+    "data_services": {
+      "name": "数据服务",
+      "aliases": []
+    },
+    "quality_services": {
+      "name": "软件质量服务",
+      "aliases": []
+    },
+    "retail_tech": {
+      "name": "零售技术",
+      "aliases": []
+    }
+  }
+}

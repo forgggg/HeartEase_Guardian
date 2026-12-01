@@ -10,9 +10,12 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import errors
 from .api import router
+from .career import router as career_router
+from .career_recommendations import router as career_recommendations_router
 from .config import settings
 from .data.mock_store import load as load_mock
 from .logging_setup import REQUEST_ID, setup_logging
+from .recruitment.api import router as recruitment_router
 
 setup_logging()
 logger = logging.getLogger(__name__)
@@ -49,17 +52,15 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="鹏程 · 就业指导模块",
+    title="鹏程 · 就业指导",
     version="0.4.0",
-    description=(
-        "模块1 就业研判（4.1 历届学生信息查询与相似案例匹配）"
-        " + 模块2 简历优化（5.1 简历撰写 + 5.2 简历修改）。"
-        "默认不调用模型；身份通过 X-User-Id 传入。"
-    ),
+    description="历届学生查询、就业咨询演示、企业招聘匹配、简历撰写和简历修改。身份通过 X-User-Id 传入。",
     lifespan=lifespan,
     openapi_tags=[
         {"name": "学生", "description": "学生检索与画像（字段级来源：db/mock）"},
         {"name": "历届学生", "description": "模块1 · 4.1：历届学生知识库检索、录入维护、相似案例匹配"},
+        {"name": "招聘匹配", "description": "按招聘条件查找符合条件、待确认或不符合的岗位"},
+        {"name": "就业咨询", "description": "演示往届案例匹配和综合岗位推荐"},
         {"name": "简历撰写", "description": "5.1 生成、编辑、版本、导出"},
         {"name": "简历修改", "description": "5.2 上传诊断、逐条建议、采纳/驳回"},
         {"name": "导出", "description": "docx / pdf"},
@@ -110,3 +111,6 @@ async def access_log(request: Request, call_next):
 
 
 app.include_router(router)
+app.include_router(recruitment_router)
+app.include_router(career_router)
+app.include_router(career_recommendations_router)

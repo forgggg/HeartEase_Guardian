@@ -29,6 +29,18 @@ def _summary(student: StudentProfile) -> str:
 
 def _certificates(student: StudentProfile) -> list[str]:
     items = list(student.certificates)
+    if student.certificate_ids is not None:
+        scores = {"cet4": ("CET-4", student.cet4), "cet6": ("CET-6", student.cet6)}
+        for index, (key, _) in enumerate(zip(student.certificate_ids, items)):
+            if key in scores:
+                name, score = scores[key]
+                if score is not None:
+                    items[index] = f"{name} {score}"
+        return items
+    if "certificate_ids" in student.sources:
+        return items
+
+    # 旧版画像的四六级成绩和证书名称分别保存。
     if student.cet4:
         items.insert(0, f"CET-4 {student.cet4}")
     if student.cet6:
@@ -65,8 +77,8 @@ def assemble(
         summary=_summary(student),
         education=edu,
         skills=list(student.skills),
-        projects=list(student.projects),
-        internships=list(student.internships),
+        projects=[item.model_copy(deep=True) for item in student.projects],
+        internships=[item.model_copy(deep=True) for item in student.internships],
         certificates=_certificates(student),
         awards=list(student.awards),
         sources=dict(student.sources),

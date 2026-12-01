@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "taxonomy_version": 1,
+  "purpose": "鹏程模块1演示规则。匹配度衡量数据中的条件与证据，不表示录用概率。",
+  "demo_date_field": "manifest.data_as_of",
+  "student_profile": {
+    "major_mapping": "以 students.json 的专业名称在 taxonomy.majors 中匹配标准 ID",
+    "degree_mapping": "以 students.json 的学历名称在 taxonomy.degrees 中匹配标准 ID",
+    "certificate_source": "以 student_experiences.json 的 certificate_ids 为准；academic 中的考试分数用于展示，0 为旧格式中的无分值占位",
+    "exclude_from_matching": [
+      "gender",
+      "hometown",
+      "phone",
+      "email",
+      "job_category"
+    ],
+    "role_preference": "明确指定的岗位方向作为查询范围；画像里的意向岗位用于提示或解释，不作为硬性过滤",
+    "city_preference": "city_restriction 为 true 且城市已知时执行硬性筛选，否则在地域维度评分",
+    "unknown_values": "null 表示未采集；空数组表示已确认无相关数据或未设具体偏好，按字段语义区分"
+  },
+  "job_filtering": {
+    "status_required": "open",
+    "date_range_inclusive": true,
+    "reason_codes": [
+      "JOB_CLOSED",
+      "NOT_YET_PUBLISHED",
+      "JOB_EXPIRED",
+      "CITY_NOT_ACCEPTED",
+      "GRADUATION_YEAR_MISMATCH",
+      "DEGREE_TOO_LOW",
+      "MAJOR_MISMATCH",
+      "REQUIRED_SKILL_MISSING",
+      "REQUIRED_CERTIFICATE_MISSING",
+      "GPA_TOO_LOW"
+    ],
+    "hard_requirements": "毕业年份、最低学历、专业、必需技能、必需证书及最低 GPA 分别检查；必需列表内所有技能和证书均须满足",
+    "degree_order_low_to_high": [
+      "bachelor",
+      "master"
+    ],
+    "decision_order": [
+      "out_of_scope",
+      "ineligible",
+      "needs_confirmation",
+      "eligible"
+    ],
+    "decision_notes": "未查询的岗位方向不纳入结果。明确不合格优先于未知；硬性字段未知且没有已知失败时待确认。",
+    "company_count": "符合硬性要求的岗位按 company_id 去重",
+    "job_count": "符合硬性要求的岗位按 job_id 去重，待确认岗位不计入"
+  },
+  "alumni_matching": {
+    "cohort_cutoff": "毕业年份必须早于当前学生的毕业年份；去向记录和申请时画像均不得晚于演示日期",
+    "weights": {
+      "major": 25,
+      "skills": 30,
+      "projects": 15,
+      "internships": 10,
+      "certificates": 10,
+      "gpa": 10
+    },
+    "ratios": {
+      "major": "专业 ID 相同取 1，否则取 0",
+      "skills_projects_internships_certificates": "分别计算标准 ID 集合的交集大小除以并集大小；两边均确认空集时该维度不适用",
+      "gpa": "取 0 与 1 减双方 GPA 绝对差二者中的较大值"
+    },
+    "min_known_applicable_weight": 60,
+    "minimum_similarity": 0.45,
+    "missing_policy": "仅计算两边均已知且适用的维度，并按这些权重归一化；已知适用权重不足时不纳入相似案例",
+    "sort": [
+      "similarity desc",
+      "graduation_year desc",
+      "case_id asc"
+    ],
+    "top_cases_per_role": 3,
+    "outcomes": "就业和实习案例可以支持对应岗位方向；升学案例作为独立去向，只在相近案例中展示"
+  },
+  "job_scoring": {
+    "scale": 100,
+    "weights": {
+      "major": 20,
+      "gpa": 10,
+      "skills": 25,
+      "certificates": 10,
+      "experience": 15,
+      "city": 10,
+      "alumni": 10
+    },
+    "ratios": {
+      "major": "符合专业要求取 1，岗位未限制专业则不适用",
+      "gpa": "达到优先 GPA 取 1，否则取 0；无优先 GPA 时以明确的最低 GPA 为目标；两者均无时不适用",
+      "skills": "优先技能非空时使用其覆盖率，否则使用必需技能覆盖率；均空则不适用",
+      "certificates": "优先证书非空时使用其覆盖率，否则使用必需证书覆盖率；均空则不适用",
+      "experience": "用项目和实习标签并集覆盖岗位优先经历标签的比例；岗位未列经历标签时不适用",
+      "city": "意向城市已列出时命中取 1，否则取 0；已确认无指定城市时不适用；未采集时为未知",
+      "alumni": "取相同岗位方向的合格相似案例中最高相似度；无案例取 0 并说明缺少历史支持"
+    },
+    "normalization": "总分等于 100 乘分项加权和除以适用权重之和。不适用项从分母去除；未知适用项保留在分母且计 0，并标记待补充。",
+    "rank_when_unknown_weight_at_most": 20,
+    "critical_soft_fields": [
+      "skills"
+    ],
+    "missing_policy": "适用的技能评分信息未知或未知适用权重超过上限时，岗位仍可纳入 4.2 的符合条件计数，但暂不进入综合排序。",
+    "score_precision": 2,
+    "sort": [
+      "unrounded_score desc",
+      "unrounded_skills_ratio desc",
+      "job_id asc"
+    ]
+  },
+  "result_sources": {
+    "job_identity": "job_id",
+    "alumni_identity": "case_id",
+    "link_cases_to_jobs_by": "role_id",
+    "historical_only": "没有当前符合条件岗位的历史方向单独返回，无岗位分数或投递入口",
+    "explanation_inputs": "岗位、案例、分项得分、硬性条件结果、版本及来源编号",
+    "without_llm": "保留结构化结果，使用确定性模板输出理由"
+  }
+}

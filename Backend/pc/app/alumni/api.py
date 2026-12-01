@@ -13,10 +13,9 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query
 
 from .. import audit
-from ..data import source
 from ..errors import AppError, error_responses
-from ..identity import CurrentUser, get_current_user, require_access
-from ..models import StudentProfile
+from ..identity import CurrentUser, get_current_user
+from ..student_profiles import get_profile
 from ..util import new_id, now
 from . import matching, store
 from .models import (
@@ -52,13 +51,6 @@ def _require_maintainer(user: CurrentUser) -> None:
         f"{user.name} 无权维护历届学生信息",
         "录入/修改/删除仅限就业指导中心（role=career）或管理员",
     )
-
-
-def _student(student_id: str) -> StudentProfile:
-    try:
-        return source.profile(student_id)
-    except KeyError:
-        raise AppError(404, "STUDENT_NOT_FOUND", f"学生不存在：{student_id}")
 
 
 @router.get(
@@ -104,8 +96,7 @@ def match_alumni(
     top_n: int = Query(5, ge=1, le=20, description="返回相似案例条数"),
     user: CurrentUser = Depends(get_current_user),
 ) -> MatchResult:
-    require_access(user, student_id)
-    student = _student(student_id)
+    student = get_profile(student_id, user)
     matches = matching.similar_students(student, top_n)
     audit.record(
         user.id,

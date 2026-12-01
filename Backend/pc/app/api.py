@@ -39,6 +39,7 @@ from .resume.rules import (
 )
 from .resume.suggest import apply_to_text, for_findings
 from .resume.templates import TEMPLATES, pick_template
+from .student_profiles import get_profile
 
 router = APIRouter()
 
@@ -111,20 +112,13 @@ SSE_RESPONSES = {
 }
 
 
-def _profile(student_id: str) -> StudentProfile:
-    try:
-        return source.profile(student_id)
-    except KeyError:
-        raise AppError(404, "STUDENT_NOT_FOUND", f"学生不存在：{student_id}")
-
-
 def _sse(event: str, data) -> str:
     return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
 
-def _build_write(req: WriteRequest, user: CurrentUser) -> WriteResponse:
-    require_access(user, req.student_id)
-    student = _profile(req.student_id)
+def _build_write(
+    req: WriteRequest, user: CurrentUser, student: StudentProfile
+) -> WriteResponse:
     role = (req.target_role or "").strip() or source.target_role_hint(student)
     template_id = pick_template(role, req.template_id)
     resume_id = store.new_id("res")
@@ -225,8 +219,7 @@ def list_students(q: str = "", user: CurrentUser = Depends(get_current_user)):
     responses=error_responses(403, 404, 503),
 )
 def get_student(student_id: str, user: CurrentUser = Depends(get_current_user)):
-    require_access(user, student_id)
-    profile = _profile(student_id)
+    profile = get_profile(student_id, user)
     audit.record(user.id, audit.STUDENT_VIEW, "student", student_id)
     return profile
 
@@ -249,7 +242,7 @@ def list_templates() -> list[Template]:
     responses=error_responses(403, 404, 503),
 )
 def write_resume(req: WriteRequest, user: CurrentUser = Depends(get_current_user)):
-    return _build_write(req, user)
+    return _build_write(req, user, get_profile(req.student_id, user))
 
 
 @router.post(
@@ -260,12 +253,12 @@ def write_resume(req: WriteRequest, user: CurrentUser = Depends(get_current_user
     responses={**SSE_RESPONSES, **error_responses(403, 404, 503)},
 )
 def write_resume_stream(req: WriteRequest, user: CurrentUser = Depends(get_current_user)):
+    student = get_profile(req.student_id, user)
+
     def events():
         yield _sse("stage", {"stage": "load"})
-        require_access(user, req.student_id)
-        student = _profile(req.student_id)
         yield _sse("stage", {"stage": "assemble"})
-        result = _build_write(req, user)
+        result = _build_write(req, user, student)
         yield _sse("done", result.model_dump())
 
     return StreamingResponse(events(), media_type="text/event-stream")

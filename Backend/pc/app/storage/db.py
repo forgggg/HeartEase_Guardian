@@ -12,7 +12,7 @@ from ..config import settings
 def engine() -> Engine:
     url = settings().database_url.strip()
     if not url:
-        raise RuntimeError("STORE_BACKEND=mysql 时必须配置 DATABASE_URL")
+        raise RuntimeError("使用 MySQL 时必须配置 DATABASE_URL")
     return create_engine(
         url,
         pool_pre_ping=True,

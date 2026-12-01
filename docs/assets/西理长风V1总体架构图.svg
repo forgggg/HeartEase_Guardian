@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1320" width="1680" height="1320" role="img" aria-labelledby="title description">
+  <title id="title">西理长风 V1 总体架构</title>
+  <desc id="description">上方展示消息主链路。下方展开公共后端、内容安全审核、意图识别、多智能体、问典和数据引擎的内部结构与调用关系。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#587087"/>
+    </marker>
+    <style>
+      text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .heading { font-size: 34px; font-weight: 700; fill: #162C43; }
+      .panel-title { font-size: 23px; font-weight: 650; fill: #162C43; }
+      .node-title { font-size: 19px; font-weight: 620; fill: #162C43; }
+      .subtext { font-size: 15px; fill: #42566A; }
+      .label { font-size: 14px; font-weight: 550; fill: #314A62; }
+      .key { font-size: 14px; fill: #42566A; }
+      .line { fill: none; stroke: #587087; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .dashed { stroke-dasharray: 6 5; }
+    </style>
+  </defs>
+    <rect x="0" y="0" width="1680" height="1320" rx="0" fill="#F2F6FA" stroke="none"/>
+    <text x="48" y="65" class="heading" text-anchor="start">西理长风 V1 总体架构</text>
+  <g id="message-flow">
+    <title>消息主链路</title>
+    <rect x="48" y="101" width="1584" height="150" rx="18" fill="#FFFFFF" stroke="#C9D5E1"/>
+    <rect x="71" y="123" width="5" height="22" rx="2" fill="#678EC3" stroke="none"/>
+    <text x="88" y="141" class="panel-title" text-anchor="start">消息主链路</text>
+    <path d="M72 158 H1608" stroke="#E2E8F0"/>
+    <path class="line" d="M1168 134 H1212"/>
+    <text x="1223" y="139" class="key" text-anchor="start">处理与查询</text>
+    <path class="line dashed" d="M1372 134 H1416"/>
+    <text x="1427" y="139" class="key" text-anchor="start">按需调用或共享状态</text>
+    <path class="line" d="M264 195 H293" marker-end="url(#arrow)"/>
+    <path class="line" d="M488 195 H517" marker-end="url(#arrow)"/>
+    <path class="line" d="M712 195 H741" marker-end="url(#arrow)"/>
+    <path class="line" d="M936 195 H965" marker-end="url(#arrow)"/>
+    <path class="line" d="M1160 195 H1189" marker-end="url(#arrow)"/>
+    <path class="line" d="M1384 195 H1413" marker-end="url(#arrow)"/>
+    <rect x="72" y="163" width="192" height="64" rx="12" fill="#EAF2FF" stroke="#A6BEDF"/>
+    <text x="168.0" y="191.0" class="node-title" text-anchor="middle">前端聊天页</text>
+    <text x="168.0" y="213.0" class="subtext" text-anchor="middle">模板与提问</text>
+    <rect x="296" y="163" width="192" height="64" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="392.0" y="191.0" class="node-title" text-anchor="middle">聊天 API</text>
+    <text x="392.0" y="213.0" class="subtext" text-anchor="middle">身份与会话校验</text>
+    <rect x="520" y="163" width="192" height="64" rx="12" fill="#FFF3E4" stroke="#DBB88B"/>
+    <text x="616.0" y="191.0" class="node-title" text-anchor="middle">输入审核</text>
+    <text x="616.0" y="213.0" class="subtext" text-anchor="middle">通过后继续</text>
+    <rect x="744" y="163" width="192" height="64" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="840.0" y="191.0" class="node-title" text-anchor="middle">意图识别</text>
+    <text x="840.0" y="213.0" class="subtext" text-anchor="middle">提取任务和条件</text>
+    <rect x="968" y="163" width="192" height="64" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="1064.0" y="191.0" class="node-title" text-anchor="middle">长风编排</text>
+    <text x="1064.0" y="213.0" class="subtext" text-anchor="middle">执行任务与汇总</text>
+    <rect x="1192" y="163" width="192" height="64" rx="12" fill="#FFF3E4" stroke="#DBB88B"/>
+    <text x="1288.0" y="191.0" class="node-title" text-anchor="middle">输出审核</text>
+    <text x="1288.0" y="213.0" class="subtext" text-anchor="middle">审核完整候选回复</text>
+    <rect x="1416" y="163" width="192" height="64" rx="12" fill="#EAF2FF" stroke="#A6BEDF"/>
+    <text x="1512.0" y="191.0" class="node-title" text-anchor="middle">回复展示</text>
+    <text x="1512.0" y="213.0" class="subtext" text-anchor="middle">答复、出处与复制</text>
+  </g>
+  <g id="shared-backend">
+    <title>公共后端</title>
+    <rect x="48" y="282" width="512" height="285" rx="18" fill="#FFFFFF" stroke="#C9D5E1"/>
+    <rect x="71" y="304" width="5" height="22" rx="2" fill="#678EC3" stroke="none"/>
+    <text x="88" y="322" class="panel-title" text-anchor="start">公共后端</text>
+    <path d="M72 339 H536" stroke="#E2E8F0"/>
+    <path class="line" d="M175 437 V463" marker-end="url(#arrow)"/>
+    <path class="line" d="M277 501 H297 V404 H324" marker-end="url(#arrow)"/>
+    <path class="line" d="M431 437 V463" marker-end="url(#arrow)"/>
+    <rect x="72" y="371" width="205" height="66" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="174.5" y="400.0" class="node-title" text-anchor="middle">聊天 API</text>
+    <text x="174.5" y="422.0" class="subtext" text-anchor="middle">消息接收与追踪</text>
+    <rect x="327" y="371" width="209" height="66" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="431.5" y="400.0" class="node-title" text-anchor="middle">会话服务</text>
+    <text x="431.5" y="422.0" class="subtext" text-anchor="middle">读取快照与保存状态</text>
+    <rect x="72" y="466" width="205" height="69" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="174.5" y="496.5" class="node-title" text-anchor="middle">身份与授权</text>
+    <text x="174.5" y="518.5" class="subtext" text-anchor="middle">会话归属与任务范围</text>
+    <rect x="327" y="466" width="209" height="69" rx="12" fill="#EFF3F7" stroke="#BAC6D3"/>
+    <text x="431.5" y="496.5" class="node-title" text-anchor="middle">会话存储</text>
+    <text x="431.5" y="518.5" class="subtext" text-anchor="middle">消息、对象、事实与任务</text>
+  </g>
+  <g id="content-safety">
+    <title>内容安全审核模块</title>
+    <rect x="584" y="282" width="512" height="285" rx="18" fill="#FFFFFF" stroke="#C9D5E1"/>
+    <rect x="607" y="304" width="5" height="22" rx="2" fill="#C58D4B" stroke="none"/>
+    <text x="624" y="322" class="panel-title" text-anchor="start">内容安全审核模块</text>
+    <path d="M608 339 H1072" stroke="#E2E8F0"/>
+    <path class="line" d="M708 400 V421 H677 V429" marker-end="url(#arrow)"/>
+    <path class="line" d="M965 400 V421 H677"/>
+    <path class="line" d="M746 464 H766" marker-end="url(#arrow)"/>
+    <path class="line" d="M911 464 H931" marker-end="url(#arrow)"/>
+    <path class="line" d="M677 497 V522 H999 V500" marker-end="url(#arrow)"/>
+    <rect x="608" y="355" width="201" height="45" rx="12" fill="#FFF3E4" stroke="#DBB88B"/>
+    <text x="708.5" y="384.5" class="node-title" text-anchor="middle">输入审核</text>
+    <rect x="865" y="355" width="199" height="45" rx="12" fill="#FFF3E4" stroke="#DBB88B"/>
+    <text x="964.5" y="384.5" class="node-title" text-anchor="middle">输出审核</text>
+    <rect x="608" y="432" width="138" height="65" rx="12" fill="#FFF3E4" stroke="#DBB88B"/>
+    <text x="677.0" y="460.5" class="node-title" text-anchor="middle">本地检查</text>
+    <text x="677.0" y="482.5" class="subtext" text-anchor="middle">词库、规则、隐私</text>
+    <rect x="769" y="432" width="142" height="65" rx="12" fill="#FFF3E4" stroke="#DBB88B"/>
+    <text x="840.0" y="460.5" class="node-title" text-anchor="middle">语义审核接入</text>
+    <text x="840.0" y="482.5" class="subtext" text-anchor="middle">校内模型或 API</text>
+    <rect x="934" y="432" width="130" height="65" rx="12" fill="#FFF3E4" stroke="#DBB88B"/>
+    <text x="999.0" y="460.5" class="node-title" text-anchor="middle">处置策略</text>
+    <text x="999.0" y="482.5" class="subtext" text-anchor="middle">结合审核结果</text>
+    <text x="838" y="515" class="label" text-anchor="middle">明确命中规则时直接处置</text>
+    <text x="836" y="548" class="key" text-anchor="middle">放行　·　改写　·　拦截　·　暂不可用</text>
+  </g>
+  <g id="intent">
+    <title>意图识别模块</title>
+    <rect x="1120" y="282" width="512" height="285" rx="18" fill="#FFFFFF" stroke="#C9D5E1"/>
+    <rect x="1143" y="304" width="5" height="22" rx="2" fill="#4A8D81" stroke="none"/>
+    <text x="1160" y="322" class="panel-title" text-anchor="start">意图识别模块</text>
+    <path d="M1144 339 H1608" stroke="#E2E8F0"/>
+    <path class="line" d="M1276 403 H1303" marker-end="url(#arrow)"/>
+    <path class="line" d="M1443 403 H1470" marker-end="url(#arrow)"/>
+    <path class="line" d="M1210 436 V462 H1328 V479" marker-end="url(#arrow)"/>
+    <path class="line" d="M1374 436 V479" marker-end="url(#arrow)"/>
+    <path class="line" d="M1541 436 V462 H1420 V479" marker-end="url(#arrow)"/>
+    <rect x="1144" y="371" width="132" height="65" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="1210.0" y="399.5" class="node-title" text-anchor="middle">会话状态</text>
+    <text x="1210.0" y="421.5" class="subtext" text-anchor="middle">关联当前任务</text>
+    <rect x="1306" y="371" width="137" height="65" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="1374.5" y="399.5" class="node-title" text-anchor="middle">短语规则</text>
+    <text x="1374.5" y="421.5" class="subtext" text-anchor="middle">明确问法与模板</text>
+    <rect x="1473" y="371" width="135" height="65" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="1540.5" y="399.5" class="node-title" text-anchor="middle">大模型识别</text>
+    <text x="1540.5" y="421.5" class="subtext" text-anchor="middle">难判或复合请求</text>
+    <rect x="1280" y="482" width="188" height="59" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="1374.0" y="507.5" class="node-title" text-anchor="middle">结构化任务</text>
+    <text x="1374.0" y="529.5" class="subtext" text-anchor="middle">校验字段及依赖</text>
+  </g>
+    <path class="line dashed" d="M272 567 V601" marker-end="url(#arrow)"/>
+    <text x="286" y="588" class="label" text-anchor="start">会话快照与授权上下文</text>
+    <path class="line" d="M1374 567 V601" marker-end="url(#arrow)"/>
+    <text x="1388" y="588" class="label" text-anchor="start">已识别任务</text>
+  <g id="multi-agent">
+    <title>多智能体模块</title>
+    <rect x="48" y="604" width="1584" height="279" rx="18" fill="#FFFFFF" stroke="#C9D5E1"/>
+    <rect x="71" y="626" width="5" height="22" rx="2" fill="#4A8D81" stroke="none"/>
+    <text x="88" y="644" class="panel-title" text-anchor="start">多智能体模块</text>
+    <path d="M72 661 H1608" stroke="#E2E8F0"/>
+    <path class="line" d="M290 762 H349" marker-end="url(#arrow)"/>
+    <path class="line" d="M611 762 H655 V688 H716" marker-end="url(#arrow)"/>
+    <path class="line" d="M655 762 H716" marker-end="url(#arrow)"/>
+    <path class="line" d="M655 762 V834 H716" marker-end="url(#arrow)"/>
+    <path class="line dashed" d="M927 688 H1112 V761 H1197" marker-end="url(#arrow)"/>
+    <path class="line dashed" d="M927 761 H1197" marker-end="url(#arrow)"/>
+    <path class="line dashed" d="M927 834 H1112 V761"/>
+    <path class="line" d="M611 736 H633 V651 H1365 V720" marker-end="url(#arrow)"/>
+    <rect x="84" y="724" width="206" height="76" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="187.0" y="758.0" class="node-title" text-anchor="middle">长风主智能体</text>
+    <text x="187.0" y="780.0" class="subtext" text-anchor="middle">追问、安排任务、汇总</text>
+    <rect x="352" y="724" width="259" height="76" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="481.5" y="758.0" class="node-title" text-anchor="middle">Harness 运行层</text>
+    <text x="481.5" y="780.0" class="subtext" text-anchor="middle">执行状态、上下文与工具注册</text>
+    <rect x="719" y="662" width="208" height="52" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="823.0" y="684.0" class="node-title" text-anchor="middle">学海</text>
+    <text x="823.0" y="706.0" class="subtext" text-anchor="middle">学业梳理</text>
+    <rect x="719" y="735" width="208" height="52" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="823.0" y="757.0" class="node-title" text-anchor="middle">烽火</text>
+    <text x="823.0" y="779.0" class="subtext" text-anchor="middle">风险研判</text>
+    <rect x="719" y="808" width="208" height="52" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="823.0" y="830.0" class="node-title" text-anchor="middle">鹏程</text>
+    <text x="823.0" y="852.0" class="subtext" text-anchor="middle">就业指导</text>
+    <rect x="1200" y="723" width="330" height="76" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="1365.0" y="757.0" class="node-title" text-anchor="middle">共享工具执行器</text>
+    <text x="1365.0" y="779.0" class="subtext" text-anchor="middle">校验参数和调用权限</text>
+    <text x="1044" y="645" class="label" text-anchor="middle">长风直查</text>
+    <text x="1015" y="682" class="label" text-anchor="middle">核对培养要求</text>
+    <text x="1015" y="755" class="label" text-anchor="middle">补查适用条款</text>
+    <text x="1015" y="828" class="label" text-anchor="middle">查岗位与案例</text>
+  </g>
+    <path class="line" d="M1365 799 V913 H438"/>
+    <path class="line" d="M438 913 V945" marker-end="url(#arrow)"/>
+    <path class="line" d="M1248 913 V945" marker-end="url(#arrow)"/>
+    <text x="455" y="906" class="label" text-anchor="start">制度查询</text>
+    <text x="1140" y="906" class="label" text-anchor="start">授权数据查询</text>
+  <g id="wendian">
+    <title>问典知识查询模块</title>
+    <rect x="48" y="948" width="780" height="263" rx="18" fill="#FFFFFF" stroke="#C9D5E1"/>
+    <rect x="71" y="970" width="5" height="22" rx="2" fill="#4A8D81" stroke="none"/>
+    <text x="88" y="988" class="panel-title" text-anchor="start">问典知识查询模块</text>
+    <path d="M72 1005 H804" stroke="#E2E8F0"/>
+    <path class="line" d="M231 1065 H407" marker-end="url(#arrow)"/>
+    <path class="line" d="M590 1065 H633" marker-end="url(#arrow)"/>
+    <path class="line" d="M152 1101 V1158 H262" marker-end="url(#arrow)"/>
+    <path class="line" d="M445 1158 H499 V1104" marker-end="url(#arrow)"/>
+    <rect x="72" y="1029" width="159" height="72" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="151.5" y="1061.0" class="node-title" text-anchor="middle">统一查询入口</text>
+    <text x="151.5" y="1083.0" class="subtext" text-anchor="middle">权限与适用条件</text>
+    <rect x="410" y="1029" width="180" height="72" rx="12" fill="#EFF3F7" stroke="#BAC6D3"/>
+    <text x="500.0" y="1061.0" class="node-title" text-anchor="middle">共享文档库</text>
+    <text x="500.0" y="1083.0" class="subtext" text-anchor="middle">版本、条款与原文</text>
+    <rect x="636" y="1029" width="168" height="72" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="720.0" y="1061.0" class="node-title" text-anchor="middle">证据校验</text>
+    <text x="720.0" y="1083.0" class="subtext" text-anchor="middle">出处、版本与权限</text>
+    <rect x="265" y="1126" width="180" height="64" rx="12" fill="#EFF3F7" stroke="#BAC6D3"/>
+    <text x="355.0" y="1154.0" class="node-title" text-anchor="middle">知识图谱</text>
+    <text x="355.0" y="1176.0" class="subtext" text-anchor="middle">专业、年级、方案版本</text>
+    <text x="320" y="1058" class="label" text-anchor="middle">直接查条款</text>
+    <text x="218" y="1151" class="label" text-anchor="middle">适用关系</text>
+    <text x="515" y="1151" class="label" text-anchor="start">定位条款</text>
+  </g>
+  <g id="data-engine">
+    <title>数据引擎模块</title>
+    <rect x="852" y="948" width="780" height="263" rx="18" fill="#FFFFFF" stroke="#C9D5E1"/>
+    <rect x="875" y="970" width="5" height="22" rx="2" fill="#4A8D81" stroke="none"/>
+    <text x="892" y="988" class="panel-title" text-anchor="start">数据引擎模块</text>
+    <path d="M876 1005 H1608" stroke="#E2E8F0"/>
+    <path class="line" d="M961 1042 V1055" marker-end="url(#arrow)"/>
+    <path class="line" d="M1046 1084 H1065 V1044 H1083" marker-end="url(#arrow)"/>
+    <path class="line" d="M1046 1104 H1065 V1141 H1083" marker-end="url(#arrow)"/>
+    <path class="line" d="M1264 1044 H1285 V1084 H1303" marker-end="url(#arrow)"/>
+    <path class="line" d="M1264 1141 H1285 V1104 H1303" marker-end="url(#arrow)"/>
+    <path class="line" d="M1443 1094 H1468" marker-end="url(#arrow)"/>
+    <rect x="876" y="1012" width="170" height="30" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="961.0" y="1034.0" class="node-title" text-anchor="middle">统一数据入口</text>
+    <rect x="876" y="1058" width="170" height="72" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="961.0" y="1090.0" class="node-title" text-anchor="middle">数据安全引擎</text>
+    <text x="961.0" y="1112.0" class="subtext" text-anchor="middle">操作、行与字段授权</text>
+    <rect x="1086" y="1012" width="178" height="64" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="1175.0" y="1040.0" class="node-title" text-anchor="middle">即时查询引擎</text>
+    <text x="1175.0" y="1062.0" class="subtext" text-anchor="middle">筛选、关联、分页</text>
+    <rect x="1086" y="1109" width="178" height="64" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="1175.0" y="1137.0" class="node-title" text-anchor="middle">高性能分析引擎</text>
+    <text x="1175.0" y="1159.0" class="subtext" text-anchor="middle">指标计算与聚合</text>
+    <rect x="1306" y="1058" width="137" height="72" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="1374.5" y="1090.0" class="node-title" text-anchor="middle">数据库访问</text>
+    <text x="1374.5" y="1112.0" class="subtext" text-anchor="middle">受控查询</text>
+    <rect x="1471" y="1058" width="137" height="72" rx="12" fill="#E8F5F2" stroke="#9BC7BC"/>
+    <text x="1539.5" y="1090.0" class="node-title" text-anchor="middle">结果保护</text>
+    <text x="1539.5" y="1112.0" class="subtext" text-anchor="middle">脱敏与访问审计</text>
+  </g>
+    <path class="line dashed" d="M1374 1130 V1231" marker-end="url(#arrow)"/>
+    <rect x="1289" y="1234" width="170" height="55" rx="12" fill="#EFF3F7" stroke="#BAC6D3"/>
+    <text x="1374.0" y="1257.5" class="node-title" text-anchor="middle">业务数据库</text>
+    <text x="1374.0" y="1279.5" class="subtext" text-anchor="middle">岗位与往届案例</text>
+</svg>

@@ -47,8 +47,12 @@ WEIGHTS = {
 
 
 def _norm_cert(value: str) -> str:
-    """证书归一化：忽略分数数字（CET-4 528 与 CET-4 视为同一证书）。"""
-    return re.sub(r"[0-9]+", "", value).strip()
+    """统一英语等级证书的名称，保留四级与六级的区别。"""
+    value = value.strip()
+    match = re.fullmatch(r"(?:CET[\s-]*([46])|(?:大学英语)?([四六])级)(?:\s+\d{2,3})?", value, re.I)
+    if match:
+        return "大学英语四级" if (match[1] or match[2]) in {"4", "四"} else "大学英语六级"
+    return value.casefold()
 
 
 def region_of(place: str) -> str:
@@ -156,7 +160,21 @@ def _dim_cert(student: StudentProfile, a: AlumniProfile) -> MatchDimension:
     return MatchDimension(name="证书重合", score=score, weight=15, evidence=evidence)
 
 
-def _dim_region(student: StudentProfile, a: AlumniProfile) -> MatchDimension:
+def _dim_region(
+    student: StudentProfile, a: AlumniProfile, preferred_cities: list[str] | None,
+) -> MatchDimension:
+    if preferred_cities is not None:
+        preferred_regions = {region_of(city) for city in preferred_cities} - {""}
+        destination_cities = sorted({d.city for d in a.destinations if d.city} or ({a.city} - {""}))
+        matching_cities = [city for city in destination_cities if region_of(city) in preferred_regions]
+        if matching_cities:
+            return MatchDimension(
+                name="地域意向", score=15, weight=15,
+                evidence=f"求职意向与案例去向同区域：{'、'.join(matching_cities)}",
+            )
+        evidence = "求职城市或案例去向待确认" if not preferred_regions or not destination_cities else "求职城市与案例去向不同区域"
+        return MatchDimension(name="地域意向", score=0, weight=15, evidence=evidence)
+
     student_region = region_of(student.hometown)
     alumni_city = a.city or next((d.city for d in a.destinations if d.city), "")
     alumni_region = region_of(alumni_city)
@@ -180,13 +198,16 @@ def _dim_region(student: StudentProfile, a: AlumniProfile) -> MatchDimension:
     )
 
 
-def score_pair(student: StudentProfile, a: AlumniProfile, vocab: set[str]) -> AlumniMatch:
+def score_pair(
+    student: StudentProfile, a: AlumniProfile, vocab: set[str],
+    preferred_cities: list[str] | None = None,
+) -> AlumniMatch:
     dimensions = [
         _dim_major(student, a),
         _dim_tags(student, a, vocab),
         _dim_gpa(student, a),
         _dim_cert(student, a),
-        _dim_region(student, a),
+        _dim_region(student, a, preferred_cities),
     ]
     total = sum(d.score for d in dimensions)
 
@@ -201,13 +222,16 @@ def score_pair(student: StudentProfile, a: AlumniProfile, vocab: set[str]) -> Al
     return AlumniMatch(alumni=a, score=total, dimensions=dimensions, summary=summary)
 
 
-def similar_students(student: StudentProfile, top_n: int = 5) -> list[AlumniMatch]:
+def similar_students(
+    student: StudentProfile, top_n: int | None = 5, *,
+    preferred_cities: list[str] | None = None,
+) -> list[AlumniMatch]:
     """与当前学生比对全部历届学生，返回按匹配度降序的相似案例。"""
     profiles = store.all_items()
     vocab = {t for a in profiles for t in a.tags} | {
         s for a in profiles for s in a.skills
     }
-    matches = [score_pair(student, a, vocab) for a in profiles]
+    matches = [score_pair(student, a, vocab, preferred_cities) for a in profiles]
     matches.sort(
         key=lambda m: (m.score, m.alumni.grad_year, m.alumni.id), reverse=True
     )

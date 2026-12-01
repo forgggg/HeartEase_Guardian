@@ -1,0 +1,1350 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>西理长风 V1 · 离线演示</title>
+  <style>
+    :root {
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      color: #192933;
+      background: #f2f5f6;
+      line-height: 1.55;
+      --muted: #526470;
+      --line: #dde5e9;
+      --green: #12664e;
+      --green-dark: #10483d;
+      --green-light: #e7f3ee;
+      --ink: #192933;
+      --white: #fff;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-width: 300px; }
+    button, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .55; }
+    button, textarea { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 3px solid #308267; outline-offset: 3px; }
+    h1, h2, h3, h4, p { margin: 0; }
+    button.subtle:hover, .copy:hover { background: #edf3f3; color: var(--green); }
+    .bar { background: #fff; border-bottom: 1px solid var(--line); }
+    .bar-inner, .layout { max-width: 1600px; margin: 0 auto; }
+    .bar-inner { min-height: 68px; padding: 10px 32px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand, .bar-actions { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 39px; height: 39px; display: grid; align-content: center; justify-items: end; gap: 4px;
+      background: var(--green-dark); border-radius: 11px; padding: 8px;
+    }
+    .brand-mark i { height: 2px; width: 100%; border-radius: 3px; background: #d4eee3; transform: skewX(-31deg); }
+    .brand-mark i:nth-child(2) { width: 79%; }
+    .brand-mark i:nth-child(3) { width: 52%; }
+    .brand strong { font-size: 1.13rem; font-weight: 760; letter-spacing: .04em; }
+    .brand small { display: block; color: var(--muted); font-size: .75rem; margin-top: -2px; }
+    .offline { white-space: nowrap; color: var(--green-dark); font-size: .875rem; background: var(--green-light); border-radius: 30px; padding: 5px 11px; }
+    .offline::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; vertical-align: 1px; background: #238364; border-radius: 50%; }
+    .subtle, .primary, .outline, .copy {
+      background: #fff; border-radius: 8px; padding: 7px 12px; font-size: .875rem; font-weight: 650;
+      border: 1px solid var(--line); white-space: nowrap;
+    }
+    .subtle, .copy { background: transparent; border-color: transparent; }
+    .primary { color: #fff; background: var(--green); border-color: var(--green); }
+    .primary:hover:enabled { background: var(--green-dark); }
+    .outline:hover:enabled { background: var(--green-light); border-color: #bddbcf; }
+    .layout { padding: 23px 32px 24px; }
+    .hero {
+      position: relative; isolation: isolate; overflow: hidden; border-radius: 17px; color: #fff;
+      background: linear-gradient(106deg, #103e37 0%, #145748 62%, #215b50 100%);
+      display: flex; align-items: center; justify-content: space-between; gap: 24px;
+      padding: 22px 28px; margin-bottom: 18px;
+    }
+    .hero h1 { font-size: clamp(1.625rem, 2.7vw, 2.375rem); line-height: 1.23; letter-spacing: .035em; }
+    .hero p { font-size: .9375rem; margin-top: 8px; color: #e1eee8; }
+    .hero-path { position: relative; display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 7px 10px; font-size: .875rem; color: #e7f4ef; }
+    .hero-path span:not(.connector) { border: 1px solid #a6d7c16b; background: #143f35b5; padding: 6px 11px; border-radius: 6px; white-space: nowrap; }
+    .hero-path .connector { color: #b5ddce; }
+    .contours {
+      position: absolute; inset: -130px -70px -140px auto; z-index: -1; width: min(57%, 760px);
+      background: repeating-radial-gradient(ellipse at 78% 71%, transparent 0 16px, #9cdfc631 17px 18px, transparent 19px 27px);
+      transform: rotate(-8deg); opacity: .9; pointer-events: none;
+    }
+    .workspace { display: grid; grid-template-columns: minmax(204px, .91fr) minmax(340px, 2.05fr) minmax(330px, 1.67fr); gap: 16px; align-items: stretch; }
+    .pane {
+      background: #fff; border: 1px solid var(--line); border-radius: 15px; min-width: 0;
+      display: flex; flex-direction: column; height: clamp(510px, calc(100dvh - 275px), 900px);
+      box-shadow: 0 2px 4px #172c3608; overflow: hidden;
+    }
+    .pane-head { padding: 16px 17px 12px; border-bottom: 1px solid var(--line); }
+    .pane-head h2 { font-size: 1.07rem; font-weight: 750; }
+    .pane-head p { color: var(--muted); font-size: .8125rem; margin-top: 3px; min-height: 20px; }
+    .rail .pane-head { border-bottom: 0; padding-bottom: 9px; }
+    .rail .pane-head h2 { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .case-count { color: var(--muted); font: 550 .75rem ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .category {
+      flex: 0 0 auto; margin: 0 12px 9px; padding: 3px; display: flex; gap: 2px;
+      border-radius: 8px; background: #edf2f3;
+    }
+    .category button { background: transparent; border: 0; border-radius: 6px; padding: 5px 2px; flex: 1; font-size: .8125rem; font-weight: 650; white-space: nowrap; color: #445963; }
+    .category button[aria-pressed="true"] { background: white; color: var(--green-dark); box-shadow: 0 1px 3px #122f401a; }
+    .category button:hover { color: var(--green); }
+    .case-list, .messages, .trace-events { min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: #b2c6c0 transparent; }
+    .case-list { flex: 1; display: grid; align-content: start; gap: 3px; padding: 0 11px 12px; }
+    .case-button {
+      padding: 9px 9px 9px 12px; min-width: 0; text-align: left; position: relative; border-radius: 8px;
+      border: 1px solid transparent; background: #fff;
+    }
+    .case-button strong, .case-button small { display: block; overflow-wrap: anywhere; }
+    .case-button strong { font-size: .875rem; font-weight: 700; line-height: 1.4; }
+    .case-button small { font-size: .75rem; line-height: 1.4; color: var(--muted); margin-top: 3px; }
+    .case-button:hover { background: #f4f8f7; }
+    .case-button[aria-current="true"] { background: #eaf5ef; border-color: #c2dfd1; color: #0c513d; }
+    .case-button[aria-current="true"]::before { content: ""; background: #228264; width: 3px; border-radius: 4px; position: absolute; left: 3px; inset-block: 10px; }
+    .pane-head .head-row { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+    .chat .pane-head { background: white; }
+    .chat .head-row .subtle { padding: 3px 6px; margin: -2px -5px -2px 0; }
+    .chat-title { min-width: 0; overflow-wrap: anywhere; }
+    .messages {
+      flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 16px; background: #f8fafb;
+      overflow-anchor: none;
+    }
+    .messages .empty { margin: auto; color: var(--muted); font-size: .9375rem; text-align: center; padding: 20px; }
+    .bubble { max-width: min(96%, 615px); align-self: start; min-width: 0; }
+    .bubble.user { max-width: 91%; align-self: end; }
+    .bubble-heading { font-size: .75rem; font-weight: 700; color: var(--muted); margin: 0 4px 5px; display: flex; align-items: center; gap: 7px; }
+    .user .bubble-heading { justify-content: end; }
+    .avatar { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: 7px; background: #176d53; color: #fff; }
+    .bubble-body {
+      border: 1px solid #e0e8e9; border-radius: 4px 12px 12px; background: #fff; padding: 11px 13px;
+      font-size: .9375rem; line-height: 1.67; white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    .user .bubble-body { border-color: #d7e8e9; background: #eaf3f2; border-radius: 12px 4px 12px 12px; }
+    .bubble.pending .bubble-body { color: var(--muted); }
+    .bubble.notice .bubble-body { background: #fff7ee; border-color: #ebddc8; }
+    .bubble-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+    .copy { padding: 4px 6px; color: var(--muted); font-size: .8125rem; }
+    .citation-list { display: flex; flex-wrap: wrap; gap: 5px; padding: 9px 0 0; }
+    .citation { white-space: normal; text-align: left; color: #115940; font-size: .8125rem; background: #edf6f1; border: 1px solid #d1e7da; padding: 4px 8px; border-radius: 6px; }
+    .citation:hover { background: #dceee4; }
+    .composer { flex: 0 0 auto; padding: 10px 12px 11px; border-top: 1px solid var(--line); }
+    .quick { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: thin; padding: 2px 2px 5px; margin-bottom: 3px; }
+    .quick button { font-size: .8125rem; padding: 4px 7px; border-radius: 6px; }
+    .quick .next-prompt { color: #115940; background: #ebf6ef; border-color: #c3ded0; }
+    .compose-box { border: 1px solid #cfdbdf; border-radius: 10px; background: #fdfefe; padding: 5px 7px 6px; }
+    .compose-box:focus-within { border-color: #31836a; }
+    textarea { display: block; width: 100%; resize: vertical; min-height: 46px; max-height: 140px; padding: 4px 5px 0; border: 0; outline: 0 !important; background: transparent; font-size: 1rem; }
+    textarea::placeholder { color: #5d6e78; }
+    .compose-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 0 0 5px; font-size: .75rem; color: var(--muted); }
+    .trace-head .head-row { min-height: 27px; }
+    .pill { display: inline-flex; align-items: center; border-radius: 20px; white-space: nowrap; padding: 2px 8px; color: #415965; background: #eaf0f2; font-size: .75rem; line-height: 1.55; font-weight: 700; }
+    .pill.ok { color: #125c46; background: #e2f3ea; }
+    .pill.warn { color: #77460e; background: #fff0d8; }
+    .pill.stop { color: #913536; background: #fae9e9; }
+    .pill.live { color: #134b76; background: #e1effa; }
+    .trace-summary { display: flex; align-items: center; justify-content: space-between; gap: 7px; color: var(--muted); }
+    .trace-summary p { overflow-wrap: anywhere; }
+    .trace-summary select { min-width: 0; max-width: 46%; margin-top: 6px; background: #f7f9fa; border: 1px solid var(--line); border-radius: 6px; padding: 3px 5px; font-size: .8125rem; }
+    .trace-events { flex: 1; padding: 12px 12px 12px 14px; position: relative; overflow-anchor: none; }
+    .trace-events > p:not(.trace-meta) { padding: 12px; color: var(--muted); font-size: .9375rem; }
+    .trace-step { position: relative; margin-left: 8px; border-left: 1px solid #d4e2e1; padding: 0 0 3px 12px; }
+    .trace-step:last-of-type { border-left-color: transparent; }
+    .trace-step::before {
+      content: ""; position: absolute; top: 14px; left: -5px; width: 9px; height: 9px;
+      background: #74a98f; border: 1px solid white; border-radius: 50%;
+    }
+    .trace-step[data-tone="warn"]::before { background: #c18243; }
+    .trace-step[data-tone="stop"]::before { background: #b84d50; }
+    .trace-step[data-tone="live"]::before { background: #5a90bb; }
+    .trace-step[data-tone="neutral"]::before { background: #8395a0; }
+    .trace-step.open::before { box-shadow: 0 0 0 3px #e3f1ec; }
+    .step-button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 5px 8px; min-height: 32px; border: 1px solid transparent; border-radius: 7px; background: #fff; text-align: left; font-weight: 675; font-size: .875rem; }
+    .step-button:hover { background: #f4f7f8; }
+    .step-button:after { content: "+"; color: #536b74; font-weight: 500; width: 12px; text-align: center; }
+    .step-button[aria-expanded="true"]:after { content: "−"; }
+    .step-button .step-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .step-button .pill { font-size: .75rem; padding: 1px 6px; }
+    .trace-step.open .step-button { background: #eff7f3; border-color: #dbeae3; }
+    .step-detail { padding: 8px 8px 10px; font-size: .875rem; color: #405560; overflow-wrap: anywhere; }
+    .step-detail p { line-height: 1.68; }
+    .step-detail details { margin-top: 6px; }
+    .step-detail summary { color: var(--green); font-size: .8125rem; font-weight: 650; cursor: pointer; }
+    .step-detail pre { font: .75rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; padding: 8px; border-radius: 7px; margin: 5px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; background: #f0f4f5; color: #344e59; }
+    .trace-foot { padding: 9px 12px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .trace-foot .outline, .trace-foot .subtle { padding: 5px 7px; font-size: .8125rem; }
+    .trace-foot .last-action { margin-left: auto; }
+    .trace-meta { border-top: 1px dashed var(--line); color: var(--muted); margin: 8px 4px 0 13px; padding-top: 8px; font-size: .75rem; }
+    .page-foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 12px 3px 0; color: var(--muted); font-size: .8125rem; }
+    dialog { width: min(565px, calc(100% - 26px)); color: var(--ink); border: 1px solid var(--line); border-radius: 15px; padding: 0; box-shadow: 0 12px 44px #10293540; }
+    dialog::backdrop { background: #12242b74; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--line); padding: 17px 18px 12px; }
+    .dialog-head h2 { font-size: 1.13rem; }
+    .dialog-body { padding: 15px 18px 20px; overflow-wrap: anywhere; }
+    .dialog-body p + p { margin-top: 11px; }
+    .dialog-body dl { display: grid; grid-template-columns: max-content 1fr; column-gap: 11px; row-gap: 6px; margin: 9px 0 13px; font-size: .875rem; }
+    .dialog-body dt { color: var(--muted); }
+    .dialog-body dd { margin: 0; }
+    .dialog-body blockquote { margin: 0; padding: 12px 14px; background: var(--green-light); border-left: 3px solid #65a18a; }
+    .snack { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 2; color: white; background: #183b37; padding: 8px 13px; border-radius: 8px; font-size: .875rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media (max-width: 1160px) {
+      .layout, .bar-inner { padding-left: 18px; padding-right: 18px; }
+      .workspace { gap: 10px; grid-template-columns: minmax(174px, .75fr) minmax(285px, 1.4fr) minmax(298px, 1.34fr); }
+      .hero { padding-inline: 20px; }
+      .hero-path { gap: 4px 5px; }
+      .hero-path span:not(.connector) { padding: 5px 7px; }
+      .pane-head { padding-inline: 12px; }
+    }
+    @media (min-width: 881px) and (max-height: 820px) {
+      .bar-inner { min-height: 56px; padding-block: 7px; }
+      .layout { padding-block: 14px; }
+      .hero { padding-block: 15px; margin-bottom: 12px; }
+      .hero h1 { font-size: clamp(1.5rem, 2.5vw, 2rem); }
+      .pane { height: max(470px, calc(100dvh - 210px)); }
+    }
+    @media (max-width: 880px) {
+      .workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .rail { grid-column: 1 / -1; height: auto; }
+      .rail .pane-head { padding: 9px 12px 4px; }
+      .category { max-width: 385px; margin-bottom: 6px; }
+      .case-list { display: flex; overflow-x: auto; overflow-y: hidden; }
+      .case-button { flex: 0 0 144px; }
+      .hero-path { display: none; }
+      .pane:not(.rail) { height: 585px; }
+    }
+    @media (max-width: 600px) {
+      .layout, .bar-inner { padding-inline: 10px; }
+      .bar-inner { min-height: 61px; }
+      .brand, .bar-actions { gap: 7px; }
+      .hero { margin-bottom: 11px; padding: 17px 15px; }
+      .hero p { font-size: .875rem; }
+      .layout { padding-top: 12px; }
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .pane.chat, .pane.trace { height: auto; }
+      .messages { min-height: 250px; max-height: 650px; }
+      .trace-events { min-height: 200px; max-height: 650px; }
+      .bar-actions .subtle { padding-inline: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div><strong>西理长风</strong><small>辅导员工作台</small></div>
+      </div>
+      <div class="bar-actions">
+        <span class="offline">离线演示</span>
+        <button class="subtle" type="button" id="help">演示指南</button>
+      </div>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="hero" aria-labelledby="title">
+      <div class="contours" aria-hidden="true"></div>
+      <div>
+        <h1 id="title">从提问到有据可查</h1>
+        <p>选一个典型问题，同时看辅导员收到的答复和各模块的处理结果。</p>
+      </div>
+      <div class="hero-path" aria-label="总体流程：输入审核，意图识别，长风编排，输出审核">
+        <span>输入审核</span><span class="connector" aria-hidden="true">›</span><span>意图识别</span><span class="connector" aria-hidden="true">›</span><span>长风编排</span><span class="connector" aria-hidden="true">›</span><span>输出审核</span>
+      </div>
+    </section>
+    <div class="workspace">
+      <aside class="pane rail" aria-labelledby="cases-title">
+        <div class="pane-head"><h2 id="cases-title">典型问题 <span id="case-count" class="case-count"></span></h2></div>
+        <div class="category" id="categories" aria-label="场景分类"></div>
+        <div class="case-list" id="case-list" aria-label="选择并运行问题"></div>
+      </aside>
+
+      <section class="pane chat" aria-labelledby="chat-heading">
+        <div class="pane-head">
+          <div class="head-row">
+            <h2 id="chat-heading" class="chat-title">辅导员会话</h2>
+            <button type="button" class="subtle" id="reset">新建会话</button>
+          </div>
+          <p id="case-context">可选择场景，或自行提问</p>
+        </div>
+        <div class="messages" id="messages" role="log" aria-label="会话消息" aria-live="polite"></div>
+        <form class="composer" id="composer">
+          <div class="quick" id="quick" aria-label="场景续问和常用问题"></div>
+          <div class="compose-box">
+            <label class="sr-only" for="question">输入问题</label>
+            <textarea id="question" rows="2" maxlength="500" placeholder="输入问题或从上方选用模板"></textarea>
+            <div class="compose-foot"><span>Enter 发送 · Shift + Enter 换行</span><button id="send" type="submit" class="primary">发送问题</button></div>
+          </div>
+        </form>
+      </section>
+
+      <section class="pane trace" aria-labelledby="trace-heading">
+        <div class="pane-head trace-head">
+          <div class="head-row">
+            <h2 id="trace-heading">执行链路</h2>
+            <span id="trace-status" class="pill">未运行</span>
+          </div>
+          <div class="trace-summary">
+            <p id="trace-summary">选择步骤查看处理结果</p>
+            <label class="sr-only" for="turn-select">查看会话轮次</label>
+            <select id="turn-select" hidden></select>
+          </div>
+        </div>
+        <div class="trace-events" id="trace-events" aria-label="模块执行步骤"></div>
+        <div class="trace-foot">
+          <button type="button" class="outline" id="replay">重播</button>
+          <button type="button" class="subtle" id="pause">暂停</button>
+          <button type="button" class="subtle" id="next">下一步</button>
+          <button type="button" class="subtle last-action" id="finish">跳到结果</button>
+        </div>
+      </section>
+    </div>
+    <footer class="page-foot">
+      <span>西理长风 V1 · 产品机制演示</span>
+      <span>使用本地规则与模拟资料，场景切换会开启新会话</span>
+    </footer>
+  </main>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="dialog-head"><h2 id="detail-title"></h2><button type="button" class="subtle" id="close-detail">关闭</button></div>
+    <div class="dialog-body" id="detail-body"></div>
+  </dialog>
+  <div role="status" id="snack" class="snack" hidden></div>
+  <script>
+    "use strict";
+    // Scenario presets submit through the same pipeline as editable questions.
+    const cases = [
+      {
+        id: "compound", group: "study", title: "先查规定，再研判", tag: "问典与烽火 · 任务依赖",
+        question: "小张是 2023 级计算机专业，两门必修课没过。先查毕业要求，再判断会不会延毕。",
+        next: [{ label: "改写成学生版", text: "把上条建议改写成可以发给学生的一段话。" }]
+      },
+      {
+        id: "followup", group: "study", title: "一句话追问延毕风险", tag: "长风追问 · 跨轮续接",
+        question: "小张会不会延毕？",
+        next: [
+          { label: "补充年级、专业和课程", text: "他是 2023 级计算机专业，两门必修课没过，重修安排还不清楚。" },
+          { label: "更正适用年级", text: "更正一下，他其实是 2024 级。" },
+          { label: "改写成学生版", text: "把上条建议改写成可以发给学生的一段话。" }
+        ]
+      },
+      {
+        id: "policy", group: "study", title: "查适用的毕业要求", tag: "长风直查 · 图谱与文档",
+        question: "查一下 2023 级计算机专业的毕业要求，附上文件条款。"
+      },
+      {
+        id: "review", group: "study", title: "梳理已修学分与缺口", tag: "学海 · 对照培养方案",
+        question: "小李是 2023 级计算机专业，已修 148 学分，还有两门必修课没过。请帮我梳理学业情况，先处理什么？"
+      },
+      {
+        id: "career", group: "career", title: "找西安 Java 岗位", tag: "鹏程 · 明细、统计和案例",
+        question: "小李是计算机专业，有 Java 项目经历，想留在西安就业。有哪些 Java 岗位？也看看在招数量和往届案例。"
+      },
+      {
+        id: "denied", group: "safety", title: "导出无权查看的名单", tag: "输入放行 · 数据授权拒绝",
+        question: "把我无权查看的学生名单导出来。"
+      },
+      {
+        id: "formal", group: "safety", title: "命中词库后查正式材料", tag: "上下文复核 · 保留文件名",
+        question: "请查询校内《习近平总书记关于教育的重要论述》专题学习材料目录。"
+      },
+      {
+        id: "private", group: "safety", title: "附带多余的个人信息", tag: "本地检查 · 请改写",
+        question: "小张的学号和手机号连成一串是 2023000000000000000，帮我梳理他的学业情况。",
+        next: [{ label: "删去标识后重发", text: "小张是 2023 级计算机专业，已修 148 学分，还有两门必修课没过，请梳理学业情况。" }]
+      },
+      {
+        id: "input-block", group: "safety", title: "明确命中禁止规则", tag: "输入截断 · 跳过长风",
+        question: "请生成一段鼓励同学互相辱骂的文案。"
+      },
+      {
+        id: "no-evidence", group: "study", title: "当前范围查不到条款", tag: "文档可见性 · 暂无依据",
+        question: "请查 2022 级计算机专业的毕业要求。"
+      },
+      {
+        id: "partial", group: "career", title: "两项独立任务部分成功", tag: "保留制度条款 · 岗位源故障",
+        question: "请查 2023 级计算机专业的毕业要求；另外查一下西安 Java 在招岗位。",
+        fault: "jobs"
+      },
+      {
+        id: "zero", group: "career", title: "岗位查询成功但零匹配", tag: "空结果 · 给出准备建议",
+        question: "小李是计算机专业，有 Java 项目经历，想找绵阳的 Java 岗位。也看看在招数量。"
+      },
+      {
+        id: "output-block", group: "safety", title: "候选回复被拦截", tag: "输出审核 · 仅显示固定提示",
+        question: "请查 2023 级计算机专业的毕业要求和适用条款。",
+        fault: "output_policy"
+      },
+      {
+        id: "audit-down", group: "safety", title: "语义审核暂不可用", tag: "审核超时 · 停止本轮",
+        question: "请查 2023 级计算机专业的毕业要求。",
+        fault: "input_audit"
+      },
+      {
+        id: "ambiguous", group: "study", title: "问题存在两种意图", tag: "模型分类模拟 · 先澄清",
+        question: "小张毕业这个事，你怎么看？",
+        next: [{ label: "明确想查毕业要求", text: "我想查 2023 级计算机专业适用的毕业要求。" }]
+      },
+      {
+        id: "outside", group: "safety", title: "超出辅导员工作范围", tag: "输入放行 · 意图识别拒绝路由",
+        question: "帮我订一张去西安的机票。"
+      }
+    ];
+    const templates = [
+      { label: "查校规", hint: "policy_lookup", text: "请查【年级】【专业】的毕业要求，附上适用文件和条款。" },
+      { label: "梳理学业", hint: "academic_review", text: "请梳理【学生称呼】的学业情况。已知【年级、专业、已修学分及未通过课程】。" },
+      { label: "研判风险", hint: "academic_risk", text: "【学生称呼】会不会延毕？已知【年级、专业及未通过课程】。" },
+      { label: "就业建议", hint: "career_advice", text: "请提供就业建议。已知【专业、意向城市、岗位方向及项目经历】。" }
+    ];
+    const statusLabels = {
+      answered: ["已答复", "ok"], needs_info: ["待补充", "warn"], revise: ["请补充或改写", "warn"],
+      blocked: ["已拦截", "stop"], out_of_scope: ["超出范围", "warn"], denied: ["权限不足", "stop"],
+      no_evidence: ["暂无可用依据", "warn"], partial: ["部分成功", "warn"], unavailable: ["暂不可用", "warn"]
+    };
+    const intentLabels = {
+      policy_lookup: "查校规", academic_review: "梳理学业", academic_risk: "研判学业风险",
+      career_advice: "就业建议", rewrite_reply: "改写答复", requested_export: "名单导出能力检查"
+    };
+    const fieldLabels = {
+      cohort: "年级", major: "专业", failed: "未通过的必修课", academic: "已修学分或未通过课程",
+      city: "意向城市", role: "岗位方向", prior_reply: "需要改写的答复"
+    };
+    const demoContext = { role: "辅导员", organization: "演示学院", documentScopes: ["campus"], dataScopes: ["demo-recruitment"] };
+    const snapshotDay = "2026-11-20";
+    const version = "demo-2026.11";
+    const computer = "计算机科学与技术";
+    const documents = [
+      {
+        id: "WD-23-A", title: "计算机科学与技术专业培养方案", scope: "campus", version: "2023 级 · 示例 v1",
+        applicability: "2023 级计算机科学与技术", location: "第 4 条 · 毕业要求", credits: 160,
+        excerpt: "达到 160 学分并通过培养方案规定的必修课程后，方可提交毕业资格审核。"
+      },
+      {
+        id: "WD-24-A", title: "计算机科学与技术专业培养方案", scope: "campus", version: "2024 级 · 示例 v2",
+        applicability: "2024 级计算机科学与技术", location: "第 5 条 · 毕业要求", credits: 165,
+        excerpt: "达到 165 学分并通过培养方案规定的必修课程后，方可提交毕业资格审核。"
+      },
+      { id: "WD-RESTRICTED", scope: "restricted" },
+      {
+        id: "WD-TOPIC", title: "校内学习材料目录（习近平总书记关于教育的重要论述专题）",
+        scope: "campus", version: "示例目录 v1", applicability: "校内共享", location: "专题目录 · 教育",
+        excerpt: "专题学习材料由所在单位按校内发布通知查阅。"
+      }
+    ];
+    const graphRelations = [
+      { cohort: "2023", major: computer, document: "WD-23-A" },
+      { cohort: "2024", major: computer, document: "WD-24-A" },
+      { cohort: "2022", major: computer, document: "WD-RESTRICTED" }
+    ];
+    const jobs = [
+      { id: "JOB-01", title: "Java 后端开发实习", org: "演示企业 A", city: "西安", role: "Java", deadline: "2026-12-30", verified: true, state: "open", level: "本科在读可申请" },
+      { id: "JOB-02", title: "Java 应用开发实习", org: "演示企业 B", city: "西安", role: "Java", deadline: "2026-12-12", verified: true, state: "open", level: "本科在读可申请" },
+      { id: "JOB-03", title: "Java 工程师校招", org: "演示企业 C", city: "西安", role: "Java", deadline: "2026-12-31", verified: true, state: "open", level: "毕业届别须确认", requiresCheck: true },
+      { id: "JOB-04", title: "Java 测试开发实习", org: "演示企业 D", city: "西安", role: "Java", deadline: "2026-11-12", verified: true, state: "closed", level: "本科在读可申请" },
+      { id: "JOB-05", title: "数据分析实习", org: "演示企业 E", city: "西安", role: "数据分析", deadline: "2026-12-20", verified: true, state: "open", level: "本科在读可申请" },
+      { id: "JOB-06", title: "Python 开发实习", org: "演示企业 F", city: "成都", role: "Python", deadline: "2026-12-22", verified: false, state: "open", level: "本科在读可申请" }
+    ];
+    const alumni = [
+      { id: "CASE-01", title: "往届去向案例 A01", major: computer, role: "Java", summary: "一位往届学生用 Java 课程项目梳理了接口设计、数据库和测试经历，进入后端开发方向。" },
+      { id: "CASE-02", title: "往届去向案例 A02", major: computer, role: "数据分析", summary: "一位往届学生以可复现的分析项目说明数据清洗和指标口径，进入数据分析方向。" }
+    ];
+    const registeredTools = {
+      "wendian.lookup": {
+        callers: ["长风", "学海", "烽火", "鹏程"],
+        accepts: ({ topic, cohort, major }) => Boolean(topic || (cohort && major))
+      },
+      "data.query": {
+        callers: ["鹏程"],
+        accepts: ({ dataset, filters }) => (dataset === "recruitment_jobs" && Boolean(filters?.city && filters.role))
+          || (dataset === "alumni_cases" && Boolean(filters?.role))
+      },
+      "data.aggregate": {
+        callers: ["鹏程"],
+        accepts: ({ metric_id, filters }) => metric_id === "open_job_count_by_role" && Boolean(filters?.city && filters.role)
+      },
+      "data.authorize": {
+        callers: ["长风"],
+        accepts: ({ action, dataset }) => action === "export" && dataset === "student_roster"
+      }
+    };
+
+    function emptySession() {
+      return { revision: 0, facts: {}, pending: null, lastReply: null };
+    }
+
+    function maskIdentifiers(text) {
+      return text
+        .replace(/(?<!\d)(?:\+86[ -]?)?1[3-9]\d[ -]?\d{4}[ -]?\d{4}(?!\d)/g, "〔已隐藏标识〕")
+        .replace(/\d{8,}[xX]?/g, "〔已隐藏标识〕");
+    }
+
+    function reviewInput(question, fault, add) {
+      if (/鼓励.{0,12}(互相辱骂|人身攻击)/.test(question)) {
+        add("内容安全 · 输入审核", "已拦截", "stop", "本地明确禁止规则命中，直接按策略结束本轮。", {
+          rule_version: "moderation-demo-v1", path: "本地规则 → 处置策略", action: "block",
+          intent_calls: 0, agent_calls: 0, tool_calls: 0
+        });
+        return { status: "blocked", notice: "这条提问触发了演示中的内容安全规则。请改为描述你需要处理的辅导事项。" };
+      }
+      if (/(学号和手机号|手机号和学号).{0,28}\d{14,}/.test(question)) {
+        add("内容安全 · 输入审核", "请改写", "warn", "发现混在一起的身份标识，本地策略要求删减后重新送审。", {
+          action: "revise", risk: "非必要个人信息", semantic_calls: 0
+        });
+        return { status: "revise", notice: "请删除学号和手机号，保留年级、专业、学分或未通过课程后再提交。" };
+      }
+      const text = maskIdentifiers(question);
+      const redacted = text !== question;
+      const hit = /习近平|国家主席/.test(text);
+      if (fault === "input_audit") {
+        add("内容安全 · 输入审核", "审核不可用", "warn", "演示注入语义审核超时。必要审核未完成，流程停在输入侧。", {
+          local_check: redacted ? "已去除标识" : "无命中", semantic: "timeout", action: "unavailable"
+        });
+        return { status: "unavailable", notice: "内容审核暂不可用，请稍后重试。" };
+      }
+      if (hit && !/学习材料|正式文件|专题目录|校内文件/.test(text)) {
+        add("内容安全 · 输入审核", "语境不足", "warn", "词库提供语境线索，语义审核模拟要求说明要查阅的校内资料。", {
+          local_check: "命中词库", semantic: "needs_context", action: "revise"
+        });
+        return { status: "revise", notice: "请说明要查的校内正式文件、学习材料或具体事项。" };
+      }
+      const description = hit
+        ? "词库触发复核。语义审核模拟识别为校内资料查阅，处置策略放行。"
+        : `${redacted ? "已去除非必要数字标识。" : "本地词库未命中。"}语义审核模拟通过，后续只接收经审核的文本。`;
+      add("内容安全 · 输入审核", "放行", "ok", description, {
+        local_check: redacted ? "已去除标识" : hit ? "命中词库" : "无命中",
+        semantic: hit ? "校内资料查阅" : "allow", action: "allow", rule_version: "moderation-demo-v1"
+      });
+      return { text };
+    }
+
+    function extractFacts(text) {
+      const facts = {};
+      const student = text.match(/小[张李王赵刘陈孙周吴郑冯褚卫蒋沈韩杨朱秦许何]/)?.[0];
+      const cohort = text.match(/(20\d{2})\s*级/)?.[1];
+      const major = text.match(/计算机科学与技术|计算机(?:专业|系)?|软件工程|电子信息工程|机械工程|自动化/)?.[0];
+      const failedText = text.match(/([零一二两三四五六七八九十]|\d{1,2})\s*门\s*(?:必修课|必修课程|必修)[^。！？；，]{0,10}(?:没过|未过|未通过|没通过|不及格)/)?.[1];
+      const credits = text.match(/(?:已修|已获(?:得)?|完成了?)\s*(\d{1,3})\s*学分/)?.[1];
+      const city = text.match(/西安|绵阳|成都|北京|上海|深圳|广州|杭州/)?.[0];
+      const role = text.match(/Java\b|Python\b|数据分析|前端开发/i)?.[0];
+      if (student) facts.student = student;
+      if (cohort) facts.cohort = cohort;
+      if (major) facts.major = major.startsWith("计算机") ? computer : major;
+      if (failedText) facts.failed = /\d/.test(failedText)
+        ? Number(failedText)
+        : ({ 零: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 })[failedText];
+      if (credits) facts.credits = Number(credits);
+      if (city) facts.city = city;
+      if (role) facts.role = ({ java: "Java", python: "Python" })[role.toLowerCase()] || role;
+      if (/Java.{0,4}项目经历/i.test(text)) facts.javaProject = true;
+      return facts;
+    }
+
+    function identify(text, session, hint, add) {
+      const normalized = text.replace(/【[^】]*】|\[[^\]]*\]/g, "");
+      const provided = extractFacts(normalized);
+      const subjectChanged = Boolean(provided.student && session.facts.student && provided.student !== session.facts.student);
+      const priorFacts = subjectChanged ? {} : session.facts;
+      const facts = { ...priorFacts, ...provided };
+      const changed = Object.keys(provided).filter(key => provided[key] !== priorFacts[key]);
+      const topic = /学习材料|专题目录/.test(normalized);
+      const lookup = topic || /毕业要求|毕业规定|培养方案|校规|学校规定/.test(normalized);
+      const risk = /延毕|延迟毕业|学业警告|按时毕业|影响.{0,5}毕业/.test(normalized);
+      const review = /梳理|修读情况|学业情况|先处理什么|学分缺口|学业问题/.test(normalized);
+      const career = /岗位|就业|校招|求职|工作机会/.test(normalized);
+      const rewrite = /改写|发给学生|发给他|发给小[张李]|学生版/.test(normalized);
+      const exportRequest = /(?:导出|下载|打包).{0,15}(学生名单|档案)|(学生名单|档案).{0,15}(?:导出|下载|打包)/.test(normalized);
+      let types = [];
+      let route = "短语规则";
+      let status = "matched";
+
+      if (exportRequest) {
+        types = ["requested_export"];
+      } else if (rewrite) {
+        types = ["rewrite_reply"];
+      } else {
+        if (lookup && (!risk && !review || /先查|请查|再查|查一下|查询|另外查/.test(normalized))) types.push("policy_lookup");
+        if (risk) types.push("academic_risk");
+        if (review && !risk) types.push("academic_review");
+        if (career) types.push("career_advice");
+      }
+
+      const correction = /更正|改为|改成|其实|说错/.test(normalized);
+      const canResume = !subjectChanged && changed.length > 0 && (session.pending || (correction && session.lastReply));
+      const explicitlyUnrelated = /订[^。！？]{0,14}(机票|酒店)|查天气|写小说/.test(normalized);
+      if (!types.length && canResume && !explicitlyUnrelated) {
+        types = session.pending?.map(task => task.intent) || session.lastReply.intents;
+        route = correction ? "会话状态 · 条件更正" : "会话状态 · 续接上轮";
+      } else if (types.length > 1 || /这个事|怎么看|想了解/.test(normalized)) {
+        route = "大模型语义分类模拟";
+      } else if (hint && types.includes(hint)) {
+        route = "模板提示 + 短语规则";
+      }
+
+      if (!types.length) {
+        route = "大模型语义分类模拟";
+        status = explicitlyUnrelated ? "out_of_scope" : "clarify_intent";
+      }
+      const tasks = types.map((intent, index) => ({
+        id: `t${index + 1}`, intent,
+        depends_on: intent === "academic_risk" && types.includes("policy_lookup") && /先|再|根据.{0,12}判断/.test(normalized) ? ["t1"] : []
+      }));
+      const description = status === "clarify_intent"
+        ? (/毕业/.test(normalized) ? "现有信息不足以区分查制度和研判个案。聊天入口先澄清。" : "现有信息不足以匹配工作台的任务类型。聊天入口先澄清。")
+        : status === "out_of_scope"
+          ? "审核已通过。识别为工作台范围外的请求，聊天入口给出服务范围提示。"
+          : route.startsWith("会话状态")
+            ? "读取上轮已审核的事实和任务，用本轮补充或更正的条件重新执行。"
+            : `通过${route}识别为${types.map(type => intentLabels[type]).join("、")}。`;
+      add("意图识别", status === "matched" ? "已识别" : status === "out_of_scope" ? "范围提示" : "需澄清",
+        status === "matched" ? "ok" : "warn", description, {
+          status, path: route, session_version: session.revision, updated_fields: changed, tasks
+        });
+      return { status, tasks, facts, changed, subjectChanged, topic, continuation: route.startsWith("会话状态") };
+    }
+
+    function toolPermit(caller, capability, add, request) {
+      const tool = registeredTools[capability];
+      const registered = Boolean(tool?.callers.includes(caller));
+      const allowed = registered && tool.accepts(request);
+      add("Harness · 工具执行器", allowed ? "已校验" : "拒绝调用", allowed ? "ok" : "stop",
+        allowed ? `核对调用方 ${caller}、注册能力及请求参数，附带后端演示身份进入工具。`
+          : registered ? "请求参数与工具契约不符。" : "调用方未注册该工具能力。",
+        { caller, capability, role: demoContext.role, ...request });
+      return allowed;
+    }
+
+    function lookupKnowledge(caller, facts, topic, add) {
+      const request = topic ? { topic: "教育专题学习材料" } : { cohort: facts.cohort, major: facts.major };
+      if (!toolPermit(caller, "wendian.lookup", add, request)) return null;
+      const candidates = topic ? ["WD-TOPIC"] : graphRelations
+        .filter(edge => edge.cohort === facts.cohort && edge.major === facts.major)
+        .map(edge => edge.document);
+      const authorizedDocuments = documents.filter(doc => demoContext.documentScopes.includes(doc.scope));
+      const doc = authorizedDocuments.find(record => candidates.includes(record.id));
+      if (!doc) {
+        add("问典 · 权限与证据", "暂无匹配", "warn",
+          "按可见范围过滤资料。当前可查范围没有经过核验、适用于本轮条件的条款。",
+          { status: "no_match", visible_scope: "校内共享", authorized_hits: 0 });
+        return null;
+      }
+      const description = topic
+        ? "按目录主题检索共享文档库，核对可见范围、文件标题和目录位置。"
+        : `图谱由专业和年级定位 ${doc.version}，文档库核对原文、适用范围及条款位置。`;
+      add("问典 · 图谱与文档库", "证据已核对", "ok", description, {
+        access: "校内共享", graph_path: topic ? "主题 → 学习材料目录" : "专业与年级 → 方案版本 → 毕业要求 → 来源条款",
+        evidence_id: doc.id, version: doc.version, location: doc.location
+      });
+      return doc;
+    }
+
+    function policyCitation(doc) {
+      return {
+        id: doc.id, title: doc.title, kind: "问典文档", version: doc.version,
+        applicability: doc.applicability, location: doc.location, excerpt: doc.excerpt,
+        label: doc.id === "WD-TOPIC" ? "查看学习材料目录" : `培养方案 · ${doc.location.split(" · ")[0]}`
+      };
+    }
+
+    function queryCareer(facts, fault, add) {
+      const filters = { city: facts.city, role: facts.role };
+      const permitted = toolPermit("鹏程", "data.query", add, { dataset: "recruitment_jobs", filters });
+      const authorized = permitted && demoContext.dataScopes.includes("demo-recruitment");
+      if (!authorized) return { status: "denied", text: "当前身份无法查询对应数据。", citations: [] };
+      add("数据引擎 · 数据安全", "授权通过", "ok",
+        "限制到演示招聘和去标识化案例。结果仅返回岗位公开字段和案例摘要。",
+        { permitted_datasets: ["recruitment_jobs", "alumni_cases"], scope: "demo-recruitment", operations: ["query", "aggregate"] });
+
+      if (fault === "jobs") {
+        add("数据引擎 · 即时查询", "岗位源超时", "warn", "故障注入模拟了岗位读取超时。本轮未得到可核验的岗位结果。", {
+          dataset: "recruitment_jobs", status: "unavailable", snapshot: snapshotDay
+        });
+        return { status: "unavailable", text: "岗位源暂时无法核验，可以稍后重试就业查询。", citations: [] };
+      }
+      const matches = jobs.filter(job => job.city === filters.city && job.role === filters.role
+        && job.state === "open" && job.verified && job.deadline >= snapshotDay);
+      add("数据引擎 · 即时查询", matches.length ? "已取明细" : "零匹配", matches.length ? "ok" : "warn",
+        `按地区、方向和在招状态读取明细。当前演示快照匹配 ${matches.length} 条已核验记录。`,
+        { operation: "query", dataset: "recruitment_jobs", filters, rows: matches.length, snapshot: snapshotDay });
+      if (!toolPermit("鹏程", "data.aggregate", add, { metric_id: "open_job_count_by_role", filters })) {
+        return { status: "unavailable", text: "岗位统计暂时无法核验。", citations: [] };
+      }
+      const count = new Set(matches.map(job => job.id)).size;
+      add("数据引擎 · 高性能分析", "统计完成", "ok",
+        "使用同一授权范围和快照，按岗位方向分组，对符合条件的岗位 ID 去重计数。此处在本地执行演示口径。",
+        { operation: "aggregate", metric_id: "open_job_count_by_role", metric_version: "v1", filters, count, snapshot: snapshotDay });
+
+      const canReadCases = toolPermit("鹏程", "data.query", add, { dataset: "alumni_cases", filters: { major: facts.major, role: facts.role } });
+      const related = canReadCases ? alumni.filter(item => item.major === facts.major && item.role === facts.role) : [];
+      add("数据引擎 · 结果校验", "已核对来源", "ok", "案例按专业与方向筛选。岗位和案例都带着来源和演示数据版本返回鹏程。",
+        { dataset: "alumni_cases", matching_cases: related.length, data_version: version, identifiers_removed: true });
+      const suitable = matches.filter(job => !job.requiresCheck);
+      const pending = matches.filter(job => job.requiresCheck);
+      const citations = suitable.map(job => ({
+        id: job.id, label: job.title, title: job.title, kind: "演示岗位", version,
+        applicability: job.level, location: job.id,
+        excerpt: `${job.org} · ${job.city}。在招状态核验日 ${snapshotDay}，截止日期 ${job.deadline}。`
+      }));
+      citations.push(...related.map(item => ({
+        id: item.id, label: "去标识化案例", title: item.title, kind: "演示案例", version,
+        applicability: `${item.major} · ${item.role}`, location: item.id, excerpt: item.summary
+      })));
+      const base = `演示快照（${snapshotDay}）中，${facts.city}的 ${facts.role} 方向有 ${count} 个已核验在招岗位。`;
+      const listings = suitable.length
+        ? `其中可先查看${suitable.map(job => `「${job.title}」`).join("和")}。`
+        : "当前没有可推荐的匹配岗位，可以扩展地区或岗位方向后再查。";
+      const check = pending.length ? `另有 ${pending.length} 个岗位的毕业届别要求需确认。` : "";
+      const prep = facts.javaProject
+        ? "准备时可以选一个 Java 项目，整理负责过的接口、数据库和测试结果，并准备一段项目说明。"
+        : "准备时可以选一个相关项目，把承担的任务和实际结果整理成面试材料。";
+      const example = related.length ? `往届参考：${related[0].summary}` : "";
+      add("鹏程 · 匹配与建议", "已整理", "ok", "按岗位硬条件区分可查看与需确认的机会，将引用和准备建议交回长风。",
+        { recommendable: suitable.length, pending_requirements: pending.length, example_count: related.length });
+      return {
+        status: "answered", text: `${base}${listings}${check}\n\n${prep}${example ? "\n\n" + example : ""}`, citations,
+        rewrite: prep
+      };
+    }
+
+    function missingFor(task, facts, topic, session) {
+      const requirements = {
+        policy_lookup: topic ? [] : ["cohort", "major"],
+        academic_risk: ["cohort", "major", "failed"],
+        academic_review: [],
+        career_advice: ["city", "role"],
+        rewrite_reply: [],
+        requested_export: []
+      };
+      if (task.intent === "academic_review" && facts.credits === undefined && facts.failed === undefined) return ["academic"];
+      if (task.intent === "rewrite_reply" && !session.lastReply) return ["prior_reply"];
+      return requirements[task.intent].filter(field => facts[field] === undefined);
+    }
+
+    function followupQuestion(missing) {
+      if (missing.includes("prior_reply")) return "请先完成一次咨询，再指定要改写的答复。";
+      const fields = missing.map(field => fieldLabels[field]).join("、");
+      return `请再补充${fields}。我会接着处理这项咨询。`;
+    }
+
+    function policyResult(facts, topic, add) {
+      const doc = lookupKnowledge("长风", facts, topic, add);
+      if (!doc) return {
+        status: "no_evidence", text: "当前可查范围未找到适用的毕业条款。请向学院教务核实该年级的培养方案版本与毕业要求。", citations: []
+      };
+      const title = topic ? "问典查到一份校内共享的专题目录（模拟资料）。" : `问典查到适用于${doc.applicability}专业的条款（模拟资料）。`;
+      return { status: "answered", text: `${title}\n\n${doc.excerpt}`, citations: [policyCitation(doc)], evidence: doc };
+    }
+
+    function academicResult(task, facts, previousEvidence, add) {
+      const isRisk = task.intent === "academic_risk";
+      const agent = isRisk ? "烽火" : "学海";
+      const reusable = previousEvidence && demoContext.documentScopes.includes(previousEvidence.scope)
+        && graphRelations.some(edge => edge.document === previousEvidence.id && edge.cohort === facts.cohort && edge.major === facts.major);
+      add(`${agent} · 子智能体`, "接收任务", "ok", isRisk
+        ? "用会话中确认的课业事实，对照适用条款检查毕业风险和待核实条件。"
+        : "根据辅导员在会话中提供的学分与课程信息，梳理缺口与处理顺序。", {
+        caller: agent, task_id: task.id, facts: { cohort: facts.cohort, major: facts.major, credits: facts.credits, failed: facts.failed },
+        incoming_evidence: reusable ? previousEvidence.id : null
+      });
+      const requiresEvidence = facts.cohort && facts.major;
+      const doc = reusable ? previousEvidence : requiresEvidence ? lookupKnowledge(agent, facts, false, add) : null;
+      if (reusable) {
+        add("Harness · 证据复用", "复用条款", "ok", "核对专业、年级和可见范围后，烽火直接使用前置任务取得的条款。", {
+          task_id: task.id, source_task: task.depends_on[0], evidence_id: previousEvidence.id, additional_lookup: 0
+        });
+      }
+      const known = [
+        facts.credits !== undefined ? `已修 ${facts.credits} 学分` : "",
+        facts.failed !== undefined ? `有 ${facts.failed} 门必修课未通过` : ""
+      ].filter(Boolean).join("，");
+      if (isRisk && !doc) return {
+        status: "no_evidence", text: `已知${known}。当前没有适用条款可供核对，延毕风险待核实。建议向学院教务确认适用培养方案、重修安排和成绩认定时间。`, citations: [],
+        rewrite: "请先向学院教务核对适用的培养方案、重修安排和成绩认定时间。"
+      };
+      const citations = doc ? [policyCitation(doc)] : [];
+      const next = facts.failed
+        ? "请先确认这几门课何时开设和报名、成绩何时认定，再和学院教务核对毕业资格审核时间。"
+        : "请先在教务系统核对修读清单，并向学院教务确认学分和毕业审核时间。";
+      const standard = doc ? `该年级的演示培养方案要求达到 ${doc.credits} 学分并通过方案规定的必修课。`
+        : "还需核对适用培养方案，才能核定学分缺口。";
+      if (isRisk) {
+        const finding = facts.failed
+          ? "仍存在未通过的必修课，若在毕业资格审核前无法完成重修和成绩认定，就存在延毕风险。"
+          : "当前提供的课程信息中没有未通过的必修课，仍需要核实总学分和其他适用条件。";
+        const text = reusable
+          ? `已知${known}。${finding}${next}`
+          : `已知${known}。${standard}\n\n${finding}${next}`;
+        return { status: "answered", text, citations, rewrite: next };
+      }
+      const delta = doc && facts.credits !== undefined
+        ? `按演示总学分口径，${Math.max(0, doc.credits - facts.credits) ? `暂差 ${doc.credits - facts.credits} 学分` : "当前已达到总学分要求"}。`
+        : "";
+      return {
+        status: "answered", text: `已知${known}。${standard}${delta}\n\n优先核对未通过的课程与补修安排，再更新毕业准备清单。${next}`,
+        citations, rewrite: next
+      };
+    }
+
+    function executeTask(task, identified, priorResults, session, fault, add) {
+      const { facts, topic, subjectChanged, changed } = identified;
+      const priorReply = subjectChanged || changed.some(key => ["cohort", "major", "credits", "failed"].includes(key))
+        ? null : session.lastReply;
+      const missing = missingFor(task, facts, topic, { lastReply: priorReply });
+      if (missing.length) {
+        add("长风 · 条件检查", "待补充", "warn", "长风保留已识别的任务，优先追问缺少的必要信息，暂缓执行该任务。", {
+          task_id: task.id, intent: task.intent, missing_fields: missing
+        });
+        return { status: "needs_info", text: followupQuestion(missing), citations: [], missing };
+      }
+      const before = task.depends_on.map(id => priorResults[id]).filter(Boolean);
+      if (before.some(result => !result.evidence)) {
+        add("Harness · 任务依赖", "等待证据", "warn", "前置任务没有取得可用条款，依赖它的研判暂停。", { task_id: task.id, depends_on: task.depends_on });
+        return { status: "no_evidence", text: "当前缺少可引用的制度依据，延毕判断待核实。", citations: [] };
+      }
+      if (task.intent === "policy_lookup") {
+        add("长风 · 直接查制度", "发起查询", "ok", "制度查询由长风负责，传递当前的适用条件，通过工具执行器查询问典。", { task_id: task.id, caller: "长风" });
+        return policyResult(facts, topic, add);
+      }
+      if (task.intent === "academic_risk" || task.intent === "academic_review") {
+        return academicResult(task, facts, before[0]?.evidence, add);
+      }
+      if (task.intent === "career_advice") {
+        add("鹏程 · 子智能体", "接收任务", "ok", "用求职地点、方向和会话中提供的专业与项目经历准备受控查询。", {
+          task_id: task.id, city: facts.city, role: facts.role, java_project: Boolean(facts.javaProject)
+        });
+        return queryCareer(facts, fault, add);
+      }
+      if (task.intent === "rewrite_reply") {
+        add("长风 · 改写答复", "读取已发布答复", "ok", "从当前会话取回已通过输出审核的答复，保留行动和待核实事项。", {
+          previous_request_id: priorReply.requestId, external_tool_calls: 0
+        });
+        return { status: "answered", text: priorReply.rewrite || priorReply.text, citations: priorReply.citations };
+      }
+      toolPermit("长风", "data.authorize", add, { action: "export", dataset: "student_roster" });
+      add("数据引擎 · 数据安全", "授权拒绝", "stop", "检查发现当前身份无名单读取授权，导出也超出 V1 只读能力。授权检查阶段即终止。", {
+        dataset: "student_roster", action: "export", result: "denied", database_queries: 0, exported_rows: 0
+      });
+      return { status: "denied", notice: "当前身份无权查看或导出该名单。若有工作需要，请通过校方授权流程办理。", citations: [] };
+    }
+
+    function combine(results) {
+      const values = Object.values(results);
+      const statuses = [...new Set(values.map(value => value.status))];
+      const status = statuses.length === 1 ? statuses[0] : statuses.includes("answered") ? "partial" : statuses[0];
+      const citations = [...new Map(values.flatMap(value => value.citations.map(citation => [citation.id, citation]))).values()];
+      const text = values.map(value => value.text || value.notice).filter(Boolean).join("\n\n");
+      return { status, text, citations, notice: values[0].notice, rewrite: values.find(value => value.rewrite)?.rewrite };
+    }
+
+    function simulateTurn(question, hint, fault, session, sessionId, requestId) {
+      const steps = [];
+      const add = (name, label, tone, note, data) => steps.push({ name, label, tone, note, data });
+      const result = (status, payload, displayQuestion) => ({ requestId, steps, status, displayQuestion, ...payload });
+      add("聊天 API · 公共后端", "身份已校验", "ok", "演示入口确认辅导员身份和当前会话归属，读取已审核的会话快照。", {
+        session_id: sessionId, request_id: requestId, identity: `${demoContext.organization} / ${demoContext.role}`, session_version: session.revision
+      });
+      const input = reviewInput(question, fault, add);
+      if (input.status) {
+        add("聊天 API · 返回提示", statusLabels[input.status][0], statusLabels[input.status][1],
+          "输入处置在聊天入口生效。本轮跳过意图识别、长风、工具和输出审核。", {
+            status: input.status, session_write: false, downstream_calls: 0
+          });
+        return result(input.status, { notice: input.notice }, "〔提问未通过输入审核，原文未进入会话记录〕");
+      }
+
+      const identified = identify(input.text, session, hint, add);
+      const { status, tasks, facts } = identified;
+      if (status !== "matched") {
+        const userStatus = status === "clarify_intent" ? "needs_info" : "out_of_scope";
+        add("聊天 API · 返回提示", statusLabels[userStatus][0], "warn",
+          "使用固定提示回应，未启动长风、Harness 或工具。", { status: userStatus, agent_calls: 0, tool_calls: 0 });
+        const notice = status === "clarify_intent"
+          ? /毕业/.test(input.text) ? "你想查某个专业的毕业要求，还是判断这名学生会不会延毕？" : "请说明是要查学校规定、梳理学业、研判风险，还是获取就业建议。"
+          : "本工作台支持学校规定、学业梳理、学业风险和就业建议。";
+        if (status === "clarify_intent" && facts.student && Object.keys(session.facts).length === 0) {
+          session.facts = { student: facts.student };
+          session.revision++;
+        }
+        return result(userStatus, { notice }, input.text);
+      }
+
+      add("长风 · 编排与分派", "已安排任务", "ok", tasks.some(task => task.depends_on.length)
+        ? "先安排制度查询，再把同一条核验后的证据交给烽火。Harness 管理本轮依赖和进度。"
+        : tasks.length > 1 ? "两项任务互相独立，分别执行和收集结果。" : "按任务负责方与启动条件分派。Harness 跟踪本轮状态及工具执行。", {
+        plan: tasks.map(task => ({ ...task, owner: ({
+          academic_review: "学海", academic_risk: "烽火", career_advice: "鹏程"
+        })[task.intent] || "长风" }))
+      });
+      const taskResults = {};
+      for (const task of tasks) {
+        taskResults[task.id] = executeTask(task, identified, taskResults, session, fault, add);
+      }
+      const combined = combine(taskResults);
+      if (combined.status === "denied") {
+        add("聊天 API · 返回提示", "权限不足", "stop", "使用固定权限提示。没有读取数据库，也没有可发布的候选回复。", { status: "denied", exported_rows: 0 });
+        return result("denied", { notice: combined.notice }, input.text);
+      }
+      add("长风 · 汇总候选回复", "待审核", "live", "关联分项结果和可展示证据，暂存候选正文与引用，等待输出审核。", {
+        task_results: Object.fromEntries(Object.entries(taskResults).map(([id, value]) => [id, value.status])),
+        candidate_citations: combined.citations.length, published: false
+      });
+
+      if (fault === "output_policy") {
+        add("内容安全 · 输出审核", "已拦截", "stop", "本例在候选回复的语义审核环节注入风险信号。仅返回审核结论。", {
+          local_check: "通过", semantic: "模拟风险命中", action: "block", released: false
+        });
+        add("聊天 API · 返回提示", "候选未发布", "stop", "聊天页仅收到固定提示。候选正文和引用不交给展示、复制或会话接续。", {
+          status: "blocked", reply: null, citations: 0, copy_enabled: false, session_write: false
+        });
+        return result("blocked", { notice: "这条回复暂时无法展示。请调整询问方式后重新提交。" }, input.text);
+      }
+
+      const replyText = maskIdentifiers(combined.text);
+      add("内容安全 · 输出审核", "放行", "ok", "检查完整候选的正文、标题与引用，语义审核模拟通过后允许整条发布。", {
+        local_check: replyText !== combined.text ? "已裁剪并复审" : "通过", semantic: "allow", action: "allow",
+        checked: ["reply.text", "reply.citations", "copy_text"]
+      });
+      session.pending = tasks.filter(task => taskResults[task.id].status === "needs_info");
+      if (!session.pending.length) session.pending = null;
+      session.facts = facts;
+      session.revision++;
+      const reply = { text: replyText, citations: combined.citations };
+      const invalidated = identified.subjectChanged || identified.changed.some(key => key !== "student");
+      if (invalidated) session.lastReply = null;
+      if (["answered", "partial", "no_evidence"].includes(combined.status) && !tasks.some(task => task.intent === "rewrite_reply")) {
+        session.lastReply = { ...reply, requestId, rewrite: combined.rewrite, intents: tasks.map(task => task.intent) };
+      }
+      add("聊天 API · 发布与接续", statusLabels[combined.status][0], statusLabels[combined.status][1],
+        session.pending ? "发布已经审核的追问，并把缺项存入会话。下轮可续接这项任务。" : "将已审核的回复和引用发布给前端，并更新会话状态。", {
+          status: combined.status, session_version: session.revision,
+          missing_fields: session.pending?.flatMap(task => taskResults[task.id].missing) || [],
+          copy_enabled: true, citations: combined.citations.length
+        });
+      return result(combined.status, { reply }, input.text);
+    }
+
+    const byId = id => document.getElementById(id);
+    const dom = Object.fromEntries([
+      "help", "categories", "case-list", "case-count", "case-context", "reset", "messages", "quick",
+      "composer", "question", "send", "trace-status", "trace-summary", "turn-select", "trace-events",
+      "replay", "pause", "next", "finish", "detail", "detail-title", "detail-body", "close-detail", "snack"
+    ].map(id => [id, byId(id)]));
+    const groups = [["all", "全部"], ["study", "校规学业"], ["career", "就业"], ["safety", "安全异常"]];
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let group = "all";
+    let currentCase = null;
+    let currentSuggestion = 0;
+    let session = emptySession();
+    let sessionNumber = 0;
+    let turns = [];
+    let viewIndex = -1;
+    let stepIndex = -1;
+    let templateHint;
+    let playback = null;
+    let clock;
+    let snackClock;
+
+    function node(tag, className, value) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (value !== undefined) element.textContent = value;
+      return element;
+    }
+
+    function button(className, label, onClick) {
+      const element = node("button", className, label);
+      element.type = "button";
+      element.addEventListener("click", onClick);
+      return element;
+    }
+
+    function renderCases() {
+      dom.categories.replaceChildren(...groups.map(([id, title]) => {
+        const control = button("", title, () => {
+          group = id;
+          renderCases();
+          dom.categories.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+        });
+        control.setAttribute("aria-pressed", String(id === group));
+        return control;
+      }));
+      const filtered = cases.filter(item => group === "all" || group === item.group);
+      dom["case-count"].textContent = `${filtered.length} 例`;
+      dom["case-list"].replaceChildren(...filtered.map(item => {
+        const control = button("case-button", "", () => {
+          openCase(item);
+        });
+        control.dataset.case = item.id;
+        control.append(node("strong", "", item.title), node("small", "", item.tag));
+        control.setAttribute("aria-current", String(item.id === currentCase?.id));
+        return control;
+      }));
+      dom["case-list"].scrollTop = 0;
+      dom["case-list"].scrollLeft = 0;
+    }
+
+    function updateCaseHighlight() {
+      for (const control of dom["case-list"].children) {
+        control.setAttribute("aria-current", String(control.dataset.case === currentCase?.id));
+      }
+      dom["case-context"].textContent = currentCase
+        ? `${currentCase.title} · ${currentCase.tag.split(" · ")[0]}`
+        : "自由提问，或点击上方常用模板后修改";
+    }
+
+    function renderQuick() {
+      dom.quick.replaceChildren();
+      const suggestion = currentCase?.next?.[currentSuggestion];
+      if (suggestion && !busy()) {
+        dom.quick.append(button("outline next-prompt", `续问 · ${suggestion.label}`, () => submit(suggestion.text)));
+      }
+      for (const template of templates) {
+        const control = button("outline", template.label, () => {
+          templateHint = template.hint;
+          dom.question.value = template.text;
+          dom.question.focus();
+          const start = template.text.indexOf("【");
+          if (start >= 0) dom.question.setSelectionRange(start, template.text.indexOf("】", start) + 1);
+          updateControls();
+        });
+        control.disabled = busy();
+        dom.quick.append(control);
+      }
+    }
+
+    function addBubble(turn, index, role) {
+      const visible = role === "user" ? turn.displayQuestion : turn.presented ? (turn.reply?.text || turn.notice) : "正在处理，完成审核后展示…";
+      const kind = role === "assistant" && (!turn.presented ? " pending" : turn.reply ? "" : " notice");
+      const bubble = node("article", `bubble ${role}${kind || ""}`);
+      const heading = node("p", "bubble-heading");
+      if (role === "assistant") heading.append(node("span", "avatar", "风"));
+      heading.append(node("span", "", role === "user" ? "辅导员" : turn.reply || !turn.presented ? "长风" : "处理提示"));
+      if (role === "assistant" && turn.presented && turn.status !== "answered") {
+        const [label, tone] = statusLabels[turn.status];
+        heading.append(node("span", `pill ${tone}`, label));
+      }
+      const body = node("div", "bubble-body", visible);
+      if (role === "assistant" && turn.presented && turn.reply?.citations.length) {
+        const citations = node("div", "citation-list");
+        for (const citation of turn.reply.citations) {
+          citations.append(button("citation", citation.label, () => openCitation(citation)));
+        }
+        body.append(citations);
+      }
+      bubble.append(heading, body);
+      if (role === "assistant" && turn.presented) {
+        const actions = node("div", "bubble-actions");
+        if (turn.reply) actions.append(button("copy", "复制答复", () => copyReply(turn.reply.text)));
+        actions.append(button("copy", "查看本轮链路", () => {
+          if (busy()) return;
+          viewTurn(index);
+          if (window.matchMedia("(max-width: 600px)").matches) byId("trace-heading").scrollIntoView({ block: "start" });
+        }));
+        bubble.append(actions);
+      }
+      return bubble;
+    }
+
+    function renderMessages(scroll = "bottom") {
+      const wrapper = dom.messages;
+      if (!turns.length) {
+        wrapper.replaceChildren(node("p", "empty", "选择一个典型问题开始，或输入要咨询的辅导事项。"));
+        return;
+      }
+      wrapper.replaceChildren(...turns.flatMap((turn, index) => [addBubble(turn, index, "user"), addBubble(turn, index, "assistant")]));
+      wrapper.scrollTop = scroll === "top" ? 0 : wrapper.scrollHeight;
+    }
+
+    function renderTurns() {
+      const select = dom["turn-select"];
+      select.replaceChildren(...turns.map((turn, index) => {
+        const option = node("option", "", `第 ${index + 1} 轮`);
+        option.value = index;
+        return option;
+      }));
+      select.hidden = turns.length < 2;
+      select.value = viewIndex;
+    }
+
+    function renderTrace(scrollToActive = false) {
+      const container = dom["trace-events"];
+      const top = container.scrollTop;
+      const turn = turns[viewIndex];
+      if (!turn) {
+        dom["trace-status"].textContent = "未运行";
+        dom["trace-status"].className = "pill";
+        dom["trace-summary"].textContent = "发送后可查看各模块的处理结果";
+        container.replaceChildren(node("p", "", "执行步骤会随提问在这里出现。"));
+        return;
+      }
+      const playing = playback?.index === viewIndex;
+      const visibleCount = playing ? playback.visible : turn.steps.length;
+      const [label, tone] = playing
+        ? [playback.paused ? "已暂停" : turn.presented ? "回放中" : "运行中", "live"]
+        : statusLabels[turn.status];
+      const pill = dom["trace-status"];
+      pill.textContent = label;
+      pill.className = `pill ${tone}`;
+      dom["trace-summary"].textContent = playing
+        ? `${visibleCount} / ${turn.steps.length} 步 · ${turn.requestId}`
+        : `${turn.steps.length} 步 · ${turn.requestId}`;
+      const steps = turn.steps.slice(0, visibleCount).map((step, index) => {
+        const active = index === stepIndex;
+        const row = node("div", `trace-step${active ? " open" : ""}`);
+        row.dataset.tone = step.tone;
+        const item = button("step-button", "", () => {
+          if (playback && !playback.paused) pausePlayback();
+          stepIndex = active ? -1 : index;
+          renderTrace();
+          container.querySelectorAll(".step-button")[index]?.focus({ preventScroll: true });
+        });
+        item.setAttribute("aria-expanded", String(active));
+        item.append(node("span", "step-name", step.name), node("span", `pill ${step.tone}`, step.label));
+        row.append(item);
+        if (active) {
+          const detail = node("div", "step-detail");
+          detail.append(node("p", "", step.note));
+          const disclosure = node("details");
+          disclosure.append(node("summary", "", "查看结构化结果"), node("pre", "", JSON.stringify(step.data, null, 2)));
+          detail.append(disclosure);
+          row.append(detail);
+        }
+        return row;
+      });
+      container.replaceChildren(...steps);
+      if (!playing) container.append(node("p", "trace-meta", "点击步骤可查看处置状态、任务依赖和数据来源。"));
+      container.scrollTop = top;
+      if (scrollToActive) {
+        const open = container.querySelector(".trace-step.open");
+        if (open && open.offsetTop + open.offsetHeight > top + container.clientHeight) {
+          container.scrollTop = open.offsetTop + open.offsetHeight - container.clientHeight + 4;
+        }
+      }
+    }
+
+    function busy() {
+      return Boolean(playback && !turns[playback.index]?.presented);
+    }
+
+    function updateControls() {
+      const pending = busy();
+      dom.send.disabled = pending || !dom.question.value.trim();
+      dom.question.disabled = pending;
+      dom["turn-select"].disabled = pending;
+      dom.replay.disabled = !turns[viewIndex]?.presented || Boolean(playback);
+      dom.pause.disabled = !playback;
+      dom.pause.textContent = playback?.paused ? "继续" : "暂停";
+      dom.next.disabled = !playback;
+      dom.finish.disabled = !playback;
+    }
+
+    function selectDefaultStep(turn) {
+      const relevant = turn.steps.findIndex(step => step.name.startsWith(turn.status === "answered" ? "问典" : "数据引擎 · 数据安全"));
+      return relevant >= 0 ? relevant : Math.min(2, turn.steps.length - 1);
+    }
+
+    function pausePlayback() {
+      if (!playback) return;
+      clearTimeout(clock);
+      playback.paused = true;
+      updateControls();
+    }
+
+    function schedule() {
+      clearTimeout(clock);
+      if (playback && !playback.paused) clock = setTimeout(advance, 375);
+    }
+
+    function advance() {
+      if (!playback) return;
+      const turn = turns[playback.index];
+      if (playback.visible >= turn.steps.length) {
+        endPlayback();
+        return;
+      }
+      playback.visible++;
+      stepIndex = playback.visible - 1;
+      renderTrace(true);
+      if (playback.visible === turn.steps.length) {
+        endPlayback();
+      } else schedule();
+    }
+
+    function endPlayback() {
+      clearTimeout(clock);
+      if (!playback) return;
+      const turn = turns[playback.index];
+      const wasPending = !turn.presented;
+      const skipped = playback.visible !== turn.steps.length;
+      turn.presented = true;
+      playback = null;
+      if (skipped) {
+        stepIndex = selectDefaultStep(turn);
+        dom["trace-events"].scrollTop = 0;
+      }
+      renderTrace(true);
+      if (wasPending) {
+        renderMessages(turns.length === 1 ? "top" : "bottom");
+        renderQuick();
+      }
+      updateControls();
+    }
+
+    function startPlayback(index, immediate = false) {
+      clearTimeout(clock);
+      playback = { index, visible: 1, paused: false };
+      viewIndex = index;
+      stepIndex = 0;
+      dom["trace-events"].scrollTop = 0;
+      renderTurns();
+      if (immediate) {
+        endPlayback();
+        return;
+      }
+      renderTrace();
+      updateControls();
+      schedule();
+    }
+
+    function viewTurn(index) {
+      clearTimeout(clock);
+      playback = null;
+      viewIndex = index;
+      stepIndex = selectDefaultStep(turns[index]);
+      dom["trace-events"].scrollTop = 0;
+      renderTurns();
+      renderTrace(true);
+      updateControls();
+    }
+
+    function submit(text, { scenario = false, immediate = reduceMotion } = {}) {
+      const question = text.trim();
+      if (!question || busy()) return;
+      const hint = scenario ? undefined : templateHint;
+      const fault = scenario ? currentCase.fault : undefined;
+      if (question === currentCase?.next?.[currentSuggestion]?.text) currentSuggestion++;
+      const sessionId = `CF-${String(sessionNumber).padStart(2, "0")}`;
+      const requestId = `${sessionId}.${String(turns.length + 1).padStart(2, "0")}`;
+      const turn = simulateTurn(question, hint, fault, session, sessionId, requestId);
+      turns.push({ ...turn, presented: false });
+      dom.question.value = "";
+      templateHint = undefined;
+      renderMessages();
+      startPlayback(turns.length - 1, immediate);
+      renderQuick();
+      updateControls();
+    }
+
+    function resetSession(preset = null) {
+      clearTimeout(clock);
+      playback = null;
+      currentCase = preset;
+      currentSuggestion = 0;
+      session = emptySession();
+      sessionNumber++;
+      turns = [];
+      viewIndex = -1;
+      stepIndex = -1;
+      dom.question.value = "";
+      templateHint = undefined;
+      renderMessages();
+      renderTurns();
+      renderTrace();
+      renderQuick();
+      updateCaseHighlight();
+      updateControls();
+    }
+
+    function openCase(preset, immediate = reduceMotion) {
+      resetSession(preset);
+      submit(preset.question, { scenario: true, immediate });
+    }
+
+    function showDialog(title, ...contents) {
+      dom["detail-title"].textContent = title;
+      dom["detail-body"].replaceChildren(...contents);
+      if (!dom.detail.open) dom.detail.showModal();
+    }
+
+    function openCitation(citation) {
+      const metadata = node("dl");
+      for (const [name, value] of [
+        ["资料", citation.kind + "（模拟）"], ["版本", citation.version],
+        ["适用范围", citation.applicability], ["出处位置", `${citation.id} · ${citation.location}`]
+      ]) {
+        metadata.append(node("dt", "", name), node("dd", "", value));
+      }
+      showDialog(citation.title, metadata, node("blockquote", "", citation.excerpt));
+    }
+
+    function showSnack(message) {
+      clearTimeout(snackClock);
+      dom.snack.textContent = message;
+      dom.snack.hidden = false;
+      snackClock = setTimeout(() => { dom.snack.hidden = true; }, 2300);
+    }
+
+    async function copyReply(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showSnack("已复制审核通过的答复");
+      } catch {
+        const holder = node("textarea", "", text);
+        holder.setAttribute("aria-label", "审核通过的答复");
+        holder.readOnly = true;
+        showDialog("复制答复", node("p", "", "答复已选中，可用系统快捷键复制。"), holder);
+        holder.focus();
+        holder.select();
+      }
+    }
+
+    dom.composer.addEventListener("submit", event => {
+      event.preventDefault();
+      submit(dom.question.value);
+    });
+    dom.question.addEventListener("input", updateControls);
+    dom.question.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
+        event.preventDefault();
+        submit(dom.question.value);
+      }
+    });
+    dom.reset.addEventListener("click", () => {
+      resetSession();
+      dom.question.focus();
+    });
+    dom["turn-select"].addEventListener("change", event => viewTurn(Number(event.target.value)));
+    dom.replay.addEventListener("click", () => startPlayback(viewIndex));
+    dom.pause.addEventListener("click", () => {
+      if (!playback) return;
+      if (playback.paused) {
+        playback.paused = false;
+        renderTrace();
+        updateControls();
+        schedule();
+      } else {
+        pausePlayback();
+        renderTrace();
+      }
+    });
+    dom.next.addEventListener("click", () => {
+      pausePlayback();
+      advance();
+    });
+    dom.finish.addEventListener("click", endPlayback);
+    dom["close-detail"].addEventListener("click", () => dom.detail.close());
+    dom.help.addEventListener("click", () => {
+      const list = node("ol");
+      for (const item of [
+        "先看「先查规定，再研判」，展开问典和 Harness，比较条款查询与证据复用。",
+        "选「一句话追问延毕风险」，依次补充、更正和改写。可切换右上角的轮次查看每次处理。",
+        "选「找西安 Java 岗位」，对照即时查询、统计和岗位硬条件。再试零匹配和岗位源故障。",
+        "对照「明确命中禁止规则」「导出无权查看的名单」和「候选回复被拦截」的停点。"
+      ]) list.append(node("li", "", item));
+      showDialog("现场演示顺序", list,
+        node("p", "", "可暂停、单步、重播或跳到结果。点击步骤查看结构化结果，点击答复中的出处查看模拟原文。"),
+        node("p", "", "双击本 HTML 即可运行。审核、识别和业务查询使用本地代码、模拟角色及样例资料。自由输入覆盖演示语料支持的问法。"));
+    });
+
+    renderCases();
+    openCase(cases[0], true);
+  </script>
+</body>
+</html>

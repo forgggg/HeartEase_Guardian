@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import random
 
-from ..models import Bullet, Course, Experience, StudentProfile
+from ..models import Bullet, Course, StudentExperience, StudentProfile
 from .mock_store import load
 
 
-def _experience(item, with_period: bool) -> Experience:
-    return Experience(
+def _experience(item, with_period: bool) -> StudentExperience:
+    return StudentExperience(
         title=item.title,
         org=item.org,
         start=item.start if with_period else "",

@@ -1,0 +1,1077 @@
+{
+  "202210700001": {
+    "skill_ids": [
+      "java",
+      "spring_boot",
+      "mysql",
+      "git"
+    ],
+    "projects": [
+      {
+        "title": "校园设备借用服务",
+        "org": "课程设计",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "web_backend",
+          "database"
+        ],
+        "skill_ids": [
+          "java",
+          "spring_boot",
+          "mysql",
+          "git"
+        ],
+        "bullets": [
+          {
+            "text": "实现设备查询和预约接口，使用 MySQL 管理可用库存。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [
+      {
+        "title": "Java 开发实习生",
+        "org": "岚栈云桥科技有限公司",
+        "company_id": "company_01",
+        "start": "2025-07",
+        "end": "2025-09",
+        "tags": [
+          "web_backend",
+          "database"
+        ],
+        "bullets": [
+          {
+            "text": "参与数据库设计及接口测试，并整理交接记录。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "certificate_ids": [
+      "cet4"
+    ],
+    "awards": [],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700001"
+    }
+  },
+  "202210700002": {
+    "skill_ids": [
+      "javascript",
+      "vue",
+      "css",
+      "git"
+    ],
+    "projects": [
+      {
+        "title": "图书活动管理页",
+        "org": "课程设计",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "web_ui",
+          "frontend_integration"
+        ],
+        "skill_ids": [
+          "javascript",
+          "vue",
+          "css",
+          "git"
+        ],
+        "bullets": [
+          {
+            "text": "使用 Vue 开发活动列表和报名表单，统一校验必填项。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [],
+    "certificate_ids": [
+      "cet4"
+    ],
+    "awards": [],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700002"
+    }
+  },
+  "202210700003": {
+    "skill_ids": [
+      "python",
+      "pytest",
+      "postman",
+      "git"
+    ],
+    "projects": [
+      {
+        "title": "教学接口回归工具",
+        "org": "校内实践",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "functional_testing",
+          "test_automation"
+        ],
+        "skill_ids": [
+          "python",
+          "pytest",
+          "postman",
+          "git"
+        ],
+        "bullets": [
+          {
+            "text": "用 pytest 封装接口测试用例，并用 Postman 核对异常响应。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [
+      {
+        "title": "自动化测试实习生",
+        "org": "陶川格讯软件有限公司",
+        "company_id": "company_05",
+        "start": "2025-07",
+        "end": "2025-09",
+        "tags": [
+          "functional_testing",
+          "test_automation"
+        ],
+        "bullets": [
+          {
+            "text": "维护接口自动化脚本与缺陷记录，并整理交接记录。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "certificate_ids": [
+      "cet4",
+      "cet6"
+    ],
+    "awards": [],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700003"
+    }
+  },
+  "202210700004": {
+    "skill_ids": [
+      "python",
+      "sql",
+      "etl",
+      "pandas"
+    ],
+    "projects": [
+      {
+        "title": "校园能耗数据清洗",
+        "org": "课程设计",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "data_pipeline",
+          "data_quality"
+        ],
+        "skill_ids": [
+          "python",
+          "sql",
+          "etl",
+          "pandas"
+        ],
+        "bullets": [
+          {
+            "text": "拆分 pandas 清洗流程和 SQL 入库步骤，记录缺失值处理结果。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [
+      {
+        "title": "数据开发实习生",
+        "org": "榫云程数信息技术有限公司",
+        "company_id": "company_02",
+        "start": "2025-07",
+        "end": "2025-09",
+        "tags": [
+          "data_pipeline",
+          "data_quality"
+        ],
+        "bullets": [
+          {
+            "text": "开发数据清洗及入库任务，并整理交接记录。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "certificate_ids": [
+      "cet4"
+    ],
+    "awards": [],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700004"
+    }
+  },
+  "202210700005": {
+    "skill_ids": [
+      "linux",
+      "docker",
+      "shell",
+      "prometheus"
+    ],
+    "projects": [
+      {
+        "title": "实验室服务容器化",
+        "org": "课程设计",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "service_deploy",
+          "monitoring"
+        ],
+        "skill_ids": [
+          "linux",
+          "docker",
+          "shell",
+          "prometheus"
+        ],
+        "bullets": [
+          {
+            "text": "在 Linux 上用 Docker 部署实验服务，通过 Prometheus 跟踪资源使用。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [],
+    "certificate_ids": [
+      "cet4",
+      "cet6"
+    ],
+    "awards": [],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700005"
+    }
+  },
+  "202210700006": {
+    "skill_ids": [
+      "java",
+      "spring_boot",
+      "mysql",
+      "redis",
+      "git"
+    ],
+    "projects": [
+      {
+        "title": "课程选课服务",
+        "org": "校内实践",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "web_backend",
+          "database"
+        ],
+        "skill_ids": [
+          "java",
+          "spring_boot",
+          "mysql",
+          "redis",
+          "git"
+        ],
+        "bullets": [
+          {
+            "text": "用 Spring Boot 实现选课接口，以 Redis 缓存课程查询结果。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [
+      {
+        "title": "Java 开发实习生",
+        "org": "桐序科联软件有限公司",
+        "company_id": "company_03",
+        "start": "2025-07",
+        "end": "2025-09",
+        "tags": [
+          "web_backend",
+          "database"
+        ],
+        "bullets": [
+          {
+            "text": "开发业务接口并维护接口文档，并整理交接记录。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "certificate_ids": [
+      "cet4",
+      "software_designer"
+    ],
+    "awards": [
+      "校级学业奖学金"
+    ],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700006"
+    }
+  },
+  "202210700007": {
+    "skill_ids": [
+      "javascript",
+      "typescript",
+      "react",
+      "css",
+      "git"
+    ],
+    "projects": [
+      {
+        "title": "社团迎新信息页",
+        "org": "课程设计",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "web_ui",
+          "frontend_integration"
+        ],
+        "skill_ids": [
+          "javascript",
+          "typescript",
+          "react",
+          "css",
+          "git"
+        ],
+        "bullets": [
+          {
+            "text": "使用 React 和 TypeScript 开发报名组件和状态筛选。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [],
+    "certificate_ids": [
+      "cet6"
+    ],
+    "awards": [],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700007"
+    }
+  },
+  "202210700008": {
+    "skill_ids": [
+      "postman"
+    ],
+    "projects": [
+      {
+        "title": "接口手工回归实验",
+        "org": "课程设计",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "functional_testing"
+        ],
+        "skill_ids": [
+          "postman"
+        ],
+        "bullets": [
+          {
+            "text": "用 Postman 检查登录、退出和错误输入的接口响应。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [],
+    "certificate_ids": null,
+    "awards": [],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700008"
+    }
+  },
+  "202210700009": {
+    "skill_ids": [
+      "python",
+      "sql",
+      "spark",
+      "etl"
+    ],
+    "projects": [
+      {
+        "title": "图书借阅批处理",
+        "org": "校内实践",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "data_pipeline",
+          "data_quality"
+        ],
+        "skill_ids": [
+          "python",
+          "sql",
+          "spark",
+          "etl"
+        ],
+        "bullets": [
+          {
+            "text": "使用 Spark 汇总借阅明细，用 SQL 校验汇总结果与原始记录。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [
+      {
+        "title": "数据开发实习生",
+        "org": "鹤屿澄算科技有限公司",
+        "company_id": "company_07",
+        "start": "2025-07",
+        "end": "2025-09",
+        "tags": [
+          "data_pipeline",
+          "data_quality"
+        ],
+        "bullets": [
+          {
+            "text": "配置数据质量检查并处理异常记录，并整理交接记录。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "certificate_ids": [
+      "cet4",
+      "cet6"
+    ],
+    "awards": [],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700009"
+    }
+  },
+  "202210700010": {
+    "skill_ids": [
+      "linux",
+      "shell",
+      "networking"
+    ],
+    "projects": [
+      {
+        "title": "主机巡检工具",
+        "org": "课程设计",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "service_deploy",
+          "monitoring"
+        ],
+        "skill_ids": [
+          "linux",
+          "shell",
+          "networking"
+        ],
+        "bullets": [
+          {
+            "text": "用 Shell 编写 Linux 巡检脚本，记录端口和网络连通性。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [],
+    "certificate_ids": [
+      "cet6"
+    ],
+    "awards": [],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700010"
+    }
+  },
+  "202210700011": {
+    "skill_ids": [
+      "java",
+      "spring_boot",
+      "mysql",
+      "redis",
+      "git"
+    ],
+    "projects": [
+      {
+        "title": "二手物品发布后端",
+        "org": "课程设计",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "web_backend",
+          "database"
+        ],
+        "skill_ids": [
+          "java",
+          "spring_boot",
+          "mysql",
+          "redis",
+          "git"
+        ],
+        "bullets": [
+          {
+            "text": "实现物品检索和发布流程，给高频查询增加 Redis 缓存。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [
+      {
+        "title": "Java 开发实习生",
+        "org": "岚栈云桥科技有限公司",
+        "company_id": "company_01",
+        "start": "2025-07",
+        "end": "2025-09",
+        "tags": [
+          "web_backend",
+          "database"
+        ],
+        "bullets": [
+          {
+            "text": "参与数据库设计及接口测试，并整理交接记录。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "certificate_ids": [
+      "cet4",
+      "software_designer"
+    ],
+    "awards": [
+      "校级学业奖学金"
+    ],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700011"
+    }
+  },
+  "202210700012": {
+    "skill_ids": [
+      "javascript",
+      "typescript",
+      "vue",
+      "css",
+      "git"
+    ],
+    "projects": [
+      {
+        "title": "实验预约工作台",
+        "org": "校内实践",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "web_ui",
+          "frontend_integration"
+        ],
+        "skill_ids": [
+          "javascript",
+          "typescript",
+          "vue",
+          "css",
+          "git"
+        ],
+        "bullets": [
+          {
+            "text": "用 Vue 和 TypeScript 开发预约工作台，复用日历和表单组件。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [
+      {
+        "title": "Web 前端开发实习生",
+        "org": "禾境远帆数字科技有限公司",
+        "company_id": "company_04",
+        "start": "2025-07",
+        "end": "2025-09",
+        "tags": [
+          "web_ui",
+          "frontend_integration"
+        ],
+        "bullets": [
+          {
+            "text": "实现业务页面与可复用组件，并整理交接记录。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "certificate_ids": [
+      "cet4",
+      "cet6"
+    ],
+    "awards": [],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700012"
+    }
+  },
+  "202210700013": {
+    "skill_ids": [
+      "python",
+      "pytest",
+      "postman",
+      "playwright",
+      "git"
+    ],
+    "projects": [
+      {
+        "title": "预约页面端到端测试",
+        "org": "课程设计",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "functional_testing",
+          "test_automation"
+        ],
+        "skill_ids": [
+          "python",
+          "pytest",
+          "postman",
+          "playwright",
+          "git"
+        ],
+        "bullets": [
+          {
+            "text": "给预约流程补充 Playwright 场景，并使用 pytest 验证接口状态。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [
+      {
+        "title": "自动化测试实习生",
+        "org": "橡桥维度科技有限公司",
+        "company_id": "company_06",
+        "start": "2025-07",
+        "end": "2025-09",
+        "tags": [
+          "functional_testing",
+          "test_automation"
+        ],
+        "bullets": [
+          {
+            "text": "维护接口自动化脚本与缺陷记录，并整理交接记录。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "certificate_ids": [
+      "cet4",
+      "cet6"
+    ],
+    "awards": [],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700013"
+    }
+  },
+  "202210700014": {
+    "skill_ids": [
+      "python",
+      "sql",
+      "spark",
+      "etl",
+      "pandas"
+    ],
+    "projects": [
+      {
+        "title": "课程反馈数据流水线",
+        "org": "课程设计",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "data_pipeline",
+          "data_quality"
+        ],
+        "skill_ids": [
+          "python",
+          "sql",
+          "spark",
+          "etl",
+          "pandas"
+        ],
+        "bullets": [
+          {
+            "text": "用 Spark 处理课程反馈记录，为空白项和重复记录编写质量检查。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [
+      {
+        "title": "数据开发实习生",
+        "org": "榫云程数信息技术有限公司",
+        "company_id": "company_02",
+        "start": "2025-07",
+        "end": "2025-09",
+        "tags": [
+          "data_pipeline",
+          "data_quality"
+        ],
+        "bullets": [
+          {
+            "text": "开发数据清洗及入库任务，并整理交接记录。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "certificate_ids": [
+      "cet4",
+      "cet6"
+    ],
+    "awards": [],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700014"
+    }
+  },
+  "202210700015": {
+    "skill_ids": [
+      "linux",
+      "docker",
+      "prometheus",
+      "kubernetes",
+      "shell"
+    ],
+    "projects": [
+      {
+        "title": "应用告警与值班看板",
+        "org": "校内实践",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "service_deploy",
+          "monitoring"
+        ],
+        "skill_ids": [
+          "linux",
+          "docker",
+          "prometheus",
+          "kubernetes",
+          "shell"
+        ],
+        "bullets": [
+          {
+            "text": "将容器应用部署至 Kubernetes，用 Prometheus 配置可用性告警。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [
+      {
+        "title": "云平台运维实习生",
+        "org": "芦汀观澜云服务有限公司",
+        "company_id": "company_12",
+        "start": "2025-07",
+        "end": "2025-09",
+        "tags": [
+          "service_deploy",
+          "monitoring"
+        ],
+        "bullets": [
+          {
+            "text": "跟踪监控告警并编写值班记录，并整理交接记录。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "certificate_ids": [
+      "cet4"
+    ],
+    "awards": [],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700015"
+    }
+  },
+  "202210700016": {
+    "skill_ids": [
+      "java",
+      "spring_boot",
+      "mysql",
+      "git"
+    ],
+    "projects": [
+      {
+        "title": "维修工单处理服务",
+        "org": "课程设计",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "web_backend",
+          "database"
+        ],
+        "skill_ids": [
+          "java",
+          "spring_boot",
+          "mysql",
+          "git"
+        ],
+        "bullets": [
+          {
+            "text": "以 Spring Boot 实现工单流转规则，用 MySQL 保存状态变更。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [
+      {
+        "title": "Java 开发实习生",
+        "org": "檬舟矩元科技有限公司",
+        "company_id": "company_11",
+        "start": "2025-07",
+        "end": "2025-09",
+        "tags": [
+          "web_backend",
+          "database"
+        ],
+        "bullets": [
+          {
+            "text": "开发业务接口并维护接口文档，并整理交接记录。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "certificate_ids": [
+      "cet4",
+      "cet6",
+      "software_designer"
+    ],
+    "awards": [
+      "校级学业奖学金"
+    ],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700016"
+    }
+  },
+  "202210700017": {
+    "skill_ids": [
+      "javascript",
+      "kotlin",
+      "android_sdk",
+      "git"
+    ],
+    "projects": [
+      {
+        "title": "校园活动移动端",
+        "org": "课程设计",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "mobile_app"
+        ],
+        "skill_ids": [
+          "javascript",
+          "kotlin",
+          "android_sdk",
+          "git"
+        ],
+        "bullets": [
+          {
+            "text": "使用 Kotlin 和 Android SDK 实现校园活动列表及报名状态页面。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [
+      {
+        "title": "Android 开发实习生",
+        "org": "苔原刻度信息技术有限公司",
+        "company_id": "company_10",
+        "start": "2025-07",
+        "end": "2025-09",
+        "tags": [
+          "mobile_app"
+        ],
+        "bullets": [
+          {
+            "text": "编写移动端功能测试用例，并整理交接记录。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "certificate_ids": [
+      "cet4",
+      "cet6"
+    ],
+    "awards": [],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700017"
+    }
+  },
+  "202210700018": {
+    "skill_ids": [
+      "python",
+      "pytest",
+      "postman",
+      "playwright",
+      "git"
+    ],
+    "projects": [
+      {
+        "title": "问卷系统测试报告",
+        "org": "校内实践",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "functional_testing",
+          "test_automation"
+        ],
+        "skill_ids": [
+          "python",
+          "pytest",
+          "postman",
+          "playwright",
+          "git"
+        ],
+        "bullets": [
+          {
+            "text": "编写 pytest 接口用例与 Playwright 页面用例，整理回归记录。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [
+      {
+        "title": "自动化测试实习生",
+        "org": "陶川格讯软件有限公司",
+        "company_id": "company_05",
+        "start": "2025-07",
+        "end": "2025-09",
+        "tags": [
+          "functional_testing",
+          "test_automation"
+        ],
+        "bullets": [
+          {
+            "text": "设计测试用例及执行回归测试，并整理交接记录。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "certificate_ids": [
+      "cet4",
+      "cet6"
+    ],
+    "awards": [
+      "校级学业奖学金"
+    ],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700018"
+    }
+  },
+  "202210700019": {
+    "skill_ids": [
+      "python",
+      "sql",
+      "pandas",
+      "etl"
+    ],
+    "projects": [
+      {
+        "title": "课程统计数据集",
+        "org": "课程设计",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "data_pipeline",
+          "data_quality"
+        ],
+        "skill_ids": [
+          "python",
+          "sql",
+          "pandas",
+          "etl"
+        ],
+        "bullets": [
+          {
+            "text": "用 pandas 去除重复课程记录，以 SQL 抽查分类汇总。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [],
+    "certificate_ids": [
+      "cet4"
+    ],
+    "awards": [],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700019"
+    }
+  },
+  "202210700020": {
+    "skill_ids": [
+      "linux",
+      "networking",
+      "shell"
+    ],
+    "projects": [
+      {
+        "title": "网络连通性巡检",
+        "org": "课程设计",
+        "start": "2025-10",
+        "end": "2025-12",
+        "tags": [
+          "service_deploy",
+          "monitoring"
+        ],
+        "skill_ids": [
+          "linux",
+          "networking",
+          "shell"
+        ],
+        "bullets": [
+          {
+            "text": "用 Shell 记录 Linux 实验环境中各服务端口的连通性。",
+            "source": "mock"
+          }
+        ]
+      }
+    ],
+    "internships": [],
+    "certificate_ids": [
+      "cet6"
+    ],
+    "awards": [],
+    "source": {
+      "kind": "synthetic",
+      "record_id": "student_experiences:202210700020"
+    }
+  }
+}

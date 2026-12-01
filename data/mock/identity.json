@@ -6,25 +6,50 @@
       "id": "teacher_001",
       "name": "张辅导员",
       "role": "counselor",
-      "student_scope": ["*"]
+      "student_scope": [
+        "*"
+      ]
     },
     "teacher_002": {
       "id": "teacher_002",
       "name": "李辅导员",
       "role": "counselor",
-      "student_scope": ["2022107000"]
+      "student_scope": [
+        "2022107000"
+      ]
     },
     "student_001": {
       "id": "student_001",
       "name": "张晨",
       "role": "student",
-      "student_scope": ["202210700001"]
+      "student_scope": [
+        "202210700001"
+      ]
+    },
+    "admin_001": {
+      "id": "admin_001",
+      "name": "演示管理员",
+      "role": "admin",
+      "student_scope": [
+        "*"
+      ]
+    },
+    "teacher_003": {
+      "id": "teacher_003",
+      "name": "限定范围辅导员",
+      "role": "counselor",
+      "student_scope": [
+        "202210700001",
+        "202210700002"
+      ]
     },
     "career_001": {
       "id": "career_001",
       "name": "就业指导中心-王老师",
       "role": "career",
-      "student_scope": ["*"]
+      "student_scope": [
+        "*"
+      ]
     }
   }
 }
