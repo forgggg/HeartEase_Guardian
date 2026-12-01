@@ -8,7 +8,7 @@ from app.agents.profile import AcademicProfileAgent
 from app.audit import record_audit
 from app.config import Settings
 from app.data.source import AcademicDataSource
-from app.domain.academic.findings import identify_findings
+from app.domain.academic.findings import ConfigurableAcademicSignalEngine
 from app.errors import AppError
 from app.integrations.fenghuo import FenghuoAdapter
 from app.integrations.wendian import WendianAdapter
@@ -41,6 +41,7 @@ class AcademicService:
         self.data_source = data_source
         self.coordinator = coordinator
         self.profile_agent = profile_agent
+        self.signal_engine = ConfigurableAcademicSignalEngine(settings.academic_rules_file)
         self.wendian = wendian
         self.fenghuo = fenghuo
         self.assessment_agent = assessment_agent
@@ -81,7 +82,7 @@ class AcademicService:
 
         profile = self.profile_agent.build_profile(facts)
         indicators = profile.indicators
-        findings = identify_findings(indicators)
+        findings = self.signal_engine.evaluate(indicators)
         regulations = []
         degradation_reasons: list[str] = []
 

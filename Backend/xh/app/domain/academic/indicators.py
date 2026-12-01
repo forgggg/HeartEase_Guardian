@@ -41,6 +41,7 @@ def calculate_indicators(facts: AcademicFacts) -> IndicatorSet:
     gap = round(float(expected) - float(earned), 2) if earned is not None and expected is not None else None
     rate = round(float(earned) / float(expected), 4) if earned is not None and expected else None
     remedial = facts.remedial_records
+    summary = facts.academic_summary or {}
     return IndicatorSet(
         average_score=current_average,
         previous_average_score=previous_average,
@@ -55,4 +56,8 @@ def calculate_indicators(facts: AcademicFacts) -> IndicatorSet:
         credit_completion_rate=rate,
         remedial_course_count=(sum(r.get("type") == "remedial" for r in remedial) if remedial is not None else None),
         retake_course_count=(sum(r.get("type") == "retake" for r in remedial) if remedial is not None else None),
+        gpa=summary.get("gpa"),
+        rank=summary.get("rank"),
+        cet4_score=summary.get("cet4"),
+        cet6_score=summary.get("cet6"),
     )

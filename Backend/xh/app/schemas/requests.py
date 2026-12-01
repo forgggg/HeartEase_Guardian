@@ -29,3 +29,8 @@ class AcademicAnalyzeRequest(BaseModel):
     requirement: str = Field(min_length=1, max_length=1000)
     focus: list[Literal["grades", "attendance", "credits"]] = Field(min_length=1)
     options: AnalyzeOptions = Field(default_factory=AnalyzeOptions)
+
+
+class AcademicProfileRequest(BaseModel):
+    counselor_id: str = Field(min_length=1, max_length=100)
+    student_ref: str = Field(min_length=1, max_length=100)

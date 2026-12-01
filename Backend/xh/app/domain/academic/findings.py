@@ -1,61 +1,122 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+import json
+from abc import ABC, abstractmethod
+from pathlib import Path
+from typing import Literal
 
-from app.schemas.responses import Finding, IndicatorSet
+from pydantic import BaseModel, Field, model_validator
+
+from app.schemas.responses import Finding, IndicatorSet, Severity
+
+DEFAULT_RULES_FILE = Path(__file__).parent / "rules" / "academic_rules.json"
 
 
-@dataclass(frozen=True)
-class Rule:
+class AcademicRule(BaseModel):
     rule_id: str
-    finding_type: str
+    version: str
+    enabled: bool = True
+    signal_type: str
     field: str
-    operator: str
+    operator: Literal[">=", ">", "<=", "<", "=="]
     threshold: float
-    severity: str
+    severity: Severity
+    priority: int = Field(ge=1, le=5)
     hit_text: str
 
 
-RULES = [
-    Rule("MOCK_ACAD_001", "multiple_failed_courses", "failed_course_count", ">=", 2, "high", "本学期存在多门课程未通过问题"),
-    Rule("MOCK_ACAD_002", "attendance_anomaly", "absence_count", ">=", 5, "high", "本学期缺勤次数达到技术检测阈值"),
-    Rule("MOCK_ACAD_003", "credit_progress_lag", "credit_completion_rate", "<", 0.85, "medium", "本学期学分完成进度落后"),
-    Rule("MOCK_ACAD_004", "score_decline", "average_score_change", "<=", -10, "medium", "本学期平均成绩明显下降"),
-]
+class AcademicRuleSet(BaseModel):
+    ruleset_id: str
+    version: str
+    effective_from: str
+    rules: list[AcademicRule]
+
+    @model_validator(mode="after")
+    def validate_rules(self):
+        identifiers = [rule.rule_id for rule in self.rules]
+        if len(identifiers) != len(set(identifiers)):
+            raise ValueError("rule_id必须唯一")
+        unknown_fields = {
+            rule.field for rule in self.rules if rule.field not in IndicatorSet.model_fields
+        }
+        if unknown_fields:
+            raise ValueError(f"规则引用了未知指标：{sorted(unknown_fields)}")
+        return self
 
 
-def _hit(value: float, operator: str, threshold: float) -> bool:
-    return {">=": value >= threshold, "<": value < threshold, "<=": value <= threshold}[operator]
+class AcademicSignalEngine(ABC):
+    @abstractmethod
+    def evaluate(self, indicators: IndicatorSet) -> list[Finding]: ...
 
 
-def identify_findings(indicators: IndicatorSet) -> list[Finding]:
-    findings: list[Finding] = []
-    for index, rule in enumerate(RULES, 1):
+class ConfigurableAcademicSignalEngine(AcademicSignalEngine):
+    """Loads one versioned rule set and emits non-authoritative problem signals."""
+
+    def __init__(self, rules_file: Path = DEFAULT_RULES_FILE) -> None:
+        self.rules_file = rules_file
+        self.rule_set = AcademicRuleSet.model_validate(
+            json.loads(rules_file.read_text(encoding="utf-8"))
+        )
+
+    def evaluate(self, indicators: IndicatorSet) -> list[Finding]:
+        rules = sorted(
+            (rule for rule in self.rule_set.rules if rule.enabled),
+            key=lambda rule: (rule.priority, rule.rule_id),
+        )
+        return [
+            self._evaluate_rule(index, rule, indicators)
+            for index, rule in enumerate(rules, 1)
+        ]
+
+    def _evaluate_rule(
+        self,
+        index: int,
+        rule: AcademicRule,
+        indicators: IndicatorSet,
+    ) -> Finding:
         value = getattr(indicators, rule.field)
         if value is None:
             status, evidence, missing = "unknown", [], [rule.field]
-            conclusion = f"缺少 {rule.field}，无法判断"
+            conclusion = f"缺少 {rule.field}，无法判断该学业问题信号"
             severity = "info"
-        elif _hit(float(value), rule.operator, rule.threshold):
+        elif self._hit(float(value), rule.operator, rule.threshold):
             status, evidence, missing = "hit", [f"{rule.field}={value}"], []
             conclusion, severity = rule.hit_text, rule.severity
         else:
             status, evidence, missing = "miss", [f"{rule.field}={value}"], []
-            conclusion, severity = "未命中该项技术检测规则", "info"
-        findings.append(
-            Finding(
-                finding_id=f"finding_{index:03d}",
-                type=rule.finding_type,
-                rule_id=rule.rule_id,
-                rule_version="mock-tech-v1",
-                status=status,
-                severity=severity,
-                conclusion=conclusion,
-                actual_value=value,
-                threshold=f"{rule.operator} {rule.threshold:g}",
-                evidence=evidence,
-                source="xuehai_deterministic_rule",
-                missing_facts=missing,
-            )
+            conclusion, severity = "未命中该项学业问题信号规则", "info"
+        return Finding(
+            finding_id=f"signal_{index:03d}",
+            type=rule.signal_type,
+            classification="academic_problem_signal",
+            rule_id=rule.rule_id,
+            rule_version=rule.version,
+            ruleset_version=self.rule_set.version,
+            status=status,
+            severity=severity,
+            priority=rule.priority,
+            conclusion=conclusion,
+            actual_value=value,
+            threshold=f"{rule.operator} {rule.threshold:g}",
+            evidence=evidence,
+            source="xuehai_configurable_rule_engine",
+            missing_facts=missing,
+            requires_human_review=True,
         )
-    return findings
+
+    @staticmethod
+    def _hit(value: float, operator: str, threshold: float) -> bool:
+        operations = {
+            ">=": lambda: value >= threshold,
+            ">": lambda: value > threshold,
+            "<=": lambda: value <= threshold,
+            "<": lambda: value < threshold,
+            "==": lambda: value == threshold,
+        }
+        return operations[operator]()
+
+
+def identify_findings(indicators: IndicatorSet) -> list[Finding]:
+    """Compatibility interface for callers that do not inject the engine yet."""
+
+    return ConfigurableAcademicSignalEngine().evaluate(indicators)

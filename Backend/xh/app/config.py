@@ -11,9 +11,14 @@ XH_DIR = Path(__file__).resolve().parent.parent
 
 class Settings(BaseSettings):
     app_env: str = "dev"
-    agent_mode: Literal["template"] = "template"
+    agent_mode: Literal["template", "llm"] = "template"
     data_file: Path = XH_DIR / "app" / "data" / "mock" / "academic.json"
+    academic_excel_dir: Path = XH_DIR.parent.parent / "data" / "academic"
+    mock_identity_file: Path = XH_DIR.parent.parent / "data" / "mock" / "identity.json"
     var_dir: Path = XH_DIR / "var"
+    academic_rules_file: Path = XH_DIR / "app" / "domain" / "academic" / "rules" / "academic_rules.json"
+    profile_decay_factor: float = 0.6
+    profile_max_history_terms: int = 6
     adapter_timeout_seconds: float = 3.0
     wendian_mode: str = "mock"
     fenghuo_mode: str = "mock"

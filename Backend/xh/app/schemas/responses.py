@@ -13,6 +13,7 @@ class StudentInfo(BaseModel):
     major: str
     grade: str
     class_name: str
+    status: str = ""
 
 
 class IndicatorSet(BaseModel):
@@ -29,6 +30,10 @@ class IndicatorSet(BaseModel):
     credit_completion_rate: float | None
     remedial_course_count: int | None
     retake_course_count: int | None
+    gpa: float | None = None
+    rank: str | None = None
+    cet4_score: int | None = None
+    cet6_score: int | None = None
 
 
 class DataSnapshot(BaseModel):
@@ -45,6 +50,10 @@ class Finding(BaseModel):
     type: str
     rule_id: str
     rule_version: str
+    classification: Literal["academic_problem_signal"] = "academic_problem_signal"
+    ruleset_version: str = "legacy"
+    priority: int = Field(default=3, ge=1, le=5)
+    requires_human_review: bool = True
     status: FindingStatus
     severity: Severity
     conclusion: str
@@ -89,11 +98,17 @@ class WarningResult(BaseModel):
     requires_human_review: bool = True
 
 
+class FollowUpPlan(BaseModel):
+    days_after_review: int = Field(ge=1)
+    goal: str
+
+
 class Recommendation(BaseModel):
     priority: int = Field(ge=1, le=3)
     action: str
     reason: str
     related_evidence: list[str]
+    follow_up: FollowUpPlan | None = None
 
 
 class Collaboration(BaseModel):

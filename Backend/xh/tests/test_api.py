@@ -13,7 +13,10 @@ def test_full_risk_workflow_and_contract(make_client, body):
     data = response.json()
     assert data["status"] == "partial"  # Mock 明确存在一项缺失考勤
     assert data["data_snapshot"]["indicators"]["failed_course_count"] == 3
-    assert len([f for f in data["findings"] if f["status"] == "hit"]) == 4
+    hits = [f for f in data["findings"] if f["status"] == "hit"]
+    assert [f["priority"] for f in hits] == [1, 1, 1, 2, 2]
+    assert all(f["ruleset_version"] == "academic-rules-v2" for f in hits)
+    assert all(f["requires_human_review"] for f in hits)
     assert data["regulation_results"][0]["source_locator"].startswith("mock://")
     assert data["warning"]["triggered"] is True
     assert len(data["recommendations"]) <= 3

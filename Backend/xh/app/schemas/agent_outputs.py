@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -30,16 +31,24 @@ class AcademicTrend(BaseModel):
     metric: str
     current_value: float | None
     previous_value: float | None
+    historical_baseline: float | None = None
+    weighted_value: float | None = None
     change: float | None
     direction: Literal["up", "down", "stable", "unknown"]
+    periods_used: int = 0
+    decay_factor: float = 0.6
 
 
-class CourseRisk(BaseModel):
+class CourseFact(BaseModel):
     course_id: str
     course_name: str
     course_type: str
+    credits: float | None = None
     score: float | None
     passed: bool | None
+    absence_count: int = 0
+    remedial_status: str | None = None
+    retake_count: int = 0
 
 
 class AcademicProfile(BaseModel):
@@ -49,10 +58,31 @@ class AcademicProfile(BaseModel):
     term: str
     indicators: IndicatorSet
     trends: list[AcademicTrend]
-    course_risks: list[CourseRisk]
+    course_facts: list[CourseFact]
     missing_fields: list[str]
+    missing_periods: list[str] = Field(default_factory=list)
+    completeness_status: Literal["complete", "partial", "unavailable"]
     sources: list[str]
     data_as_of: str
+    source_kind: Literal["mock", "excel", "mysql"]
+    source_trust: int = Field(ge=0, le=2)
+    source_fingerprint: str
+    profile_version: str = "academic-profile-v1"
+    generated_at: datetime
+
+
+class AcademicProfileHistorySummary(BaseModel):
+    student_id: str
+    term: str
+    indicators: IndicatorSet
+    trends: list[AcademicTrend]
+    completeness_status: Literal["complete", "partial", "unavailable"]
+    source_kind: Literal["mock", "excel", "mysql"]
+    source_trust: int
+    source_fingerprint: str
+    profile_version: str
+    generated_at: datetime
+    archived_at: datetime
 
 
 class AssessmentContext(BaseModel):
@@ -71,6 +101,7 @@ class AssessmentConclusion(BaseModel):
     conclusion: str
     severity: Literal["info", "low", "medium", "high", "critical"]
     evidence: list[str]
+    priority: int = Field(default=3, ge=1, le=5)
 
 
 class AcademicAssessment(BaseModel):

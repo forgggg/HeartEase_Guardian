@@ -44,7 +44,9 @@ def test_profile_agent_builds_factual_profile():
     profile = RuleBasedProfileAgent().build_profile(facts)
     assert profile.indicators.average_score == 62.4
     assert profile.trends[0].direction == "down"
-    assert len(profile.course_risks) == 3
+    assert len(profile.course_facts) == 5
+    assert profile.completeness_status == "partial"
+    assert profile.source_kind == "mock"
     assert profile.missing_fields == ["第4周某课程考勤记录"]
 
 
@@ -71,5 +73,5 @@ def test_assessment_agent_uses_profile_and_limits_suggestions():
     )
     assert output.risk_level == "high"
     assert output.possible_causes[0].needs_verification is True
-    assert len(output.conclusions) == 4
+    assert [item.priority for item in output.conclusions] == [1, 1, 1, 2, 2]
     assert len(output.recommendations) == 2

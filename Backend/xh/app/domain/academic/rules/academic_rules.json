@@ -1,0 +1,14 @@
+{
+  "ruleset_id": "xuehai-academic-problem-signals",
+  "version": "academic-rules-v2",
+  "effective_from": "2026-11-29",
+  "rules": [
+    {"rule_id": "ACAD_SIGNAL_001", "version": "2.0.0", "enabled": true, "signal_type": "multiple_failed_courses", "field": "failed_course_count", "operator": ">=", "threshold": 2, "severity": "high", "priority": 1, "hit_text": "存在多门课程未通过的学业问题信号"},
+    {"rule_id": "ACAD_SIGNAL_002", "version": "2.0.0", "enabled": true, "signal_type": "core_course_failure", "field": "core_failed_course_count", "operator": ">=", "threshold": 1, "severity": "high", "priority": 1, "hit_text": "存在核心课程未通过的学业问题信号"},
+    {"rule_id": "ACAD_SIGNAL_003", "version": "2.0.0", "enabled": true, "signal_type": "attendance_anomaly", "field": "absence_count", "operator": ">=", "threshold": 5, "severity": "high", "priority": 1, "hit_text": "缺勤次数达到学业问题信号阈值"},
+    {"rule_id": "ACAD_SIGNAL_004", "version": "2.0.0", "enabled": true, "signal_type": "credit_progress_lag", "field": "credit_completion_rate", "operator": "<", "threshold": 0.85, "severity": "medium", "priority": 2, "hit_text": "学分完成进度落后的学业问题信号"},
+    {"rule_id": "ACAD_SIGNAL_005", "version": "2.0.0", "enabled": true, "signal_type": "score_decline", "field": "average_score_change", "operator": "<=", "threshold": -10, "severity": "medium", "priority": 2, "hit_text": "平均成绩明显下降的学业问题信号"},
+    {"rule_id": "ACAD_SIGNAL_006", "version": "2.0.0", "enabled": true, "signal_type": "repeated_retake", "field": "retake_course_count", "operator": ">=", "threshold": 2, "severity": "medium", "priority": 2, "hit_text": "存在多门重修课程的学业问题信号"},
+    {"rule_id": "ACAD_SIGNAL_007", "version": "2.0.0", "enabled": true, "signal_type": "repeated_remedial", "field": "remedial_course_count", "operator": ">=", "threshold": 2, "severity": "medium", "priority": 2, "hit_text": "存在多门补考课程的学业问题信号"}
+  ]
+}

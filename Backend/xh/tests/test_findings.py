@@ -22,10 +22,11 @@ def values(**overrides):
     return IndicatorSet(**data)
 
 
-def test_all_four_rules_can_hit():
+def test_versioned_rules_report_hits_and_misses_in_priority_order():
     findings = identify_findings(values())
-    assert [item.status for item in findings] == ["hit", "hit", "hit", "hit"]
-    assert all(item.rule_version == "mock-tech-v1" for item in findings)
+    assert [item.status for item in findings] == ["hit"] * 5 + ["miss"] * 2
+    assert [item.priority for item in findings] == [1, 1, 1, 2, 2, 2, 2]
+    assert all(item.ruleset_version == "academic-rules-v2" for item in findings)
 
 
 def test_missing_value_is_unknown_not_miss():
