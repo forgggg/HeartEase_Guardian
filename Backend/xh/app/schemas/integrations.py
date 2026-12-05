@@ -17,9 +17,10 @@ class WendianResponse(BaseModel):
 
 class FenghuoRequest(BaseModel):
     request_id: str
+    is_analysis: bool = False
+    student_id: str | None = None
+    term: str | None = None
     facts: dict
-    findings: list[dict]
-    regulations: list[dict]
 
 
 class LLMResult(BaseModel):

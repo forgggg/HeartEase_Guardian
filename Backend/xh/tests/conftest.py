@@ -12,7 +12,7 @@ from app.api.academic import get_service
 from app.config import Settings
 from app.data.mock_source import MockAcademicDataSource
 from app.domain.academic.service import AcademicService
-from app.integrations.fenghuo import MockFenghuoAdapter
+from app.integrations.fenghuo import LocalFenghuoAdapter
 from app.integrations.wendian import MockWendianAdapter
 from app.main import app
 from app.storage.assessment_store import JsonAssessmentStore
@@ -37,8 +37,6 @@ def request_body(student_id: str = "S001", request_id: str = "req_test_001") -> 
 
 @pytest.fixture
 def make_client(tmp_path):
-    clients = []
-
     def factory(
         *,
         wendian_fail=False,
@@ -47,13 +45,15 @@ def make_client(tmp_path):
         assessment_invalid=False,
     ):
         current = Settings(var_dir=tmp_path)
+        if fenghuo_fail:
+            current.fenghuo_rules_file = tmp_path / "missing-rules.json"
         service = AcademicService(
             current,
             MockAcademicDataSource(current.data_file),
             RuleBasedAcademicCoordinator(),
             RuleBasedProfileAgent(),
             MockWendianAdapter(fail=wendian_fail),
-            MockFenghuoAdapter(fail=fenghuo_fail),
+            LocalFenghuoAdapter(current),
             MockAssessmentAgent(
                 fail=assessment_fail,
                 invalid=assessment_invalid,
@@ -61,9 +61,7 @@ def make_client(tmp_path):
             JsonAssessmentStore(tmp_path),
         )
         app.dependency_overrides[get_service] = lambda: service
-        client = TestClient(app)
-        clients.append(client)
-        return client
+        return TestClient(app)
 
     yield factory
     app.dependency_overrides.clear()

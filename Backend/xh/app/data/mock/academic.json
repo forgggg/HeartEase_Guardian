@@ -21,13 +21,23 @@
       "major": "计算机科学与技术",
       "grade": "2024",
       "class_name": "计科2402"
+    },
+    {
+      "student_id": "S004",
+      "name": "脱敏学生D",
+      "major": "计算机科学与技术",
+      "grade": "2024",
+      "class_name": "计科2402"
     }
   ],
   "counselor_scopes": [
     {"counselor_id": "T001", "student_id": "S001", "active": true},
     {"counselor_id": "T001", "student_id": "S002", "active": true},
     {"counselor_id": "T001", "student_id": "S003", "active": true},
-    {"counselor_id": "T001", "student_id": "S404", "active": true}
+    {"counselor_id": "T001", "student_id": "S004", "active": true},
+    {"counselor_id": "T001", "student_id": "S404", "active": true},
+    {"counselor_id": "T002", "student_id": "S001", "active": true},
+    {"counselor_id": "T002", "student_id": "S003", "active": false}
   ],
   "terms": [
     {
@@ -92,6 +102,23 @@
       "remedial_records": null,
       "missing_fields": ["previous_courses", "attendance", "credits", "remedial_records"],
       "sources": ["mock_grades"]
+    },
+    {
+      "student_id": "S004",
+      "term": "2026-autumn",
+      "courses": [
+        {"course_id": "C101", "course_name": "高等数学", "course_type": "core", "credits": 4, "score": 76, "passed": true}
+      ],
+      "previous_courses": [
+        {"course_id": "P101", "score": 78}
+      ],
+      "attendance": [
+        {"course_id": "C101", "absence_count": 5, "late_count": 0, "leave_count": 0}
+      ],
+      "credits": {"earned_credits": 60, "expected_credits": 60, "required_credits": 160},
+      "remedial_records": [],
+      "missing_fields": [],
+      "sources": ["mock_grades", "mock_attendance", "mock_training_plan"]
     }
   ]
 }

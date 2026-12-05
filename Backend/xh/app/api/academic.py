@@ -1,62 +1,56 @@
+from uuid import uuid4
+
 from fastapi import APIRouter, Depends
 
 from app.agents.assessment import TemplateAssessmentAgent
 from app.agents.llm_assessment import DeepSeekAssessmentAgent
 from app.agents.coordinator import RuleBasedAcademicCoordinator
 from app.agents.profile import RuleBasedProfileAgent
-from app.authorization import AnyStudentAuthorization, MockIdentityAuthorization
-from app.config import settings
-from app.data.excel_source import ExcelAcademicDataSource
-from app.data.fallback_source import FallbackAcademicDataSource
-from app.data.mock_source import MockAcademicDataSource
+from app.config import Settings, settings
+from app.data.dependencies import academic_source
 from app.domain.academic.profile_service import AcademicProfileService
 from app.domain.academic.service import AcademicService
-from app.integrations.fenghuo import MockFenghuoAdapter
+from app.integrations.fenghuo import FenghuoAdapter, LocalFenghuoAdapter
 from app.integrations.wendian import MockWendianAdapter
 from app.schemas.agent_outputs import AcademicProfile
+from app.schemas.integrations import FenghuoRequest
 from app.schemas.requests import AcademicAnalyzeRequest, AcademicProfileRequest
-from app.schemas.responses import AcademicAnalyzeResponse, HealthResponse
+from app.schemas.responses import AcademicAnalyzeResponse, AcademicWarningReport, HealthResponse, WarningResult
 from app.storage.assessment_store import JsonAssessmentStore
 from app.storage.profile_store import JsonAcademicProfileStore
 
 router = APIRouter()
 
 
-def get_service() -> AcademicService:
-    current = settings()
-    mock = MockAcademicDataSource(current.data_file)
-    authorization = AnyStudentAuthorization(
-        MockIdentityAuthorization(current.mock_identity_file), mock
-    )
-    source = FallbackAcademicDataSource(
-        ExcelAcademicDataSource(current.academic_excel_dir), mock, authorization
-    )
+def get_fenghuo(current: Settings = Depends(settings)) -> FenghuoAdapter:
+    return LocalFenghuoAdapter(current)
+
+
+def get_service(
+    current: Settings = Depends(settings), fenghuo: FenghuoAdapter = Depends(get_fenghuo),
+) -> AcademicService:
     return AcademicService(
         current,
-        source,
+        academic_source(current),
         RuleBasedAcademicCoordinator(),
         RuleBasedProfileAgent(current.profile_decay_factor, current.profile_max_history_terms),
         MockWendianAdapter(),
-        MockFenghuoAdapter(),
+        fenghuo,
         DeepSeekAssessmentAgent(current) if current.agent_mode == "llm" else TemplateAssessmentAgent(),
         JsonAssessmentStore(current.var_dir),
     )
 
 
-def get_profile_service() -> AcademicProfileService:
-    current = settings()
-    mock = MockAcademicDataSource(current.data_file)
-    authorization = AnyStudentAuthorization(
-        MockIdentityAuthorization(current.mock_identity_file), mock
-    )
-    source = FallbackAcademicDataSource(
-        ExcelAcademicDataSource(current.academic_excel_dir), mock, authorization
-    )
+def get_profile_service(current: Settings = Depends(settings)) -> AcademicProfileService:
     return AcademicProfileService(
-        source,
+        academic_source(current),
         RuleBasedProfileAgent(current.profile_decay_factor, current.profile_max_history_terms),
         JsonAcademicProfileStore(current.var_dir),
     )
+
+
+class AcademicProfileResponse(AcademicProfile, AcademicWarningReport):
+    pass
 
 
 @router.get("/health", response_model=HealthResponse, tags=["元数据"])
@@ -84,7 +78,7 @@ def analyze(
 
 @router.post(
     "/api/v1/agents/academic/profile",
-    response_model=AcademicProfile,
+    response_model=AcademicProfileResponse,
     tags=["学业画像"],
     responses={
         403: {"description": "无数据权限"},
@@ -96,5 +90,14 @@ def analyze(
 def profile(
     request: AcademicProfileRequest,
     service: AcademicProfileService = Depends(get_profile_service),
-) -> AcademicProfile:
-    return service.get_or_refresh(request.counselor_id, request.student_ref)
+    fenghuo: FenghuoAdapter = Depends(get_fenghuo),
+) -> AcademicProfileResponse:
+    result = service.get_or_refresh(request.counselor_id, request.student_ref)
+    try:
+        warning = fenghuo.detect(FenghuoRequest(
+            request_id=f"profile-{uuid4().hex}", student_id=result.student.student_id, term=result.term,
+            facts=result.indicators.model_dump(),
+        ))
+    except Exception:
+        warning = WarningResult.unavailable()
+    return AcademicProfileResponse(**result.model_dump(), warning=warning)

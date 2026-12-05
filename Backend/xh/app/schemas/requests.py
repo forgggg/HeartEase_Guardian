@@ -16,7 +16,7 @@ class StudentScope(BaseModel):
 
 class AnalyzeOptions(BaseModel):
     query_regulations: bool = True
-    run_warning_detection: bool = True
+    run_warning_detection: bool = Field(default=True, deprecated=True, description="兼容旧请求，单学生查询始终执行预警判定")
     max_suggestions: int = Field(default=3, ge=1, le=3)
 
 
