@@ -22,6 +22,6 @@ class RuleBasedAcademicCoordinator(AcademicCoordinator):
             term=request.term,
             required_data=list(dict.fromkeys(request.focus)),
             query_regulations=request.options.query_regulations,
-            run_warning_detection=request.options.run_warning_detection,
+            run_warning_detection=True,
             max_suggestions=request.options.max_suggestions,
         )

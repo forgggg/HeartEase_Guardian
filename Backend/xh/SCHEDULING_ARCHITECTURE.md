@@ -259,7 +259,7 @@ MockAcademicDataSource
 RuleBasedAcademicCoordinator
 RuleBasedProfileAgent
 MockWendianAdapter
-MockFenghuoAdapter
+LocalFenghuoAdapter
 TemplateAssessmentAgent
 JsonAssessmentStore
 ```
@@ -292,7 +292,7 @@ Backend/xh/
 ├─ app/data/source.py                  # 数据源抽象
 ├─ app/data/mock_source.py             # Mock 数据源
 ├─ app/integrations/wendian.py         # 问典接口及 Mock
-├─ app/integrations/fenghuo.py         # 烽火接口及 Mock
+├─ app/integrations/fenghuo.py         # 烽火内置规则适配器
 ├─ app/storage/assessment_store.py     # 评估结果存储
 ├─ app/audit.py                        # 审计记录
 ├─ app/schemas/                        # 请求、响应和集成契约

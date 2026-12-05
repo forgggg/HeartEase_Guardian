@@ -98,21 +98,21 @@ class AcademicService:
             except Exception:
                 degradation_reasons.append("WENDIAN_UNAVAILABLE")
 
-        if plan.run_warning_detection:
-            try:
-                warning = self.fenghuo.detect(
-                    FenghuoRequest(
-                        request_id=request.request_id,
-                        facts=indicators.model_dump(),
-                        findings=[f.model_dump() for f in findings],
-                        regulations=[r.model_dump() for r in regulations],
-                    )
+        try:
+            warning = self.fenghuo.detect(
+                FenghuoRequest(
+                    request_id=request.request_id,
+                    is_analysis=True,
+                    student_id=student_id,
+                    term=plan.term,
+                    facts=indicators.model_dump(),
                 )
-            except Exception:
-                degradation_reasons.append("FENGHUO_UNAVAILABLE")
-                warning = self._unknown_warning("烽火预警检测不可用")
-        else:
-            warning = self._unknown_warning("请求未启用预警检测")
+            )
+        except AppError:
+            raise
+        except Exception:
+            degradation_reasons.append("FENGHUO_UNAVAILABLE")
+            warning = WarningResult.unavailable()
 
         try:
             assessment = self.assessment_agent.assess(
@@ -184,14 +184,3 @@ class AcademicService:
     def _assessment_id(request_id: str) -> str:
         digest = hashlib.sha256(request_id.encode("utf-8")).hexdigest()[:12]
         return f"acad_{digest}"
-
-    @staticmethod
-    def _unknown_warning(reason: str) -> WarningResult:
-        return WarningResult(
-            triggered=None,
-            warning_level="unknown",
-            warning_type="academic_risk",
-            triggered_rules=[],
-            reason=reason,
-            requires_human_review=True,
-        )
