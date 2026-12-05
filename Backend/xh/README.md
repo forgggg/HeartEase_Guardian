@@ -112,3 +112,34 @@ AGENT_MODE=template
 ```
 
 `.env.example` 中的 LLM 配置只是预留项，不会读取密钥或发起网络请求。
+
+## 烽火内置预警
+
+启动学海即可使用烽火。查询单个学生的考勤、成绩或画像时，学海在同一份响应中返回学业数据、可直接展示的 `warning_summary` 和含规则版本及证据的 `warning`。烽火使用发布版本或本地联调规则。规则引擎不可用时返回未知状态。旧请求可以继续传入 `run_warning_detection`，单学生查询会始终调用烽火。
+
+演示 `S002`、`S003`、`S004` 时，在学海的 `.env` 设置 `ACADEMIC_DATA_MODE=mock`，使学生查询和规则试算都使用 JSON Mock 数据。默认 `auto` 优先使用 Excel。
+
+- `GET /api/v1/agents/fenghuo/warnings/{record_id}?counselor_id=T001` 查询判定记录和规则快照。
+- `POST /api/v1/agents/fenghuo/warnings/{record_id}/review` 提交 `{"counselor_id":"T001","outcome":"confirmed"}`，也可以用 `rejected` 驳回。查阅和复核沿用学海的辅导员权限。
+
+### 制度文档转规则
+
+在开发环境使用 `X-User-Id: fenghuo_admin_001` 访问以下接口。管理员身份来自独立的演示数据。默认 `FENGHUO_EXTRACTION_MODE=mock`。将下列三行分别放入 Word 段落，保存为 `.docx`，也可以导出为可选中文字的 PDF。
+
+```text
+学业预警管理办法（模拟）
+第一条 2026-autumn学期，累计缺勤达到5次，发出高等级学业预警。
+第二条 未通过课程达到2门，发出高等级学业预警。
+```
+
+以下路径都以 `/api/v1/agents/fenghuo/rules` 开头，可在学海服务的 `/docs` 中联调。
+
+- `POST /drafts?filename=policy.docx` 用 `application/octet-stream` 发送文件二进制。响应包含原文、出处、条款校验结果及可发布时的 `ruleset`。
+- `GET /drafts/{draft_id}` 回查草稿。存在无法解析、单位不匹配或引擎无法执行的条款时，草稿整份阻止发布。
+- `GET /drafts/{draft_id}/preview?student_id=S001&term=2026-autumn` 只用内置 Mock 学业数据试算。可更换为 `S002`（缺勤 0 次，未命中）、`S003`（考勤缺失，数据不足）或 `S004`（补录后缺勤刚好 5 次，仅考勤规则命中）。
+- `POST /drafts/{draft_id}/publish` 提交 `{"confirmed":true}`。最新发布的整份规则集生效，之前的版本仍保存在 `VAR_DIR/fenghuo_rules.sqlite3`。接口响应中的 `ruleset` 可保存为 JSON 文件。
+- `GET /active` 查看当前已发布版本。首次发布前，烽火使用本地联调规则文件。
+
+默认 Mock 提取器识别上例这种明确的单指标句式。真实提取设为 `FENGHUO_EXTRACTION_MODE=llm`，复用 `LLM_PROVIDER=deepseek`、`LLM_API_KEY` 和已有模型配置。它会把提取后的制度正文发送给配置的模型服务，仅上传允许发送的制度样例。上传上限 5 MiB，PDF 最多 50 页，含无法提取正文的页面会被拒绝。
+
+发布后，用新的 `request_id` 运行学海分析以观察新版本。历史预警保留原判定的规则快照。

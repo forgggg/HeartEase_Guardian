@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     agent_mode: Literal["template", "llm"] = "template"
     data_file: Path = XH_DIR / "app" / "data" / "mock" / "academic.json"
     academic_excel_dir: Path = XH_DIR.parent.parent / "data" / "academic"
+    academic_data_mode: Literal["auto", "mock"] = "auto"
     mock_identity_file: Path = XH_DIR.parent.parent / "data" / "mock" / "identity.json"
     var_dir: Path = XH_DIR / "var"
     academic_rules_file: Path = XH_DIR / "app" / "domain" / "academic" / "rules" / "academic_rules.json"
@@ -21,7 +22,10 @@ class Settings(BaseSettings):
     profile_max_history_terms: int = 6
     adapter_timeout_seconds: float = 3.0
     wendian_mode: str = "mock"
-    fenghuo_mode: str = "mock"
+    fenghuo_mode: Literal["local", "mock"] = "local"
+    fenghuo_rules_file: Path = XH_DIR / "app" / "domain" / "fenghuo_rules.json"
+    fenghuo_extraction_mode: Literal["mock", "llm"] = "mock"
+    fenghuo_mock_identity_file: Path = XH_DIR / "app" / "data" / "mock" / "fenghuo_identity.json"
     llm_provider: str = "deepseek"
     llm_api_key: str = ""
     llm_base_url: str = "https://api.deepseek.com/v1"

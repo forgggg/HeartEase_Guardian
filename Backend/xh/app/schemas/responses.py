@@ -1,6 +1,8 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
+
+from .fenghuo import RuleDecision
 
 Status = Literal["completed", "partial", "failed"]
 FindingStatus = Literal["hit", "miss", "unknown"]
@@ -96,6 +98,10 @@ class WarningResult(BaseModel):
     triggered_rules: list[str]
     reason: str
     requires_human_review: bool = True
+    status: Literal["hit", "miss", "insufficient_data", "unavailable", "skipped"] | None = None
+    record_id: str | None = None
+    ruleset_version: str | None = None
+    rule_decisions: list[RuleDecision] = Field(default_factory=list)
 
 
 class FollowUpPlan(BaseModel):
@@ -117,7 +123,30 @@ class Collaboration(BaseModel):
     reason: str | None = None
 
 
-class AcademicAnalyzeResponse(BaseModel):
+class AcademicWarningReport(BaseModel):
+    warning: WarningResult
+
+    @computed_field
+    @property
+    def warning_summary(self) -> str:
+        warning = self.warning
+        if warning.triggered is not True:
+            return warning.reason
+        level = {"low": "低", "medium": "中", "high": "高", "critical": "严重"}.get(warning.warning_level)
+        heading = f"{level}级学业预警" if level else "学业预警"
+        if warning.requires_human_review:
+            heading += "，待辅导员复核"
+        labels = {"absence_count": ("累计缺勤", "次"), "failed_course_count": ("未通过课程", "门")}
+        evidence = []
+        for decision in warning.rule_decisions:
+            if decision.status == "hit" and decision.actual_value is not None:
+                rule = decision.rule
+                label, unit = labels.get(rule.field, (rule.field, ""))
+                evidence.append(f"{label} {decision.actual_value:g}{unit}，命中条件 {rule.operator} {rule.threshold:g}{unit}")
+        return f"{heading}。{'。'.join(evidence or [warning.reason])}。"
+
+
+class AcademicAnalyzeResponse(AcademicWarningReport):
     request_id: str
     assessment_id: str
     status: Status
@@ -126,7 +155,6 @@ class AcademicAnalyzeResponse(BaseModel):
     findings: list[Finding]
     regulation_results: list[RegulationResult]
     analysis: Analysis
-    warning: WarningResult
     recommendations: list[Recommendation] = Field(max_length=3)
     collaboration: Collaboration = Field(default_factory=Collaboration)
     degradation_reasons: list[str] = Field(default_factory=list)
