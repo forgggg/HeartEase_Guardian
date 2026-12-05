@@ -1,5 +1,9 @@
 import json
+import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from io import BytesIO
+from threading import Barrier
 from xml.sax.saxutils import escape
 from zipfile import ZipFile
 
@@ -12,6 +16,7 @@ from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 from app.config import Settings, settings
 from app.domain import fenghuo_draft
 from app.main import app
+from app.storage.assessment_store import JsonAssessmentStore
 from conftest import request_body
 
 
@@ -79,6 +84,52 @@ def test_student_query_combines_academic_data_and_warning(fenghuo_client, focus)
         assert result["warning"]["triggered_rules"] == ["FH_DEMO_002"]
         assert "待辅导员复核" in result["warning_summary"]
         assert "累计缺勤 5次" in result["warning_summary"]
+
+
+@pytest.mark.parametrize(
+    ("student_id", "status"),
+    [("S001", "hit"), ("S002", "miss"), ("S003", "insufficient_data")],
+)
+def test_legacy_mock_mode_uses_same_rules_for_profile_and_analysis(fenghuo_client, student_id, status):
+    client, current = fenghuo_client
+    current.fenghuo_mode = "mock"
+    analysis = client.post("/api/v1/agents/academic/analyze", json=request_body(student_id))
+    profile = client.post(
+        "/api/v1/agents/academic/profile", json={"counselor_id": "T001", "student_ref": student_id},
+    )
+    assert analysis.status_code == profile.status_code == 200
+    for result in (analysis.json(), profile.json()):
+        assert result["warning"]["status"] == status
+        assert result["warning"]["ruleset_version"] == "integration-demo-v1"
+
+
+@pytest.mark.parametrize("other_student", ["S001", "S002"])
+def test_concurrent_analysis_requests_share_warning_or_conflict(fenghuo_client, monkeypatch, other_student):
+    client, current = fenghuo_client
+    barrier = Barrier(2)
+    original_read = JsonAssessmentStore.get_by_request_id
+
+    def wait_after_read(store, request_id):
+        response = original_read(store, request_id)
+        barrier.wait(timeout=5)
+        return response
+
+    monkeypatch.setattr(JsonAssessmentStore, "get_by_request_id", wait_after_read)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(
+            lambda student_id: client.post("/api/v1/agents/academic/analyze", json=request_body(student_id)),
+            ["S001", other_student],
+        ))
+    warnings = [result.json()["warning"] for result in results if result.status_code == 200]
+    if other_student == "S001":
+        assert [result.status_code for result in results] == [200, 200]
+        assert warnings[0] == warnings[1]
+    else:
+        assert sorted(result.status_code for result in results) == [200, 409]
+        assert next(result.json()["code"] for result in results if result.status_code == 409) == "REQUEST_ID_CONFLICT"
+    with closing(sqlite3.connect(current.var_dir / "fenghuo.sqlite3")) as database:
+        stored = database.execute("SELECT record_id FROM warnings").fetchall()
+    assert stored == [(warnings[0]["record_id"],)]
 
 
 @pytest.mark.parametrize(("student_id", "expected"), [("S001", 200), ("S002", 403), ("S003", 403)])

@@ -6,8 +6,8 @@ from fastapi import APIRouter, Depends, Header, Query, Request
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
-from app.api.academic import academic_source
 from app.config import Settings, settings
+from app.data.dependencies import academic_source
 from app.data.mock_source import MockAcademicDataSource
 from app.domain.academic.indicators import calculate_indicators
 from app.domain.fenghuo import evaluate_rules
@@ -15,7 +15,6 @@ from app.domain.fenghuo_document import MAX_UPLOAD_BYTES, read_document
 from app.domain.fenghuo_draft import RuleDraft, make_draft
 from app.errors import AppError
 from app.schemas.fenghuo import WarningReviewRequest
-from app.schemas.integrations import FenghuoRequest
 from app.schemas.responses import WarningResult
 from app.storage.fenghuo_rule_store import Publication, RuleStore
 from app.storage.warning_store import WarningRecord, WarningStore
@@ -89,11 +88,7 @@ def preview_draft(
     if facts is None:
         raise AppError(404, "STUDENT_NOT_FOUND", "未找到 Mock 学生")
     return evaluate_rules(
-        FenghuoRequest(
-            request_id=f"preview-{draft_id}", student_id=student_id, term=term,
-            facts=calculate_indicators(facts).model_dump(), findings=[], regulations=[],
-        ),
-        draft.ruleset,
+        draft.ruleset, facts=calculate_indicators(facts).model_dump(), term=term,
     )
 
 
@@ -118,17 +113,22 @@ def active_rules(
     return RuleStore(current.var_dir).active()
 
 
-@router.get("/warnings/{record_id}")
-def get_warning(record_id: str, counselor_id: str, current: Settings = Depends(settings)) -> WarningRecord:
-    record = WarningStore(current.var_dir).get(record_id)
+def authorized_warning(store: WarningStore, record_id: str, counselor_id: str, current: Settings) -> WarningRecord:
+    record = store.get(record_id)
     if record.student_id is None or not academic_source(current).is_authorized(counselor_id, record.student_id):
         raise AppError(403, "WARNING_ACCESS_DENIED", "无权访问该学生的预警记录")
     return record
+
+
+@router.get("/warnings/{record_id}")
+def get_warning(record_id: str, counselor_id: str, current: Settings = Depends(settings)) -> WarningRecord:
+    return authorized_warning(WarningStore(current.var_dir), record_id, counselor_id, current)
 
 
 @router.post("/warnings/{record_id}/review")
 def review_warning(
     record_id: str, review: WarningReviewRequest, current: Settings = Depends(settings),
 ) -> WarningRecord:
-    get_warning(record_id, review.counselor_id, current)
-    return WarningStore(current.var_dir).review(record_id, review)
+    store = WarningStore(current.var_dir)
+    authorized_warning(store, record_id, review.counselor_id, current)
+    return store.review(record_id, review)

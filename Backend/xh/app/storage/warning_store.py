@@ -36,17 +36,41 @@ class WarningStore:
                     reviewed_at TEXT
                 )"""
             )
+            connection.execute(
+                """CREATE TABLE IF NOT EXISTS analysis_warnings (
+                    request_id TEXT PRIMARY KEY,
+                    record_id TEXT NOT NULL REFERENCES warnings(record_id)
+                )"""
+            )
         except Exception:
             connection.close()
             raise
         return connection
 
-    def save(self, record: WarningRecord) -> None:
-        with closing(self._connect()) as connection:
+    def save(self, record: WarningRecord, *, is_analysis: bool = False) -> WarningRecord:
+        with closing(self._connect()) as connection, connection:
+            if is_analysis:
+                connection.execute("BEGIN IMMEDIATE")
+                row = connection.execute(
+                    """SELECT warnings.snapshot FROM analysis_warnings
+                       JOIN warnings USING (record_id) WHERE analysis_warnings.request_id = ?""",
+                    (record.request_id,),
+                ).fetchone()
+                if row is not None:
+                    previous = WarningRecord.model_validate_json(row[0])
+                    if (previous.student_id, previous.term) != (record.student_id, record.term):
+                        raise AppError(409, "REQUEST_ID_CONFLICT", "request_id已被其他分析任务使用")
+                    return previous
             connection.execute(
                 "INSERT INTO warnings (record_id, snapshot) VALUES (?, ?)",
                 (record.warning.record_id, record.model_dump_json()),
             )
+            if is_analysis:
+                connection.execute(
+                    "INSERT INTO analysis_warnings (request_id, record_id) VALUES (?, ?)",
+                    (record.request_id, record.warning.record_id),
+                )
+        return record
 
     def get(self, record_id: str) -> WarningRecord:
         with closing(self._connect()) as connection:

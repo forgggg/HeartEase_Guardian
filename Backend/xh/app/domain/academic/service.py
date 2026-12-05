@@ -10,7 +10,7 @@ from app.config import Settings
 from app.data.source import AcademicDataSource
 from app.domain.academic.findings import ConfigurableAcademicSignalEngine
 from app.errors import AppError
-from app.integrations.fenghuo import FenghuoAdapter, unknown_warning
+from app.integrations.fenghuo import FenghuoAdapter
 from app.integrations.wendian import WendianAdapter
 from app.schemas.agent_outputs import AssessmentContext
 from app.schemas.integrations import FenghuoRequest, WendianRequest
@@ -20,6 +20,7 @@ from app.schemas.responses import (
     Analysis,
     Collaboration,
     DataSnapshot,
+    WarningResult,
 )
 from app.storage.assessment_store import JsonAssessmentStore
 
@@ -101,16 +102,17 @@ class AcademicService:
             warning = self.fenghuo.detect(
                 FenghuoRequest(
                     request_id=request.request_id,
+                    is_analysis=True,
                     student_id=student_id,
                     term=plan.term,
                     facts=indicators.model_dump(),
-                    findings=[f.model_dump() for f in findings],
-                    regulations=[r.model_dump() for r in regulations],
                 )
             )
+        except AppError:
+            raise
         except Exception:
             degradation_reasons.append("FENGHUO_UNAVAILABLE")
-            warning = unknown_warning("烽火预警检测不可用", "unavailable")
+            warning = WarningResult.unavailable()
 
         try:
             assessment = self.assessment_agent.assess(

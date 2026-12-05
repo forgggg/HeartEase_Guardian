@@ -12,7 +12,7 @@
 - 单学生、单学期与辅导员数据范围校验
 - 成绩、挂科、考勤、学分、补考和重修指标
 - 四条带版本、证据、阈值和缺失事实的确定性技术规则
-- 可替换的问典、烽火抽象接口及离线 Mock
+- 问典 Mock 接口与烽火内置规则引擎
 - 主智能体、学生画像智能体和学业问题研判智能体的固定接口及离线实现
 - 外部依赖失败时返回 `partial`，LLM 使用程序模板降级
 - 评估快照、请求幂等和 JSONL 审计
@@ -118,6 +118,8 @@ AGENT_MODE=template
 启动学海即可使用烽火。查询单个学生的考勤、成绩或画像时，学海在同一份响应中返回学业数据、可直接展示的 `warning_summary` 和含规则版本及证据的 `warning`。烽火使用发布版本或本地联调规则。规则引擎不可用时返回未知状态。旧请求可以继续传入 `run_warning_detection`，单学生查询会始终调用烽火。
 
 演示 `S002`、`S003`、`S004` 时，在学海的 `.env` 设置 `ACADEMIC_DATA_MODE=mock`，使学生查询和规则试算都使用 JSON Mock 数据。默认 `auto` 优先使用 Excel。
+
+旧配置 `FENGHUO_MODE=mock` 与 `local` 都使用同一个内置规则引擎。分析请求重复提交时复用同一条预警记录。要用新规则或新数据重新分析，请使用新的 `request_id`。
 
 - `GET /api/v1/agents/fenghuo/warnings/{record_id}?counselor_id=T001` 查询判定记录和规则快照。
 - `POST /api/v1/agents/fenghuo/warnings/{record_id}/review` 提交 `{"counselor_id":"T001","outcome":"confirmed"}`，也可以用 `rejected` 驳回。查阅和复核沿用学海的辅导员权限。

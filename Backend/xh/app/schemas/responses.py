@@ -103,6 +103,13 @@ class WarningResult(BaseModel):
     ruleset_version: str | None = None
     rule_decisions: list[RuleDecision] = Field(default_factory=list)
 
+    @classmethod
+    def unavailable(cls) -> "WarningResult":
+        return cls(
+            status="unavailable", triggered=None, warning_level="unknown", warning_type="academic_risk",
+            triggered_rules=[], reason="烽火预警检测不可用",
+        )
+
 
 class FollowUpPlan(BaseModel):
     days_after_review: int = Field(ge=1)

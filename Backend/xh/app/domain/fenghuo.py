@@ -1,12 +1,10 @@
 import math
 import operator
-from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
 from app.schemas.fenghuo import RuleDecision, WarningRule
-from app.schemas.integrations import FenghuoRequest
 from app.schemas.responses import IndicatorSet, WarningResult
 
 OPERATORS = {">=": operator.ge, ">": operator.gt, "<=": operator.le, "<": operator.lt, "==": operator.eq}
@@ -26,20 +24,15 @@ class RuleSet(BaseModel):
         return self
 
 
-def evaluate(request: FenghuoRequest, rules_file: Path) -> WarningResult:
-    ruleset = RuleSet.model_validate_json(rules_file.read_text(encoding="utf-8"))
-    return evaluate_rules(request, ruleset)
-
-
-def evaluate_rules(request: FenghuoRequest, ruleset: RuleSet) -> WarningResult:
+def evaluate_rules(ruleset: RuleSet, *, facts: dict, term: str | None) -> WarningResult:
     decisions = []
     for rule in ruleset.rules:
-        if rule.terms is not None and request.term is not None and request.term not in rule.terms:
+        if rule.terms is not None and term is not None and term not in rule.terms:
             continue
-        value = request.facts.get(rule.field)
+        value = facts.get(rule.field)
         if type(value) not in (int, float) or not math.isfinite(value):
             value = None
-        if value is None or (rule.terms is not None and request.term is None):
+        if value is None or (rule.terms is not None and term is None):
             status = "insufficient_data"
         else:
             status = "hit" if OPERATORS[rule.operator](value, rule.threshold) else "miss"
