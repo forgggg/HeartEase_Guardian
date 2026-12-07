@@ -1,0 +1,27 @@
+{
+  "version": "integration-demo-v1",
+  "rules": [
+    {
+      "rule_id": "FH_DEMO_001",
+      "version": "1.0.0",
+      "source_document": "学海学业问题信号配置（烽火联调样例）",
+      "source_locator": "academic/rules/academic_rules.json#ACAD_SIGNAL_001",
+      "terms": null,
+      "field": "failed_course_count",
+      "operator": ">=",
+      "threshold": 2,
+      "warning_level": "high"
+    },
+    {
+      "rule_id": "FH_DEMO_002",
+      "version": "1.0.0",
+      "source_document": "学海学业问题信号配置（烽火联调样例）",
+      "source_locator": "academic/rules/academic_rules.json#ACAD_SIGNAL_003",
+      "terms": null,
+      "field": "absence_count",
+      "operator": ">=",
+      "threshold": 5,
+      "warning_level": "high"
+    }
+  ]
+}

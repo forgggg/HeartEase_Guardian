@@ -1,0 +1,9 @@
+{
+  "mode": "mock",
+  "users": {
+    "fenghuo_admin_001": {
+      "name": "烽火演示管理员",
+      "role": "admin"
+    }
+  }
+}
