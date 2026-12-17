@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.agents.assessment import AcademicAssessmentAgent, TemplateAssessmentAgent
 from app.config import Settings
+from app.integrations.llm import stream_chat_content
 from app.schemas.agent_outputs import AcademicAssessment, AssessmentContext
 
 
@@ -56,31 +57,23 @@ class DeepSeekAssessmentAgent(AcademicAssessmentAgent):
             timeout=self.settings.llm_timeout_seconds,
             transport=self.transport or httpx.HTTPTransport(retries=self.settings.llm_max_retries),
         ) as client:
-            response = client.post(
-                self.settings.llm_base_url.rstrip("/") + "/chat/completions",
-                headers={"Authorization": f"Bearer {self.settings.llm_api_key}"},
-                json={
-                    "model": self.settings.llm_model,
-                    "temperature": self.settings.llm_temperature,
-                    "max_tokens": 1200,
-                    "response_format": {"type": "json_object"},
-                    "messages": [
-                        {"role": "system", "content": (
-                            "你为辅导员起草学业辅导方案。基于输入改写每个步骤，"
-                            "保持顺序、用途和优先级。仅针对已知信号提问，"
-                            "不要编造事实、归因、制度或正式预警。生成 JSON，格式为"
-                            '{"questions":["约谈问题"],"actions":[{"priority":1,'
-                            '"action":"可执行建议","goal":"可核实的复查目标"}]}。'
-                        )},
-                        {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
-                    ],
-                },
+            content = stream_chat_content(
+                client,
+                self.settings,
+                [
+                    {"role": "system", "content": (
+                        "你为辅导员起草学业辅导方案。基于输入改写每个步骤，"
+                        "保持顺序、用途和优先级。仅针对已知信号提问，"
+                        "不要编造事实、归因、制度或正式预警。生成 JSON，格式为"
+                        '{"questions":["约谈问题"],"actions":[{"priority":1,'
+                        '"action":"可执行建议","goal":"可核实的复查目标"}]}。'
+                    )},
+                    {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+                ],
+                temperature=self.settings.llm_temperature,
+                max_tokens=1200,
             )
-            response.raise_for_status()
-            choice = response.json()["choices"][0]
-        if choice["finish_reason"] != "stop":
-            raise ValueError("DeepSeek response did not complete")
-        draft = CounselingDraft.model_validate_json(choice["message"]["content"])
+        draft = CounselingDraft.model_validate_json(content)
         if [a.priority for a in draft.actions] != [r.priority for r in baseline.recommendations]:
             raise ValueError("DeepSeek response changed recommendation priorities")
         for recommendation, action in zip(baseline.recommendations, draft.actions, strict=True):

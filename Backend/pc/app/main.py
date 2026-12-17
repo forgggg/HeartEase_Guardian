@@ -14,6 +14,7 @@ from .career import router as career_router
 from .career_recommendations import router as career_recommendations_router
 from .config import settings
 from .data.mock_store import load as load_mock
+from .internal_career import router as internal_career_router
 from .logging_setup import REQUEST_ID, setup_logging
 from .recruitment.api import router as recruitment_router
 
@@ -114,3 +115,4 @@ app.include_router(router)
 app.include_router(recruitment_router)
 app.include_router(career_router)
 app.include_router(career_recommendations_router)
+app.include_router(internal_career_router)

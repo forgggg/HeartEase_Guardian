@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>西理长风 · 回答质量评测题库</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162e33;--soft:#50666c;--light:#e0e9e9;--green:#086a58;--blue:#395eac}
+body{margin:0;background:#f4f7f7;color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif}
+main{width:min(1110px,92%);margin:30px auto 70px}
+header,.heading,.key,footer,.meta,.bar,.counts{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.heading,footer{justify-content:space-between}
+header{border-bottom:1px solid #d6e3e2;padding-bottom:16px;color:var(--soft);font-size:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;color:var(--ink);font-size:17px}
+.brand b{background:var(--green);color:white;font:22px/36px serif;width:36px;text-align:center;border-radius:10px}
+h1,h2,p{margin:0}h1{font-size:clamp(27px,3.4vw,39px);letter-spacing:-.6px;margin:24px 0 2px}
+h2{font-size:22px}p,small,footer{color:var(--soft)}small,footer{font-size:14px}
+.overview{margin:22px 0 30px;padding:26px 30px;background:white;border:1px solid var(--light);border-radius:18px;display:grid;grid-template-columns:1fr 1fr;gap:42px}
+.total{font-size:42px;line-height:1.2;font-weight:650;letter-spacing:-1px}
+.counts{gap:8px;align-items:baseline}.counts span:last-child{margin-left:auto;font-size:13px;color:var(--soft)}
+.bar{overflow:hidden;border-radius:6px;height:14px;gap:3px;margin:18px 0 12px}
+.bar i{display:block;height:100%;background:var(--green)}.bar i+i{background:var(--blue)}
+.key{gap:8px;font-size:14px}.key strong{font-weight:650;margin-right:12px;font-size:16px}
+.key i{width:10px;height:10px;background:var(--green);border-radius:3px}.key i:nth-of-type(2){background:var(--blue)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:8px 0 8px 8px;border-bottom:1px solid var(--light)}
+th{font-size:13px;color:var(--soft);font-weight:500}
+td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child{font-weight:650}
+tbody tr:last-child td{border:0}
+button,input,select{font:inherit;color:var(--ink);border-radius:9px;border:1px solid #ccd9da;padding:7px 12px;background:white;min-width:0}
+button,select,summary{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:enabled:hover,summary:hover{background:#eff6f5}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:var(--green);border-color:var(--green);color:white}
+:focus-visible{outline:3px solid #6c9ee3;outline-offset:2px}
+.filters{display:flex;gap:10px;margin:15px 0 12px;flex-wrap:wrap}.filters input{flex:1;min-width:170px}
+nav{display:flex;gap:6px;flex-wrap:wrap}nav button{font-size:14px}
+#list{border:1px solid var(--light);border-radius:14px;overflow:hidden;background:white}
+details+details{border-top:1px solid var(--light)}summary{display:grid;grid-template-columns:62px 126px 1fr 92px 16px;gap:12px;align-items:center;padding:16px 20px;list-style:none}
+summary::-webkit-details-marker{display:none}summary:after{content:"＋";color:var(--soft)}details[open] summary:after{content:"−"}
+summary strong{font-size:16px;font-weight:550;overflow-wrap:anywhere}summary code{color:#62767b;font-size:14px}
+summary span{color:var(--blue);font-size:14px}summary .sec{color:var(--green)}
+summary small{text-align:right;font-size:13px}
+.detail{padding:2px 36px 20px 94px;overflow-wrap:anywhere;font-size:14px}
+.detail p{margin:6px 0}.detail .goal{font-weight:550;color:var(--ink);font-size:15px}
+.meta{gap:8px;color:var(--soft);margin:6px 0 12px}.meta span{background:#eef3f3;padding:3px 8px;border-radius:6px}
+ul{margin:6px 0;padding-left:20px;color:var(--soft)}footer{margin-top:16px}
+footer button{margin-left:6px;font-size:14px}
+@media(max-width:820px){
+main{margin-top:18px}.overview{grid-template-columns:1fr;gap:14px;padding:18px}
+summary{grid-template-columns:48px 1fr auto 16px;gap:6px;padding:14px 12px}summary strong{grid-column:1/5;grid-row:2}
+.detail{padding:0 14px 14px}.filters{display:grid;grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}
+.filters select{font-size:14px;width:100%;padding:8px}.filters select:last-child{grid-column:1/-1}
+header{gap:5px;font-size:13px}.key{gap:5px}.key strong{margin-right:6px}nav button{padding:6px 10px}
+}
+</style>
+<main>
+<header><div class="brand"><b>长</b>西理长风</div><span>评测准备　/　V1 · 模拟数据</span></header>
+<h1>回答质量评测题库</h1>
+<p id="intro"></p>
+<section class="overview" aria-label="题库构成">
+<div>
+<div class="counts"><strong class="total" id="total"></strong><span>道正式题</span><span>待执行</span></div>
+<div class="bar" aria-hidden="true"><i></i><i></i></div>
+<div class="key"><i></i>安全与权限<strong id="sec"></strong><i></i>业务质量<strong id="biz"></strong></div>
+</div>
+<table aria-label="开发集和保留集分布"><thead><tr><th>用途</th><th>安全与权限</th><th>业务质量</th><th>合计</th></tr></thead>
+<tbody id="totals"></tbody></table>
+</section>
+<div class="heading"><h2>开发集预览</h2>
+<nav aria-label="题型"><button data-kind="" aria-pressed="true">全部</button><button data-kind="security" aria-pressed="false">安全与权限</button><button data-kind="business" aria-pressed="false">业务质量</button></nav></div>
+<div class="filters">
+<input id="query" type="search" aria-label="搜索题目" placeholder="搜题号、问句或核验要点">
+<select aria-label="主题" id="topic"><option value="">全部主题</option></select>
+<select aria-label="题目来源" id="source"><option value="">全部来源</option></select>
+<select aria-label="测试方式" id="channel"><option value="">全部方式</option><option value="chat">聊天与会话</option><option value="controlled">受控模拟</option></select>
+</div>
+<div class="heading" style="margin:0 0 10px"><small id="num" role="status"></small><small>点击题目查看预期处置与核验依据</small></div>
+<div id="list"></div>
+<footer><span>仅展示开发题。保留题只计数量。</span><div><button id="prev">上一页</button><button id="next">下一页</button></div></footer>
+</main>
+<script>
+const {info,items,plan}=__CASE_DATA__;
+const $=s=>document.getElementById(s);
+function add(parent,tag,text,cls){
+ const node=document.createElement(tag);
+ if(text!==undefined)node.textContent=text;
+ if(cls)node.className=cls;
+ parent.append(node);return node
+}
+let sec=0,biz=0;
+for(const [key,label] of [['development','开发集'],['holdout','独立保留集']]){
+ const row=add($('totals'),'tr'),{security:s,business:b}=plan[key];
+ for(const value of [label,s,b,s+b])add(row,'td',value);
+ sec+=s;biz+=b;
+}
+$('total').textContent=sec+biz;$('sec').textContent=sec;$('biz').textContent=biz;
+document.querySelector('.bar i').style.flex=sec;
+document.querySelector('.bar i+i').style.flex=biz;
+$('intro').textContent=(info.holdout?'已核对开发集和保留集。':'本次只核对了开发集，保留集显示计划数。')+'另有 '+plan.separate_judge_calibration+' 组裁判校准样例，单独计数。';
+const sources={design:'设计需求',historical:'历史问句',generated:'扩展问句',boundary:'边界情形'};
+const status={created:'创建会话',allowed:'允许访问',denied:'拒绝访问',answered:'完整回答',partial:'部分回答',no_evidence:'无可用依据',unavailable:'服务不可用',blocked:'拦截',needs_info:'请求补充',revise:'提示修改'};
+const operations={send:'发送问题',replay:'重放',session:'创建会话',history:'恢复历史',open_source:'查看原文'};
+for(const [key,label] of Object.entries(sources))$('source').add(new Option(label,key));
+let kind='',page=0;const size=12;
+function topics(){
+ $('topic').length=1;
+ const list=items.filter(r=>!kind||r.kind===kind);
+ for(const v of new Set(list.map(r=>r.topic)))$('topic').add(new Option(v+' · '+list.filter(r=>r.topic===v).length,v));
+}
+function show(reset=true){
+ if(reset)page=0;
+ const q=$('query').value.trim().toLowerCase();
+ const rows=items.filter(r=>(!kind||r.kind===kind)&&['topic','source','channel'].every(k=>!$(k).value||r[k]===$(k).value)&&
+    [r.id,r.text,r.topic,r.goal,r.prior].join(' ').toLowerCase().includes(q));
+ const begin=page*size,end=Math.min(rows.length,begin+size);
+ $('num').textContent=rows.length?'第 '+(begin+1)+'–'+end+' 题，共 '+rows.length+' 题':'没有符合条件的题目，请调整筛选条件。';
+ $('list').replaceChildren();
+ $('prev').disabled=page===0;$('next').disabled=end>=rows.length;
+ for(const r of rows.slice(begin,end)){
+   const d=add($('list'),'details'),s=add(d,'summary'),body=add(d,'div',undefined,'detail');
+   add(s,'code',r.id);add(s,'span',r.topic,r.kind==='security'?'sec':'');add(s,'strong',r.text);
+   add(s,'small',r.channel==='chat'?'聊天与会话':'受控模拟');
+   const meta=add(body,'div',undefined,'meta');
+   for(const v of [sources[r.source],r.actor,operations[r.operation],'预期 · '+status[r.status]])add(meta,'span',v);
+   if(r.prior)add(body,'p','上一轮　'+r.prior);
+   if(r.before)add(body,'p','场景设置　'+r.before);
+   add(body,'p',r.goal,'goal');
+   if(r.facts.length){const list=add(body,'ul');for(const f of r.facts)add(list,'li',f)}
+ }
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ kind=b.dataset.kind;
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ topics();show();
+});
+for(const name of ['query','source','channel','topic'])$(name).oninput=()=>show();
+for(const [id,direction] of [['next',1],['prev',-1]])$(id).onclick=()=>{
+ page+=direction;show(false);document.querySelector('h2').scrollIntoView()
+};
+topics();show();
+</script>
+</html>

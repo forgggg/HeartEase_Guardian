@@ -2,20 +2,25 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from pydantic import Field, SecretStr
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 XH_DIR = Path(__file__).resolve().parent.parent
+REPO_DIR = XH_DIR.parent.parent
 
 
 class Settings(BaseSettings):
     app_env: str = "dev"
     agent_mode: Literal["template", "llm"] = "template"
     data_file: Path = XH_DIR / "app" / "data" / "mock" / "academic.json"
-    academic_excel_dir: Path = XH_DIR.parent.parent / "data" / "academic"
+    academic_excel_dir: Path = REPO_DIR / "data" / "academic"
     academic_data_mode: Literal["auto", "mock"] = "auto"
-    mock_identity_file: Path = XH_DIR.parent.parent / "data" / "mock" / "identity.json"
+    academic_harness_token: SecretStr = SecretStr("")
+    academic_current_term: str | None = Field(default=None, pattern=r"^\d{4}-(spring|autumn)$")
+    academic_previous_term: str | None = Field(default=None, pattern=r"^\d{4}-(spring|autumn)$")
+    mock_identity_file: Path = REPO_DIR / "data" / "mock" / "identity.json"
     var_dir: Path = XH_DIR / "var"
     academic_rules_file: Path = XH_DIR / "app" / "domain" / "academic" / "rules" / "academic_rules.json"
     profile_decay_factor: float = 0.6
@@ -37,7 +42,9 @@ class Settings(BaseSettings):
     max_suggestions: int = 3
 
     model_config = SettingsConfigDict(
-        env_file=(XH_DIR / ".env",), env_file_encoding="utf-8", extra="ignore"
+        env_file=(REPO_DIR / ".env", XH_DIR / ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
     )
 
 

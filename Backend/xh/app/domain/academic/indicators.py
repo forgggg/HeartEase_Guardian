@@ -10,6 +10,15 @@ def _average(courses: list[dict] | None) -> float | None:
     return round(sum(float(course["score"]) for course in courses) / len(courses), 2)
 
 
+def _attendance_total(rows: list[dict] | None, field: str) -> int | None:
+    if not rows:
+        return None
+    counts = [row.get(field) for row in rows]
+    if any(type(value) is not int or value < 0 for value in counts):
+        return None
+    return sum(counts)
+
+
 def calculate_indicators(facts: AcademicFacts) -> IndicatorSet:
     current_average = _average(facts.current_courses)
     previous_average = _average(facts.previous_courses)
@@ -20,22 +29,14 @@ def calculate_indicators(facts: AcademicFacts) -> IndicatorSet:
     )
     failed_count = None
     core_failed_count = None
-    if facts.current_courses is not None:
-        failed_count = sum(not bool(course.get("passed")) for course in facts.current_courses)
-        core_failed_count = sum(
-            not bool(course.get("passed")) and course.get("course_type") == "core"
-            for course in facts.current_courses
-        )
-    absence_count = (
-        sum(int(row.get("absence_count", 0)) for row in facts.attendance)
-        if facts.attendance is not None
-        else None
-    )
-    late_count = (
-        sum(int(row.get("late_count", 0)) for row in facts.attendance)
-        if facts.attendance is not None
-        else None
-    )
+    if facts.current_courses:
+        core = [c for c in facts.current_courses if c.get("course_type") == "core"]
+        if all(c.get("passed") is not None for c in facts.current_courses):
+            failed_count = sum(not c["passed"] for c in facts.current_courses)
+        if all(c.get("passed") is not None for c in core):
+            core_failed_count = sum(not c["passed"] for c in core)
+    absence_count = _attendance_total(facts.attendance, "absence_count")
+    late_count = _attendance_total(facts.attendance, "late_count")
     earned = facts.credits.get("earned_credits") if facts.credits else None
     expected = facts.credits.get("expected_credits") if facts.credits else None
     gap = round(float(expected) - float(earned), 2) if earned is not None and expected is not None else None

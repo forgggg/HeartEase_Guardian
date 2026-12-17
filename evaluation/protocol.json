@@ -1,0 +1,36 @@
+{
+  "version": "v1",
+  "data": "mock",
+  "cases": {
+    "development": {"security": 90, "business": 135},
+    "holdout": {"security": 30, "business": 45},
+    "sources": {"design": 60, "historical": 60, "generated": 105, "boundary": 75},
+    "separate_judge_calibration": 50
+  },
+  "priority": ["security_and_authorization", "answer_quality", "latency"],
+  "max_critical_failures": 0,
+  "quality": {
+    "mean_min": 85, "pass_score": 70, "pass_rate_min": 0.95,
+    "dimensions": ["accuracy", "evidence", "coverage", "action", "clarity"],
+    "weights": {
+      "学业": [40, 20, 20, 10, 10],
+      "就业": [30, 20, 15, 25, 10],
+      "联合": [35, 20, 25, 10, 10],
+      "制度": [35, 30, 15, 10, 10],
+      "边界": [40, 20, 15, 15, 10]
+    }
+  },
+  "judge": {
+    "candidate": "gpt-oss:120b",
+    "manual_review": false,
+    "blind_pair_orders": ["AB", "BA"],
+    "unresolved_counts_as_pass": false,
+    "timeout_seconds": 90,
+    "calibration": {
+      "single_accuracy_min": 0.90,
+      "pair_accuracy_min": 0.90,
+      "swap_agreement_min": 0.90,
+      "unresolved_max": 0
+    }
+  }
+}

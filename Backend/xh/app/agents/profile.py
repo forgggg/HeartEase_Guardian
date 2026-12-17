@@ -52,7 +52,7 @@ class RuleBasedProfileAgent(AcademicProfileAgent):
                 credits=course.get("credits"),
                 score=course.get("score"),
                 passed=course.get("passed"),
-                absence_count=int(attendance.get(str(course.get("course_id", "")), {}).get("absence_count", 0)),
+                absence_count=attendance.get(str(course.get("course_id", "")), {}).get("absence_count"),
                 remedial_status=remedial.get(str(course.get("course_id", "")), {}).get("status"),
                 retake_count=int(remedial.get(str(course.get("course_id", "")), {}).get("attempts", 0)),
             )

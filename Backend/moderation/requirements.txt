@@ -1,0 +1,2 @@
+# Optional dependency for the Volcengine LLM Shield provider.
+volcenginesdk-llmshield>=5.0.63,<6

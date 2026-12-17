@@ -206,7 +206,7 @@ class ExcelAcademicDataSource(AcademicDataSource):
         else:
             if not selected.courses:
                 missing.append("courses")
-            if not selected.attendance:
+            if not selected.attendance or any(row.get("absence_count") is None for row in selected.attendance):
                 missing.append("attendance")
             if not selected.credits:
                 missing.append("credits")
@@ -338,10 +338,18 @@ class ExcelAcademicDataSource(AcademicDataSource):
     def _course(cls, row: dict[str, Any]) -> dict[str, Any]:
         score = cls._number(row.get("score"))
         passed = row.get("passed")
-        if isinstance(passed, str):
-            passed = passed.strip().lower() in {"是", "通过", "true", "1"}
-        if passed is None and score is not None:
-            passed = score >= 60
+        if passed is None or (isinstance(passed, str) and not passed.strip()):
+            passed = score >= 60 if score is not None else None
+        elif isinstance(passed, str):
+            flag = passed.strip().lower()
+            if flag in {"是", "通过", "true", "1", "及格"}:
+                passed = True
+            elif flag in {"否", "未通过", "不通过", "false", "0", "不及格"}:
+                passed = False
+            else:
+                passed = None
+        else:
+            passed = bool(passed) if passed in (0, 1) else None
         return {
             "course_id": str(row.get("course_id", "")),
             "course_name": str(row.get("course_name", "")),
@@ -353,12 +361,12 @@ class ExcelAcademicDataSource(AcademicDataSource):
 
     @classmethod
     def _attendance(cls, row: dict[str, Any]) -> dict[str, Any]:
-        return {
-            "course_id": str(row.get("course_id", "")),
-            "absence_count": int(cls._number(row.get("absence_count")) or 0),
-            "late_count": int(cls._number(row.get("late_count")) or 0),
-            "leave_count": int(cls._number(row.get("leave_count")) or 0),
-        }
+        counts = {}
+        for key in ("absence_count", "late_count", "leave_count"):
+            raw = row.get(key)
+            value = None if isinstance(raw, bool) else cls._number(raw)
+            counts[key] = int(value) if value is not None and value.is_integer() and value >= 0 else None
+        return {"course_id": str(row.get("course_id", "")), **counts}
 
     @classmethod
     def _remedial(cls, row: dict[str, Any]) -> dict[str, Any]:

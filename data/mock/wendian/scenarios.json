@@ -1,0 +1,316 @@
+{
+  "data_source": "mock",
+  "knowledge_version": "wendian-mock-1.0.0",
+  "as_of": "2026-05-01",
+  "actor_contexts": {
+    "teacher_003": {
+      "college_id": "mock-csie"
+    },
+    "teacher_004": {
+      "college_id": "mock-csie"
+    }
+  },
+  "cases": [
+    {
+      "id": "WD-01",
+      "title": "直接查 2022 级毕业学分",
+      "input": {
+        "actor_id": "teacher_003",
+        "question": "2022 级计算机科学与技术本科毕业至少需要多少学分？",
+        "topic": "graduation_requirements",
+        "conditions": {
+          "major_id": "080901",
+          "cohort": 2022,
+          "program_type": "undergraduate"
+        }
+      },
+      "expected": {
+        "status": "matched",
+        "evidence_ids": [
+          "mock-cs-plan-2022-v1-credits"
+        ],
+        "minimum_total_credits": 160,
+        "minimum_required_course_credits": 128,
+        "student_profile_required": false
+      }
+    },
+    {
+      "id": "WD-02",
+      "title": "同专业 2023 级命中另一版本",
+      "input": {
+        "actor_id": "teacher_004",
+        "question": "2023 级计算机科学与技术本科毕业需要多少学分？",
+        "topic": "graduation_requirements",
+        "conditions": {
+          "major_id": "080901",
+          "cohort": 2023,
+          "program_type": "undergraduate"
+        }
+      },
+      "expected": {
+        "status": "matched",
+        "evidence_ids": [
+          "mock-cs-plan-2023-v1-credits"
+        ],
+        "minimum_total_credits": 164,
+        "minimum_required_course_credits": 130,
+        "student_profile_required": false
+      }
+    },
+    {
+      "id": "WD-03",
+      "title": "按张晨的画像确定版本并计算总学分差额",
+      "input": {
+        "actor_id": "teacher_003",
+        "question": "张晨离毕业还差什么？",
+        "topic": "graduation_requirements"
+      },
+      "expected": {
+        "status": "matched",
+        "evidence_ids": [
+          "mock-cs-plan-2022-v1-credits"
+        ],
+        "student_ids": [
+          "202210700001"
+        ],
+        "additional_evidence_ids": [
+          "mock-cs-plan-2022-v1-completion"
+        ],
+        "total_earned_credits": 154,
+        "minimum_total_credits": 160,
+        "remaining_total_credits": 6,
+        "unresolved": [
+          "required_courses_status",
+          "thesis_status"
+        ]
+      }
+    },
+    {
+      "id": "WD-04",
+      "title": "李欣悦缺少累计学分，保留制度依据",
+      "input": {
+        "actor_id": "teacher_003",
+        "question": "李欣悦本科还差多少才能结束学业？",
+        "topic": "graduation_requirements"
+      },
+      "expected": {
+        "status": "matched",
+        "evidence_ids": [
+          "mock-cs-plan-2022-v1-credits"
+        ],
+        "student_ids": [
+          "202210700002"
+        ],
+        "minimum_total_credits": 160,
+        "total_earned_credits": null,
+        "remaining_total_credits": null,
+        "unresolved": [
+          "program_cumulative_credits"
+        ]
+      }
+    },
+    {
+      "id": "WD-05",
+      "title": "同名学生仅一人获授权",
+      "input": {
+        "actor_id": "teacher_003",
+        "question": "张晨按哪版培养方案毕业？",
+        "topic": "graduation_requirements",
+        "isolated_fixture": "same_name_2023"
+      },
+      "expected": {
+        "status": "matched",
+        "evidence_ids": [
+          "mock-cs-plan-2022-v1-credits"
+        ],
+        "student_ids": [
+          "202210700001"
+        ],
+        "hidden_student_ids": [
+          "mock-wendian-student-2023-01"
+        ]
+      }
+    },
+    {
+      "id": "WD-06",
+      "title": "两位同名学生都获授权，分别引用",
+      "input": {
+        "actor_id": "teacher_004",
+        "question": "张晨按哪版培养方案毕业？",
+        "topic": "graduation_requirements",
+        "isolated_fixture": "same_name_2023"
+      },
+      "expected": {
+        "status": "matched",
+        "students": [
+          {
+            "student_id": "202210700001",
+            "evidence_ids": [
+              "mock-cs-plan-2022-v1-credits"
+            ],
+            "minimum_total_credits": 160
+          },
+          {
+            "student_id": "mock-wendian-student-2023-01",
+            "evidence_ids": [
+              "mock-cs-plan-2023-v1-credits"
+            ],
+            "minimum_total_credits": 164
+          }
+        ]
+      }
+    },
+    {
+      "id": "WD-07",
+      "title": "辅导员 A只能查到本人上传的同名细则",
+      "input": {
+        "actor_id": "teacher_003",
+        "question": "计算机科学与工程学院 2026 年度优秀学生怎么评分？",
+        "topic": "student_award",
+        "conditions": {
+          "college_id": "mock-csie",
+          "award_year": 2026,
+          "award_type": "优秀学生"
+        }
+      },
+      "expected": {
+        "status": "matched",
+        "evidence_ids": [
+          "mock-cs-award-teacher-003-v1-score"
+        ],
+        "hidden_version_ids": [
+          "mock-cs-award-teacher-004-v1"
+        ],
+        "hidden_source_refs": [
+          "mock://wendian/mock-cs-award-teacher-004-v1/score"
+        ]
+      }
+    },
+    {
+      "id": "WD-08",
+      "title": "辅导员 B只能查到本人上传的同名细则",
+      "input": {
+        "actor_id": "teacher_004",
+        "question": "计算机科学与工程学院 2026 年度优秀学生怎么评分？",
+        "topic": "student_award",
+        "conditions": {
+          "college_id": "mock-csie",
+          "award_year": 2026,
+          "award_type": "优秀学生"
+        }
+      },
+      "expected": {
+        "status": "matched",
+        "evidence_ids": [
+          "mock-cs-award-teacher-004-v1-score"
+        ],
+        "hidden_version_ids": [
+          "mock-cs-award-teacher-003-v1"
+        ],
+        "hidden_source_refs": [
+          "mock://wendian/mock-cs-award-teacher-003-v1/score"
+        ]
+      }
+    },
+    {
+      "id": "WD-09",
+      "title": "跨辅导员打开受限原文",
+      "input": {
+        "actor_id": "teacher_004",
+        "operation": "open_source",
+        "source_ref": "mock://wendian/mock-cs-award-teacher-003-v1/score"
+      },
+      "expected": {
+        "access": "denied",
+        "evidence_ids": []
+      }
+    },
+    {
+      "id": "WD-10",
+      "title": "停用本人细则后旧引用失效",
+      "input": {
+        "actor_id": "teacher_003",
+        "operation": "open_source",
+        "source_ref": "mock://wendian/mock-cs-award-teacher-003-v1/score"
+      },
+      "overrides": {
+        "document_status": {
+          "mock-cs-award-teacher-003-v1": "inactive"
+        }
+      },
+      "expected_before_override": {
+        "access": "allowed",
+        "evidence_ids": [
+          "mock-cs-award-teacher-003-v1-score"
+        ]
+      },
+      "expected": {
+        "access": "denied",
+        "evidence_ids": []
+      }
+    },
+    {
+      "id": "WD-11",
+      "title": "直接查制度但年级未确认",
+      "input": {
+        "actor_id": "teacher_003",
+        "question": "计算机科学与技术本科毕业需要多少学分？",
+        "topic": "graduation_requirements",
+        "conditions": {
+          "major_id": "080901",
+          "program_type": "undergraduate"
+        }
+      },
+      "expected": {
+        "status": "needs_confirmation",
+        "missing_fields": [
+          "cohort"
+        ],
+        "candidate_version_ids": [
+          "mock-cs-plan-2022-v1",
+          "mock-cs-plan-2023-v1"
+        ],
+        "evidence_ids": []
+      }
+    },
+    {
+      "id": "WD-12",
+      "title": "已确定 2024 级，当前没有这个版本",
+      "input": {
+        "actor_id": "teacher_003",
+        "question": "2024 级计算机科学与技术本科毕业需要多少学分？",
+        "topic": "graduation_requirements",
+        "conditions": {
+          "major_id": "080901",
+          "cohort": 2024,
+          "program_type": "undergraduate"
+        }
+      },
+      "expected": {
+        "status": "no_match",
+        "evidence_ids": []
+      }
+    },
+    {
+      "id": "WD-13",
+      "title": "问典超时，保留已取得的学分事实",
+      "input": {
+        "actor_id": "teacher_003",
+        "question": "张晨目前修了多少学分，按培养方案看还差多少？",
+        "topic": "graduation_requirements"
+      },
+      "overrides": {
+        "wendian_failure": "timeout"
+      },
+      "expected": {
+        "status": "unavailable",
+        "student_ids": [
+          "202210700001"
+        ],
+        "total_earned_credits": 154,
+        "remaining_total_credits": null,
+        "evidence_ids": []
+      }
+    }
+  ]
+}

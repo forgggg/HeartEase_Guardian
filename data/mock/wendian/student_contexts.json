@@ -1,0 +1,49 @@
+{
+  "data_source": "mock",
+  "data_as_of": "2026-05-01",
+  "students": {
+    "202210700001": {
+      "name": "张晨",
+      "source_ref": "../students.json#/202210700001",
+      "major_id": "080901",
+      "cohort": 2022,
+      "program_type": "undergraduate",
+      "class_name": "计算机科学与技术2201班",
+      "graduation_progress": {
+        "source": "synthetic",
+        "as_of": "2026-05-01",
+        "credit_scope": "program_cumulative",
+        "total_earned_credits": 154,
+        "required_courses_status": "unknown",
+        "thesis_status": "unknown"
+      }
+    },
+    "202210700002": {
+      "name": "李欣悦",
+      "source_ref": "../students.json#/202210700002",
+      "major_id": "080901",
+      "cohort": 2022,
+      "program_type": "undergraduate",
+      "class_name": "计算机科学与技术2201班",
+      "graduation_progress": null
+    }
+  },
+  "isolated_fixtures": {
+    "same_name_2023": {
+      "students": {
+        "mock-wendian-student-2023-01": {
+          "name": "张晨",
+          "source": "synthetic",
+          "major_id": "080901",
+          "cohort": 2023,
+          "program_type": "undergraduate",
+          "class_name": "计算机科学与技术2301班",
+          "graduation_progress": null
+        }
+      },
+      "student_scope_additions": {
+        "teacher_004": ["mock-wendian-student-2023-01"]
+      }
+    }
+  }
+}

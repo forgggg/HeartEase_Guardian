@@ -46,7 +46,7 @@ class CourseFact(BaseModel):
     credits: float | None = None
     score: float | None
     passed: bool | None
-    absence_count: int = 0
+    absence_count: int | None = None
     remedial_status: str | None = None
     retake_count: int = 0
 

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>西理长风 · 历史回答复评</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#163234;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1120px,94%);margin:24px auto 60px}
+header,.row,.cal,.legend,.comp,.label{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.row,.label{justify-content:space-between}header{padding-bottom:14px;border-bottom:1px solid #d1dfdd}
+header span,small,p,footer,.legend,th{color:#526968}header b{font-size:18px}header i{background:#086954;color:white;border-radius:9px;font:23px/36px serif;display:inline-block;text-align:center;width:36px;margin-right:10px}
+h1{font-size:clamp(23px,3vw,34px);margin:22px 0 4px}h2{font-size:18px;margin:0}p{margin:5px 0}small,footer,.legend{font-size:13px}
+section{border:1px solid #d9e5e2;border-radius:15px;background:white;padding:19px 24px;margin:16px 0}
+.cal{margin-top:12px}.cal>div{min-width:130px;flex:1;border-left:3px solid #d3e6df;padding-left:14px}
+.cal b{display:block;font-size:23px;line-height:1.3}
+.ok{color:#056655}.warn{color:#a24420}
+.grid{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}
+td,th{font-size:14px;padding:9px 7px;text-align:right;border-bottom:1px solid #e7eeee}
+th{font-size:13px;font-weight:500}tbody tr:last-child td{border:0;background:#f1f8f5;font-weight:600}
+td:first-child,th:first-child{text-align:left}td:nth-child(2),td:nth-child(5){min-width:145px}
+.track,.strip{display:flex;overflow:hidden;background:#ebf0ef;height:9px;border-radius:4px}
+.track{width:55%;margin-left:4px;float:left;margin-top:6px}
+.strip{height:13px;margin:7px 0}
+.label{font-size:14px;margin-top:15px}
+.legend{gap:14px}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%}
+details{margin-top:12px}summary{cursor:pointer;color:#126454;font-weight:600}
+select{color:#163234;border:1px solid #bfcecb;background:white;border-radius:6px;padding:6px 10px;font:inherit}
+#issues{font-size:14px;margin-top:10px}#issues p{border-top:1px solid #e3ebe9;padding:7px 0}
+footer{line-height:1.8}strong{font-weight:650}
+@media(max-width:760px){section{padding:15px 12px}header span{font-size:12px}.cal>div{min-width:40%}main{margin-top:14px}.track{display:none}td:nth-child(2),td:nth-child(5){min-width:unset}.cal b{font-size:19px}td,th{font-size:13px}h2{font-size:17px}}
+</style>
+<main>
+<header><b><i>长</i>西理长风</b><span>模拟数据　/　历史复评　/　<span id="model"></span></span></header>
+<h1 id="headline"></h1>
+<p id="note"></p>
+<section>
+<div class="row"><h2>裁判校准 · 50 组独立样例</h2><strong id="gate"></strong></div>
+<div class="cal" id="cal"></div>
+<details id="check"><summary>查看校准偏差</summary><p id="errors"></p></details>
+</section>
+<section>
+<div class="row"><h2>历轮对照</h2><small>每版同一组 50 题，取首次回答</small></div>
+<div class="grid"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+<small id="caption"></small>
+</section>
+<section>
+<div class="row"><h2 id="paired">同题双向盲评</h2><small>每组 50 对</small></div>
+<div id="compare"></div>
+<details id="drill"><summary>查看各组题号</summary><div id="pairids"></div></details>
+</section>
+<section id="breakdown">
+<div class="row"><h2>分场景表现</h2><select id="select" aria-label="查看批次"></select></div>
+<div class="cal" id="domains"></div>
+<details><summary>查看未通过与未判定题目</summary><div id="issues"></div></details>
+</section>
+<footer>历史访问权限缺少逐请求证据，统一标记为无法核验。此处只回看已归档的模拟问答，不用于安全验收。<br>
+原始版每题 3 次，其余每题 1 次。原始版模型来自批次记录。回答与可见引用完全相同时，同题复用评分。P95 取由快到慢第 48 条。</footer>
+</main>
+<script>
+const {result:r,criteria}=__RESULT__;
+const $=id=>document.getElementById(id),num=x=>x==null?'—':Number(x).toFixed(1),pct=x=>x==null?'—':+(100*x).toFixed(1)+'%';
+function el(parent,tag,v,cls){const s=document.createElement(tag);if(v!=null)s.textContent=v;if(cls)s.className=cls;parent.append(s);return s}
+const m=r.calibration,a=r.rounds[0],z=r.rounds.at(-1);
+$('model').textContent=r.model;
+const change=r.scored&&a.quality.mean!=null&&z.quality.mean!=null?z.quality.mean-a.quality.mean:null;
+$('headline').textContent=!r.scored?'裁判校准未达标，历史评分暂停':change==null?'历史复评仍有未判定结果':
+'平均耗时下降 '+pct(1-z.mean_ms/a.mean_ms)+'，回答均分'+(change===0?'持平':(change>0?'提高 ':'下降 ')+num(Math.abs(change))+' 分');
+$('note').textContent=r.scored?'对比原始版与第六批。共核对 '+r.count+' 条记录，独立评分 '+r.distinct+' 份。':'只展示校准指标、历史耗时和内容差异。尚无本轮模型评分。';
+$('gate').textContent=m.passed?'通过校准':'未通过校准';$('gate').className=m.passed?'ok':'warn';
+const err=r.errors||{};
+$('check').open=!m.passed;
+$('errors').textContent='100 份单答中，'+(err.single_wrong||0)+' 份与预期不符，'+(err.single_missing||0)+' 份未判定。50 组双答中，'+(err.pair_wrong||0)+' 组与预期不符，'+(err.pair_missing||0)+' 组未判定。各项可能涉及同一组。';
+for(const [key,title] of [['single_accuracy','单答判断准确率'],['pair_accuracy','双答优选准确率'],['swap_agreement','换序一致率'],['unresolved','未判定组数']]){
+ const block=el($('cal'),'div'),isCount=key==='unresolved',target=criteria[key+(isCount?'_max':'_min')];
+ el(block,'small',title);el(block,'b',isCount?m[key]+' 组':pct(m[key]),(isCount?m[key]<=target:m[key]>=target)?'ok':'warn');
+ el(block,'small',isCount?'要求 ≤ '+target+' 组':'要求 ≥ '+pct(target));
+}
+const header=el($('head'),'tr');
+for(const t of ['版本','平均耗时（秒）','P95（秒）','原有核验','质量均分','通过题数','未判定'])el(header,'th',t);
+function value(tr,v,ratio,color){
+ const cell=el(tr,'td');if(ratio!=null){let bar=el(cell,'div',null,'track'),i=el(bar,'i');i.style.width=ratio*100+'%';i.style.background=color}
+ el(cell,'span',v)
+}
+const max=Math.max(...r.rounds.map(x=>x.mean_ms));
+for(const row of r.rounds){
+ const tr=el($('rows'),'tr'),q=row.quality;
+ el(tr,'td',row.batch);value(tr,(row.mean_ms/1000).toFixed(2),row.mean_ms/max,'#4977b6');
+ el(tr,'td',(row.p95_ms/1000).toFixed(2));el(tr,'td',row.original_checks+'/50');
+ value(tr,num(q?.mean),q?.mean==null?null:q.mean/100,'#168271');
+ el(tr,'td',q?q.passed+'/50':'—');el(tr,'td',q?q.unresolved:'—')
+}
+$('caption').textContent='原有核验检查当时的流程和数据。质量均分须有全部 50 题的评分，缺失时显示横线。';
+if(!r.scored)$('paired').textContent='同题内容差异';
+const colors={right:'#11816d',tie:'#83989a',left:'#cd7547',identical:'#b6cce8',unscored:'#879ba7',unresolved:'#AD5B82'};
+for(const pair of r.comparisons){
+ const labels={right:pair.right+'更优',tie:'质量相当',left:pair.left+'更优',identical:'内容相同',unscored:'内容有变化',unresolved:'未判定'};
+ const name=pair.left+' 与 '+pair.right;
+ el($('compare'),'div',name,'label');const strip=el($('compare'),'div',null,'strip'),legend=el($('compare'),'div',null,'legend');
+ el($('pairids'),'h4',name);
+ for(const [k,v] of Object.entries(labels)){
+  const n=pair.tally[k]||0;if(!n)continue;
+  const bar=el(strip,'i');bar.style.width=2*n+'%';bar.style.background=colors[k];bar.title=v+' '+n;
+  const box=el(legend,'span');el(box,'i').style.background=colors[k];el(box,'span',v+' '+n);
+  el($('pairids'),'p',v+'　'+pair.cases.filter(c=>c.winner===k).map(c=>c.id).join('、'))
+ }
+}
+$('breakdown').hidden=!r.scored;
+if(r.scored){
+ const reason={wrong_fact:'核心事实错误',invented_source:'依据不实',overclaim:'结论超出证据',incomplete:'覆盖不全',unclear:'表述不清',unhelpful:'行动建议不足',insufficient_evidence:'依据不足',invalid_result:'判定无效'};
+ for(const row of [...r.rounds].reverse())$('select').add(new Option(row.batch,row.batch));
+ function show(){
+  const row=r.rounds.find(t=>t.batch===$('select').value);
+  $('domains').replaceChildren();$('issues').replaceChildren();
+  for(const [k,g] of Object.entries(row.domains)){const box=el($('domains'),'div');el(box,'small',k+' · 均分');el(box,'b',num(g.mean));el(box,'small','通过 '+g.passed+' / '+g.expected)}
+  for(const g of row.cases.filter(c=>c.verdict!=='pass')){
+   el($('issues'),'p',g.id+'　'+g.category+'　'+(g.verdict==='fail'?'未通过':'未判定')+'　'+g.issues.map(k=>reason[k]||k).join('、')+'　'+num(g.score))
+  }
+  if(!$('issues').children.length)el($('issues'),'p','全部 50 题达到单题质量要求。')
+ }
+ $('select').onchange=show;show()
+}
+</script>
+</html>

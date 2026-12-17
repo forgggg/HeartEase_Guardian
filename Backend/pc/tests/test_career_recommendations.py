@@ -164,3 +164,39 @@ def test_recommendation_enforces_student_scope(client):
     )
     assert response.status_code == 403
     assert response.json()["code"] == "FORBIDDEN_STUDENT"
+
+
+def test_internal_harness_requires_token_and_filters_same_name(client, monkeypatch):
+    monkeypatch.setenv("CAREER_HARNESS_TOKEN", "pc-test-service")
+    settings.cache_clear()
+    students = source.all_students()
+    # The third record has the same name and a class outside this counselor's scope.
+    for index in (1, 2):
+        students[index] = students[index].model_copy(update={"name": "张晨"})
+    monkeypatch.setattr(source, "all_students", lambda: students)
+    prefix = "/internal/v1/career"
+    body = {"counselor_id": "teacher_003", "request_id": "internal-test", "student_ref": "张晨"}
+    assert client.post(f"{prefix}/resolve", json=body).status_code == 401
+    headers = {"Authorization": "Bearer pc-test-service"}
+    result = client.post(f"{prefix}/resolve", headers=headers, json=body)
+    assert result.status_code == 200
+    assert result.json()["student_ids"] == ["202210700001", "202210700002"]
+    assert result.json()["class_names"]["202210700001"]
+    assert client.post(
+        f"{prefix}/visibility", headers=headers, json={
+            "counselor_id": "teacher_003", "request_id": "internal-test",
+            "student_ids": ["202210700001", "202210700003"],
+        },
+    ).json()["student_ids"] == ["202210700001"]
+    for student_id, status in (("202210700001", 200), ("202210700003", 403)):
+        response = client.post(f"{prefix}/recommendations", headers=headers, json={
+            "counselor_id": "teacher_003", "request_id": "internal-test", "student_id": student_id,
+        })
+        assert response.status_code == status
+        if status == 200:
+            data = response.json()
+            assert data["request_id"] == "internal-test"
+            assert set(data) >= {"profile", "alumni", "recruitment", "advice"}
+    assert client.post(f"{prefix}/resolve", headers=headers, json={
+        **body, "counselor_id": "student_001",
+    }).status_code == 403

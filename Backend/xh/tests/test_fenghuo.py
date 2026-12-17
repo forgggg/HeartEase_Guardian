@@ -301,15 +301,27 @@ def test_llm_transport_returns_grounded_candidate(fenghuo_client, monkeypatch):
         "part": 1, "excerpt": clause, "field": "absence_count", "unit": "次",
         "operator": ">=", "threshold": 5, "warning_level": "high", "terms": ["2026-autumn"],
     }
+    finish_reason = "stop"
 
     def reply(request):
         assert request.url.path.endswith("/chat/completions")
         assert request.headers["Authorization"] == "Bearer test-key"
         payload = json.loads(request.content)
+        assert payload["stream"] is True
         assert clause in payload["messages"][1]["content"]
-        return httpx.Response(200, json={"choices": [{
-            "finish_reason": "stop", "message": {"content": json.dumps({"candidates": [candidate]})},
-        }]})
+        content = json.dumps({"candidates": [candidate]}, ensure_ascii=False)
+        middle = len(content) // 2
+        events = [
+            {"choices": [{"delta": {"reasoning": "internal reasoning"}}]},
+            {"choices": [{"delta": {"content": content[:middle]}}]},
+            {"choices": [{"delta": {"content": content[middle:]}}]},
+            {"choices": [{"delta": {}, "finish_reason": finish_reason}]},
+            {"choices": [], "usage": {"completion_tokens": 10}},
+        ]
+        stream = "".join(f"data: {json.dumps(event)}\n\n" for event in events)
+        return httpx.Response(
+            200, text=stream + "data: [DONE]\n\n", headers={"Content-Type": "text/event-stream"},
+        )
 
     client_class = httpx.Client
     monkeypatch.setattr(fenghuo_draft.httpx, "Client", lambda **kw: client_class(transport=httpx.MockTransport(reply), **kw))
@@ -320,3 +332,8 @@ def test_llm_transport_returns_grounded_candidate(fenghuo_client, monkeypatch):
     response = upload(client, clause)
     assert response.json()["ruleset"] is None
     assert response.json()["clauses"][0]["issue"] == "摘录与原文位置不匹配"
+    candidate["excerpt"] = clause
+    finish_reason = "length"
+    response = upload(client, clause)
+    assert response.status_code == 502
+    assert response.json()["code"] == "FENGHUO_LLM_FAILED"

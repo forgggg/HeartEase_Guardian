@@ -27,6 +27,7 @@ def build_llm() -> BaseChatModel:
         base_url=s.llm_base_url,
         api_key=s.llm_api_key,
         temperature=s.llm_temperature,
+        streaming=True,
         timeout=60,
         default_headers=headers,
     )
@@ -43,7 +44,7 @@ def _extract_json(text: str) -> dict[str, Any]:
 
 
 def complete_json(system: str, user: str, fallback: dict[str, Any]) -> dict[str, Any]:
-    """一次模型调用 → JSON。离线返回 _fallback，调用失败返回 _error，均保留原始 fallback。"""
+    """在模型流正常结束后解析 JSON，离线和调用失败时保留 fallback。"""
     s = settings()
     if not s.llm_ready:
         return {**fallback, "_fallback": True}
@@ -53,6 +54,8 @@ def complete_json(system: str, user: str, fallback: dict[str, Any]) -> dict[str,
         msg = build_llm().invoke(
             [SystemMessage(content=system), HumanMessage(content=user)]
         )
+        if msg.response_metadata.get("finish_reason") != "stop":
+            raise ValueError("模型响应未正常结束")
         usage = getattr(msg, "usage_metadata", None) or {}
         logger.info(
             "llm.call",

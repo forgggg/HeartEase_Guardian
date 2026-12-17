@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>西理长风 · 聊天联调</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      color: #162b24;
+      background: #f6f7f2;
+      --ink: #162b24;
+      --muted: #53655d;
+      --line: #d9e2d9;
+      --accent: #1e5945;
+      --wash: #e8f0e9;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-width: 300px; }
+    h1, h2, p { margin: 0; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .55; }
+    :focus-visible { outline: 3px solid #549278; outline-offset: 3px; }
+    .site-header { background: #fff; border-bottom: 1px solid var(--line); }
+    .header-inner {
+      max-width: 1216px; margin: auto; min-height: 72px; padding: 12px clamp(16px, 4vw, 40px);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 1.06rem; font-weight: 700; white-space: nowrap; }
+    .mark {
+      display: grid; place-content: center; width: 36px; height: 36px; border-radius: 11px;
+      background: var(--accent); color: #fff; font-family: "Songti SC", Georgia, serif; font-size: 20px;
+    }
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .connection { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .82rem; white-space: nowrap; }
+    .connection::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #87928c; }
+    .connection[data-connected="true"]::before { background: #2c785a; }
+    .button {
+      border: 1px solid var(--line); border-radius: 10px; padding: 8px 13px;
+      background: #fff; color: var(--ink); font-size: .875rem; font-weight: 600;
+    }
+    .button:hover:enabled { background: var(--wash); }
+    .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .primary:hover:enabled { background: #144836; }
+    .workspace {
+      max-width: 880px; min-height: calc(100dvh - 72px); margin: auto;
+      padding: 24px clamp(16px, 4vw, 36px); display: flex; flex-direction: column;
+    }
+    .welcome { flex: 1; display: grid; align-content: center; padding: 42px 6px 24px; min-height: 210px; }
+    .welcome h1 { font: 700 clamp(2.15rem, 5vw, 3.6rem)/1.24 "Songti SC", "PingFang SC", serif; letter-spacing: .035em; }
+    .welcome p { color: var(--muted); margin-top: 13px; line-height: 1.65; }
+    .sample { justify-self: start; margin-top: 21px; color: var(--accent); }
+    .messages {
+      display: flex; flex-direction: column; gap: 22px; overflow: auto; flex: 1;
+      max-height: 55dvh; min-height: 120px; padding: 12px 4px 24px;
+    }
+    .message { max-width: min(90%, 656px); min-width: 0; }
+    .message[data-role="user"] { align-self: flex-end; }
+    .message[data-role="assistant"] { align-self: flex-start; }
+    .speaker { color: var(--muted); font-size: .79rem; margin: 0 5px 6px; }
+    .message[data-role="user"] .speaker { text-align: right; }
+    .message-body {
+      padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px;
+      background: #fff; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65;
+    }
+    .message[data-role="user"] .message-body { background: var(--wash); border-color: var(--wash); }
+    .message-body[data-waiting] {
+      display: flex; align-items: center; gap: 9px;
+      padding: 1px 5px; border: 0; background: transparent; color: var(--muted); font-size: .875rem;
+    }
+    .message-body[data-waiting]::before {
+      content: ""; width: 7px; height: 7px; flex: 0 0 7px;
+      border-radius: 50%; background: var(--accent); animation: activity 1.5s ease-in-out infinite alternate;
+    }
+    @keyframes activity { from { opacity: .35; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .message-body[data-waiting]::before { animation: none; }
+    }
+    .references { margin: 5px; color: var(--muted); font-size: .79rem; }
+    .copy { margin: 5px; padding: 3px 8px; }
+    .controls { margin-top: auto; }
+    .categories, .questions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .category { border-radius: 20px; }
+    .category[aria-pressed="true"] { border-color: #91ad9e; color: var(--accent); background: var(--wash); }
+    .questions { padding: 10px; border: 1px solid var(--line); border-radius: 12px; }
+    .question { text-align: left; }
+    .composer {
+      display: flex; flex-direction: column; gap: 10px; padding: 12px; background: #fff;
+      border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 6px 18px #213c2610;
+    }
+    .composer textarea { color: var(--ink); border: 0; border-radius: 9px; resize: vertical; width: 100%; padding: 8px; min-height: 66px; line-height: 1.6; }
+    .composer textarea:focus-visible { outline-width: 2px; outline-offset: -2px; }
+    .composer-footer { display: flex; gap: 10px; align-items: center; justify-content: flex-end; }
+    .feedback { color: var(--muted); font-size: .79rem; padding-left: 8px; margin: 0 0 8px; }
+    dialog {
+      width: min(430px, calc(100% - 32px)); border: 1px solid var(--line); border-radius: 17px;
+      padding: 24px; color: var(--ink); box-shadow: 0 15px 45px #182a2250;
+    }
+    dialog::backdrop { background: #182a2250; }
+    dialog h2 { font-size: 1.22rem; margin-bottom: 12px; }
+    dialog label { display: block; font-size: .88rem; margin-bottom: 6px; }
+    dialog input { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; color: var(--ink); }
+    dialog .feedback { padding: 0; margin: 8px 0 0; color: #96392b; }
+    .dialog-actions { margin-top: 18px; display: flex; justify-content: flex-end; gap: 8px; }
+    @media (max-width: 560px) {
+      .header-inner { min-height: 61px; }
+      .workspace { min-height: calc(100dvh - 61px); padding-top: 15px; }
+      .connection { display: none; }
+      .header-actions { gap: 6px; }
+      .header-actions .button { padding: 7px 8px; }
+      .welcome { padding-top: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand"><span class="mark" aria-hidden="true">长</span><span>西理长风</span></div>
+      <div class="header-actions">
+        <span class="connection" id="connection" role="status">未连接</span>
+        <button id="connect" class="button" type="button">连接服务</button>
+        <button id="new-session" class="button" type="button" disabled>新建会话</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="welcome" id="welcome">
+      <h1>你好，我是长风</h1>
+      <p>用一条联调问句体验发送、流式回复和会话恢复。</p>
+      <button id="sample" class="button sample" type="button">使用试用问句</button>
+    </section>
+    <section id="messages" class="messages" aria-label="会话消息" hidden></section>
+
+    <div class="controls">
+      <p class="feedback" id="feedback" role="status" hidden></p>
+      <div id="categories" class="categories" role="group" aria-label="常用问题分类"></div>
+      <div id="questions" class="questions" role="group" aria-label="常用问题" hidden></div>
+      <form id="compose" class="composer">
+        <textarea id="message" aria-label="输入问题" placeholder="输入问题，或选择上方的常用问题" maxlength="4000" rows="2" required></textarea>
+        <div class="composer-footer">
+          <button id="retry" class="button" type="button" hidden>恢复本轮</button>
+          <button id="send" class="button primary" type="submit">发送</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <dialog id="access" aria-labelledby="access-title">
+    <form id="credentials">
+      <h2 id="access-title">连接长风服务</h2>
+      <label for="token">本地联调令牌</label>
+      <input id="token" type="password" autocomplete="off" required>
+      <p class="feedback" id="access-error" role="status" hidden></p>
+      <div class="dialog-actions">
+        <button id="close-access" type="button" class="button">取消</button>
+        <button id="login" class="button primary" type="submit">连接</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const get = id => document.getElementById(id);
+    const messages = get("messages");
+    const input = get("message");
+    const access = get("access");
+    const sessionKey = "changfeng-preview-session";
+    const state = { token: "", sessionId: "", busy: false, pending: null, template: null, category: null };
+
+    const categories = [
+      ["学生信息", "student", ["查询【学生姓名】的基本信息", "【学生姓名】目前的学籍状态是什么？"]],
+      ["学业情况", "academic", ["【学生姓名】本学期的学业情况怎么样？", "【学生姓名】还有哪些必修课没通过？", "【年级】【专业】的毕业要求是什么？"]],
+      ["就业情况", "career", ["对于【学生姓名】，有什么就业建议？", "【学生姓名】目前有哪些可以考虑投递的岗位？", "有哪些往届就业案例适合【学生姓名】参考？"]],
+      ["预警情况", "warning", ["【学生姓名】目前有没有学业预警？", "【学生姓名】的学业预警是怎么触发的？", "【学生姓名】有延毕风险吗？"]],
+      ["待办情况", "todo", ["我今天有哪些待办？", "我还有哪些待办快到期了？", "我还有哪些预警待复核？"]],
+    ];
+
+    function button(label, handler, className = "button") {
+      const element = document.createElement("button");
+      element.type = "button";
+      element.className = className;
+      element.textContent = label;
+      element.addEventListener("click", handler);
+      return element;
+    }
+
+    function fill(text, hint = null) {
+      input.value = text;
+      state.template = hint;
+      input.focus();
+    }
+
+    function showCategory(index) {
+      state.category = state.category === index ? null : index;
+      [...get("categories").children].forEach((node, i) => {
+        node.setAttribute("aria-pressed", String(i === state.category));
+      });
+      const panel = get("questions");
+      panel.replaceChildren();
+      panel.hidden = state.category === null;
+      if (panel.hidden) return;
+      const [, id, questions] = categories[index];
+      questions.forEach((text, i) => panel.append(button(text, () => fill(text, id + "-" + (i + 1)), "button question")));
+    }
+
+    categories.forEach(([label], index) => {
+      const entry = button(label, () => showCategory(index), "button category");
+      entry.setAttribute("aria-pressed", "false");
+      entry.setAttribute("aria-controls", "questions");
+      get("categories").append(entry);
+    });
+
+    function feedback(element, text = "") {
+      element.textContent = text;
+      element.hidden = !text;
+    }
+
+    async function request(path, { token = state.token, method = "GET", data } = {}) {
+      const headers = { Authorization: "Bearer " + token };
+      if (data) headers["Content-Type"] = "application/json";
+      let response;
+      try {
+        response = await fetch(path, { method, headers, cache: "no-store", body: data ? JSON.stringify(data) : undefined });
+      } catch {
+        throw new Error("暂时无法连接长风服务。");
+      }
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        const error = new Error(typeof errorData.detail === "string" ? errorData.detail : "请求失败，请重试。");
+        error.status = response.status;
+        throw error;
+      }
+      return response;
+    }
+
+    const sessions = "/v1/chat/sessions";
+    const messagePath = id => sessions + "/" + encodeURIComponent(id) + "/messages";
+
+    function syncControls() {
+      get("connection").textContent = state.token ? "已连接 · 本地联调" : "未连接";
+      get("connection").dataset.connected = String(Boolean(state.token));
+      get("connect").disabled = state.busy;
+      get("new-session").disabled = state.busy || !state.token;
+      get("send").disabled = state.busy || Boolean(state.pending);
+      get("retry").hidden = !state.pending || state.busy;
+    }
+
+    function scrollMessages() {
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function addMessage(role, text) {
+      const element = document.createElement("article");
+      element.className = "message";
+      element.dataset.role = role;
+
+      const speaker = document.createElement("p");
+      speaker.className = "speaker";
+      speaker.textContent = role === "user" ? "你" : "长风";
+      const body = document.createElement("p");
+      body.className = "message-body";
+      body.textContent = text;
+      element.append(speaker, body);
+      messages.append(element);
+      messages.hidden = false;
+      get("welcome").hidden = true;
+      scrollMessages();
+      return { element, body };
+    }
+
+    const stageMessages = {
+      input_review: "正在审核你的提问…",
+      recognize_intent: "正在识别需要查询的事项…",
+      query_academic: "学海正在查询学业资料…",
+      query_career: "鹏程正在查询就业资料…",
+      query_academic_and_career: "学海和鹏程正在分别查询学业和就业资料…",
+      handle_task: "正在查询相关资料…",
+      compose_reply: "长风正在整理查询结果…",
+      output_review: "正在审核即将发送的答复…",
+    };
+
+    const stepMessages = {
+      input_rules: {
+        done: "提问的本地检查已完成。",
+        redacted: "已隐藏提问中的联系方式。",
+      },
+      input_semantic: {
+        running: "正在结合语境审核提问…",
+        allowed: "提问已通过语义审核。",
+        needs_info: "语义审核提示需要补充或调整提问。",
+        blocked: "提问未通过语义审核。",
+        unavailable: "提问的语义审核暂时无法完成。",
+      },
+      input_decision: {
+        needs_info: "继续查询前需要补充提问。",
+        blocked: "提问未通过内容审核。",
+        unavailable: "提问审核暂不可用。",
+      },
+      intent_rules: { done: "已完成查询事项的规则匹配。" },
+      intent_model: {
+        running: "正在确认要查什么…",
+        fallback: "已采用规则判断查询事项。",
+      },
+      intent_decision: {
+        done: "已识别本轮需要查询的事项。",
+        needs_info: "还需要补充一点信息才能完成查询。",
+        empty: "已确认该问题超出当前服务范围。",
+        partial: "已识别出部分查询事项。",
+        unavailable: "暂时无法确认需要查询的事项。",
+      },
+      dispatch: { done: "已将查询任务交给相应的智能体。" },
+      academic_call: {
+        empty: "学海未查到符合条件的学业资料。",
+        unavailable: "学海暂时无法返回学业资料。",
+        partial: "学海已返回部分学业资料。",
+      },
+      academic_data: {
+        done: "学海已核对本轮用到的学业资料。",
+        partial: "学海已找到资料，但只能回答部分学业问题。",
+      },
+      career_call: {
+        empty: "鹏程未查到可用的就业资料。",
+        unavailable: "鹏程暂时无法返回就业资料。",
+        partial: "鹏程已返回部分就业资料。",
+      },
+      career_profile: { done: "鹏程已读取用于就业匹配的学生画像。" },
+      career_cases: {
+        done: "鹏程已找到可参考的往届就业案例。",
+        empty: "鹏程暂未找到匹配的往届案例。",
+        partial: "鹏程已取得部分往届案例查询结果。",
+        unavailable: "往届案例暂时无法查询。",
+      },
+      career_jobs: {
+        done: "鹏程已查到可供查看的岗位结果。",
+        empty: "鹏程暂未找到匹配的岗位。",
+        partial: "鹏程已取得部分岗位查询结果。",
+        unavailable: "招聘岗位暂时无法查询。",
+      },
+      reply_model: {
+        running: "长风正在根据查询结果整理要点…",
+        done: "长风已从查询结果中整理出要点。",
+        fallback: "已使用查到的资料整理答复。",
+      },
+      output_rules: {
+        done: "答复的本地检查已完成。",
+        redacted: "已隐藏答复中的联系方式。",
+      },
+      output_semantic: {
+        running: "正在结合提问审核答复内容…",
+        allowed: "答复已通过语义审核。",
+        blocked: "答复未通过语义审核。",
+        unavailable: "答复的语义审核暂时无法完成。",
+      },
+      output_decision: {
+        blocked: "答复未通过内容审核。",
+        unavailable: "答复审核暂不可用。",
+      },
+    };
+
+    function liveProgress(view) {
+      view.body.dataset.waiting = "";
+      view.body.setAttribute("role", "status");
+      const outcomes = [];
+      let latest = "";
+      let displayed = "";
+      let timer = null;
+
+      // Preserve the order of results in a burst, and keep only the latest activity.
+      function advance() {
+        timer = null;
+        const message = outcomes.shift() ?? latest;
+        if (message === displayed && !outcomes.length && latest === displayed) return;
+        displayed = message;
+        view.body.textContent = message;
+        scrollMessages();
+        timer = setTimeout(advance, 360);
+      }
+
+      return {
+        update(message, isOutcome = false) {
+          if (!message || message === latest) return;
+          latest = message;
+          if (isOutcome) outcomes.push(message);
+          if (timer === null) advance();
+        },
+        finish() {
+          clearTimeout(timer);
+          delete view.body.dataset.waiting;
+          view.body.removeAttribute("role");
+        },
+      };
+    }
+
+    function renderResult(view, item) {
+      view.body.textContent = item.reply?.text || item.notice || "本轮已结束。";
+      const references = item.reply?.citations || [];
+      if (references.length) {
+        const list = document.createElement("ul");
+        list.className = "references";
+        references.forEach(({ title, locator }) => {
+          const item = document.createElement("li");
+          item.textContent = locator ? title + " · " + locator : title;
+          list.append(item);
+        });
+        view.element.append(list);
+      }
+      if (item.reply?.text) {
+        const copy = button("复制", async () => {
+          const id = state.sessionId;
+          if (state.busy || state.pending || id !== item.session_id) return;
+          copy.disabled = true;
+          try {
+            const history = await (await request(messagePath(id))).json();
+            if (id !== state.sessionId || state.busy || state.pending || !view.element.isConnected) return;
+            const fresh = history.items.find(row => row.request_id === item.request_id);
+            if (!fresh?.reply || fresh.reply.message_id !== item.reply.message_id) {
+              showHistory(history.items);
+              feedback(get("feedback"), "这条答复已不可用，未复制。");
+              return;
+            }
+            await navigator.clipboard.writeText(fresh.reply.text);
+            copy.textContent = "已复制";
+          } catch (error) {
+            if (state.sessionId !== id) return;
+            if ([401, 403, 404].includes(error.status) && !state.busy) showHistory([]);
+            feedback(get("feedback"), "无法确认访问权限或写入剪贴板，未复制。");
+          } finally {
+            copy.disabled = false;
+          }
+        }, "button copy");
+        view.element.append(copy);
+      }
+      scrollMessages();
+    }
+
+    function showHistory(items) {
+      messages.replaceChildren();
+      messages.hidden = !items.length;
+      get("welcome").hidden = Boolean(items.length);
+      items.forEach(item => {
+        if (item.message) addMessage("user", item.message);
+        renderResult(addMessage("assistant", ""), item);
+      });
+    }
+
+    async function connect(token, newSession = false) {
+      const previous = newSession ? null : sessionStorage.getItem(sessionKey);
+      let id = previous;
+      let items = [];
+      if (id) {
+        try {
+          items = await (await request(messagePath(id), { token })).json().then(history => history.items);
+        } catch (error) {
+          if (error.status !== 404) throw error;
+          id = null;
+        }
+      }
+      if (!id) {
+        const current = await (await request(sessions, { token, method: "POST" })).json();
+        id = current.session_id;
+      }
+      state.sessionId = id;
+      state.token = token;
+      state.pending = null;
+      sessionStorage.setItem(sessionKey, id);
+      showHistory(items);
+      feedback(get("feedback"));
+      syncControls();
+    }
+
+    function openConnection() {
+      if (access.open) return;
+      get("token").value = "";
+      feedback(get("access-error"));
+      access.showModal();
+    }
+
+    async function readEvents(response, consume) {
+      if (!response.headers.get("content-type")?.includes("text/event-stream") || !response.body) {
+        throw new Error("长风服务未返回消息流。");
+      }
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let result;
+      try {
+        while (!result) {
+          const next = await reader.read();
+          buffer += next.done ? decoder.decode() : decoder.decode(next.value, { stream: true });
+          let match;
+          while ((match = /\r?\n\r?\n/.exec(buffer))) {
+            const frame = buffer.slice(0, match.index);
+            buffer = buffer.slice(match.index + match[0].length);
+            const lines = frame.split(/\r?\n/);
+            const type = lines.find(line => line.startsWith("event:"))?.slice(6).trim();
+            const payload = lines.filter(line => line.startsWith("data:")).map(line => line.slice(5).trimStart()).join("\n");
+            if (!type || !payload) continue;
+            const data = JSON.parse(payload);
+            consume(type, data);
+            if (type === "done") {
+              result = data;
+              break;
+            }
+          }
+          if (next.done) break;
+        }
+      } finally {
+        await reader.cancel().catch(() => {});
+        reader.releaseLock();
+      }
+      if (!result) throw new Error("连接中断，可以恢复本轮。");
+      return result;
+    }
+
+    async function sendPending() {
+      state.busy = true;
+      syncControls();
+      const { data, user, assistant } = state.pending;
+      let streamed = "";
+      let stageMessage = "";
+      const progress = liveProgress(assistant);
+      progress.update("正在发送提问…");
+      feedback(get("feedback"));
+      try {
+        const response = await request(messagePath(state.sessionId), { method: "POST", data });
+        const result = await readEvents(response, (event, payload) => {
+          if (event === "accepted") {
+            progress.update(payload.status === "completed" ? "正在恢复答复…" : "已收到提问。");
+          } else if (event === "progress" && Object.hasOwn(stageMessages, payload.stage)) {
+            stageMessage = stageMessages[payload.stage];
+            progress.update(stageMessage);
+          } else if (event === "step" && Object.hasOwn(stepMessages, payload.step)) {
+            const labels = stepMessages[payload.step];
+            if (Object.hasOwn(labels, payload.state)) {
+              const label = payload.step === "dispatch" && stageMessage ? "已分派任务，" + stageMessage : labels[payload.state];
+              progress.update(label, payload.state !== "running");
+            }
+          } else if (event === "delta") {
+            if (!streamed) progress.finish();
+            assistant.body.textContent = streamed += payload.text;
+            scrollMessages();
+          }
+        });
+        progress.finish();
+        renderResult(assistant, result);
+        state.pending = null;
+        user.element.remove();
+        if (result.status === "revise" && !input.value) {
+          if (result.message_code === "contact_context_needed") input.focus();
+          else fill(data.message, data.template_hint);
+        }
+        try {
+          const history = await (await request(messagePath(state.sessionId))).json();
+          showHistory(history.items);
+        } catch {
+          feedback(get("feedback"), "答复已收到，历史消息可重新连接后查看。");
+        }
+      } catch (error) {
+        progress.finish();
+        assistant.body.textContent = error.message;
+        feedback(get("feedback"), "点击「恢复本轮」可继续等待或重放这次请求。");
+      } finally {
+        state.busy = false;
+        syncControls();
+      }
+    }
+
+    const sampleQuestion = "张晨本学期的学业情况怎么样？";
+    get("sample").addEventListener("click", () => fill(sampleQuestion));
+    get("connect").addEventListener("click", openConnection);
+    get("close-access").addEventListener("click", () => access.close());
+    get("credentials").addEventListener("submit", async event => {
+      event.preventDefault();
+      const login = get("login");
+      login.disabled = true;
+      try {
+        await connect(get("token").value.trim());
+        access.close();
+        get("token").value = "";
+        if (!messages.children.length && !input.value) fill(sampleQuestion);
+        else input.focus();
+      } catch (error) {
+        feedback(get("access-error"), error.message);
+      } finally {
+        login.disabled = false;
+      }
+    });
+
+    get("new-session").addEventListener("click", async () => {
+      state.busy = true;
+      syncControls();
+      try {
+        await connect(state.token, true);
+        fill("");
+      } catch (error) {
+        feedback(get("feedback"), error.message);
+      } finally {
+        state.busy = false;
+        syncControls();
+      }
+    });
+
+    input.addEventListener("keydown", event => {
+      if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+      event.preventDefault();
+      if (!event.repeat) input.form.requestSubmit();
+    });
+
+    get("compose").addEventListener("submit", event => {
+      event.preventDefault();
+      if (state.busy || state.pending || !input.value.trim()) return;
+      if (!state.token) return openConnection();
+      const message = input.value.trim();
+      const data = { client_message_id: crypto.randomUUID(), message };
+      if (state.template) data.template_hint = state.template;
+      fill("");
+      state.pending = {
+        data,
+        user: addMessage("user", message),
+        assistant: addMessage("assistant", ""),
+      };
+      sendPending();
+    });
+
+    get("retry").addEventListener("click", () => {
+      if (!state.busy && state.pending) sendPending();
+    });
+
+    async function connectLocalPreview() {
+      if (!["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)) return;
+      state.busy = true;
+      syncControls();
+      try {
+        await connect("xaut");
+      } catch {
+        // The connection dialog is available when a different local token is configured.
+      } finally {
+        state.busy = false;
+        syncControls();
+      }
+    }
+
+    connectLocalPreview();
+  </script>
+</body>
+</html>

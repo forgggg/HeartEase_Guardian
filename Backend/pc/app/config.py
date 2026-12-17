@@ -3,6 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PC_DIR = Path(__file__).resolve().parent.parent  # Backend/pc
@@ -29,6 +30,7 @@ class Settings(BaseSettings):
     store_backend: str = "json"  # json | mysql
     recruitment_backend: Literal["mock", "mysql"] = "mock"
     recruitment_as_of: date | None = None
+    career_harness_token: SecretStr = SecretStr("")
     database_url: str = ""
     db_pool_size: int = 5
     log_level: str = "INFO"

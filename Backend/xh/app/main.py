@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from app.api.academic import router
 from app.api.fenghuo import router as fenghuo_router
+from app.api.internal_academic import router as internal_academic_router
 from app.errors import install as install_errors
 
 app = FastAPI(
@@ -12,3 +13,4 @@ app = FastAPI(
 install_errors(app)
 app.include_router(router)
 app.include_router(fenghuo_router)
+app.include_router(internal_academic_router)

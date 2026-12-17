@@ -1,4 +1,5 @@
-fastapi>=0.115
+# 鹏程的 OpenAPI 契约在 FastAPI 0.135.1 下校验通过，升级前请运行 tests/test_contract.py。
+fastapi>=0.135.1,<0.136
 uvicorn[standard]>=0.30
 pydantic>=2.7
 pydantic-settings>=2.3
@@ -9,6 +10,7 @@ python-docx>=1.1
 reportlab>=4.2
 pypdf>=4.2
 httpx>=0.27
+Jinja2>=3.1
 pytest>=8.0
 sqlalchemy>=2.0
 pymysql>=1.1
