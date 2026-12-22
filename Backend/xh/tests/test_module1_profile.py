@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 import pytest
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 
 from app.agents.profile import RuleBasedProfileAgent
 from app.authorization import MockIdentityAuthorization
@@ -181,6 +181,32 @@ def test_mock_identity_supports_all_prefix_and_exact_scopes(tmp_path):
     assert policy.is_authorized("exact", "202210700001") is True
     assert policy.is_authorized("exact", "202210700002") is False
     assert policy.is_authorized("student", "202210700001") is False
+
+
+def test_repository_course_ids_are_consistent_across_students_terms_and_files():
+    def rows(name):
+        workbook = load_workbook(REPO_ROOT / "data" / "academic" / name, read_only=True, data_only=True)
+        try:
+            return list(workbook.active.iter_rows(min_row=2, values_only=True))
+        finally:
+            workbook.close()
+
+    courses = {}
+    results = set()
+    for student, term, code, name, *_ in rows("course_results.xlsx"):
+        assert code and name
+        assert courses.setdefault(code, name) == name
+        key = (student, term, code)
+        assert key not in results
+        results.add(key)
+    assert len(courses) == len(set(courses.values())) > 0
+
+    for student, term, code, *_ in rows("attendance.xlsx"):
+        assert (student, term, code) in results
+    for student, term, code, name, kind, *_ in rows("remedial_records.xlsx"):
+        if kind != "no_records":
+            assert (student, term, code) in results
+            assert courses[code] == name
 
 
 def test_repository_mock_dataset_builds_excel_profile_with_provenance(tmp_path):
