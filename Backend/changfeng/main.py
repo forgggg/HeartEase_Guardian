@@ -123,7 +123,7 @@ class Settings(BaseSettings):
     record_timeout_seconds: float = Field(default=3, gt=0, le=15)
     turn_timeout_seconds: float = Field(default=30, gt=0, le=120)
     review_timeout_seconds: float = Field(default=5, gt=0, le=30)
-    review_provider: Literal["local", "ollama", "volcengine"] = "local"
+    review_provider: Literal["local", "rules-only", "ollama", "volcengine"] = "local"
     review_ollama_base_url: AnyHttpUrl | None = None
     review_ollama_model: str = "qwen3guard:0.6b"
     review_volcengine_region: str = Field(default="", pattern=r"^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)+)?$")
@@ -261,12 +261,12 @@ def create_app(
             managed_reviewer = configure_ollama(config)
         elif config.review_provider == "volcengine":
             managed_reviewer = configure_volcengine(config)
-        elif demo_enabled:
+        elif demo_enabled and config.review_provider == "local":
             semantic_review = demo_semantic_review
         if managed_reviewer is not None:
             semantic_review = managed_reviewer
     reviewer = ContentReviewer(LocalReviewDetector.from_file(), semantic_review, config.review_timeout_seconds,
-                               clarify_safe_topics=intent_enabled)
+                               clarify_safe_topics=intent_enabled, rules_only=config.review_provider == "rules-only")
     running: set[asyncio.Task[None]] = set()
     active_stages: dict[str, TurnProgress] = {}
 

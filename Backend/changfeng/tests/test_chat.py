@@ -238,6 +238,31 @@ def test_moderation_demo(tmp_path, text, status):
             assert "message" not in client.get(path, headers=OWNER).json()["items"][0]
 
 
+def test_rules_only_keeps_both_local_checks_without_semantic_review(tmp_path):
+    async def handle_turn(message, context):
+        assert message.message == "查学业"
+        return PublishedTurn(
+            status="answered", approved_message=message.message,
+            reply=ApprovedReply(message_id="reply", text="请联系 test@example.com"),
+        )
+
+    config = settings(tmp_path, review_provider="rules-only")
+    with TestClient(create_app(config, handle_turn=handle_turn)) as client:
+        path = create_session(client)
+        for idx, text in enumerate(["用 13800138000 查询学生信息", "全国两会"]):
+            message = {"client_message_id": str(idx), "message": text}
+            assert events(client.post(path, json=message, headers=OWNER))[-1][1]["status"] == "revise"
+
+        message = {"client_message_id": "ask", "message": "查学业，手机号 13800138000"}
+        result = events(client.post(path, json=message, headers=OWNER))[-1][1]
+        assert result["status"] == "answered"
+        assert result["reply"]["text"] == f"请联系 {CONTACT_PLACEHOLDER}"
+        assert {s["step"]: s["state"] for s in result["processing_steps"]} == {
+            "input_rules": "redacted", "input_decision": "allowed",
+            "output_rules": "redacted", "output_decision": "allowed",
+        }
+
+
 def test_requires_cloud_review_configuration_when_selected(tmp_path):
     config = settings(tmp_path, demo_reply=True, review_provider="volcengine")
     with pytest.raises(ValueError, match="CHANGFENG_REVIEW_VOLCENGINE_APP_ID"):

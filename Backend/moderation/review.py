@@ -125,13 +125,16 @@ def is_bare_topic(request: SemanticRequest) -> bool:
 class ContentReviewer:
     def __init__(
         self, detector: LocalReviewDetector, semantic: SemanticReviewer | None, timeout: float,
-        *, clarify_safe_topics: bool = False,
+        *, clarify_safe_topics: bool = False, rules_only: bool = False,
     ) -> None:
         self.detector = detector
         self.semantic = semantic
         self.timeout = timeout
         self.clarify_safe_topics = clarify_safe_topics
+        self.rules_only = rules_only
         self.policy_version = f"{detector.version}/counselor-chat-v5"
+        if rules_only:
+            self.policy_version += "/rules-only"
 
     async def review(self, request: ReviewRequest, *, report_step: StepReporter | None = None) -> ReviewResult:
         start = monotonic()
@@ -206,11 +209,21 @@ class ContentReviewer:
         local_finished = True
         if report_step:
             report_step(local_step, "redacted" if checked != request.content else "done")
-        if self.semantic is None:
-            return finish("unavailable", "review_unavailable", "reviewer_not_configured")
         semantic_request = SemanticRequest(
             request.direction, dict(checked), findings, approved_question=request.approved_question,
         )
+
+        def finish_allowed() -> ReviewResult:
+            if is_bare_topic(semantic_request):
+                if self.clarify_safe_topics:
+                    return finish("allow", "clarify_context")
+                return finish("revise", "clarify_context", semantic_state="allowed")
+            return finish("allow", "passed")
+
+        if self.rules_only:
+            return finish_allowed()
+        if self.semantic is None:
+            return finish("unavailable", "review_unavailable", "reviewer_not_configured")
         semantic_started = True
         if report_step:
             report_step(semantic_step, "running")
@@ -232,8 +245,4 @@ class ContentReviewer:
             return finish("block", "policy_risk")
         if result.verdict == "insufficient_context":
             return finish("revise" if request.direction == "input" else "block", "clarify_context")
-        if is_bare_topic(semantic_request):
-            if self.clarify_safe_topics:
-                return finish("allow", "clarify_context")
-            return finish("revise", "clarify_context", semantic_state="allowed")
-        return finish("allow", "passed")
+        return finish_allowed()
