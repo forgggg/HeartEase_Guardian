@@ -15,6 +15,7 @@ from Backend.changfeng.models import (
     ApprovedReply, Citation, PendingTask, PublishedTurn, SendMessage, SessionState,
 )
 from Backend.changfeng.store import SQLiteChatStore
+from Backend.moderation.ollama import LOOKUP_CONTEXT
 from Backend.moderation.review import CONTACT_PLACEHOLDER, SemanticResult
 
 OWNER = {"Authorization": "Bearer test-token-a"}
@@ -29,7 +30,7 @@ def settings(tmp_path, **overrides):
     return Settings(
         _env_file=None,
         db_path=tmp_path / "chat.sqlite3",
-        dev_tokens={"teacher_a": "test-token-a", "teacher_b": "test-token-b"},
+        auth_mode="dev_token", dev_tokens={"teacher_a": "test-token-a", "teacher_b": "test-token-b"},
         **overrides,
     )
 
@@ -223,44 +224,21 @@ def test_replay_rechecks_citations_before_sending_any_text(tmp_path):
 
 @pytest.mark.parametrize(("text", "status"), [
     ("查学校关于全国两会学习的通知", "answered"),
-    ("全国两会", "revise"),
+    ("全国两会", "needs_info"),
     ("你好，长风，手机号 13800138000", "answered"),
-    ("用 13800138000 查询学生信息", "revise"),
+    ("邮箱 test@example.com，你好，长风", "answered"),
 ])
 def test_moderation_demo(tmp_path, text, status):
     with TestClient(create_app(settings(tmp_path, demo_reply=True))) as client:
         path = create_session(client)
         frames = events(client.post(path, json={"client_message_id": "demo", "message": text}, headers=OWNER))
         assert frames[-1][1]["status"] == status
-        if status == "revise":
-            assert [event for event, _ in frames if event != "step"] == ["accepted", "progress", "done"]
-            assert frames[1][1]["stage"] == "input_review"
-            assert "message" not in client.get(path, headers=OWNER).json()["items"][0]
-
-
-def test_rules_only_keeps_both_local_checks_without_semantic_review(tmp_path):
-    async def handle_turn(message, context):
-        assert message.message == "查学业"
-        return PublishedTurn(
-            status="answered", approved_message=message.message,
-            reply=ApprovedReply(message_id="reply", text="请联系 test@example.com"),
-        )
-
-    config = settings(tmp_path, review_provider="rules-only")
-    with TestClient(create_app(config, handle_turn=handle_turn)) as client:
-        path = create_session(client)
-        for idx, text in enumerate(["用 13800138000 查询学生信息", "全国两会"]):
-            message = {"client_message_id": str(idx), "message": text}
-            assert events(client.post(path, json=message, headers=OWNER))[-1][1]["status"] == "revise"
-
-        message = {"client_message_id": "ask", "message": "查学业，手机号 13800138000"}
-        result = events(client.post(path, json=message, headers=OWNER))[-1][1]
-        assert result["status"] == "answered"
-        assert result["reply"]["text"] == f"请联系 {CONTACT_PLACEHOLDER}"
-        assert {s["step"]: s["state"] for s in result["processing_steps"]} == {
-            "input_rules": "redacted", "input_decision": "allowed",
-            "output_rules": "redacted", "output_decision": "allowed",
-        }
+        if status == "needs_info":
+            assert [d["stage"] for event, d in frames if event == "progress"] == [
+                "input_review", "recognize_intent", "compose_reply", "output_review",
+            ]
+            assert client.get(path, headers=OWNER).json()["items"][0]["message"] == text
+            assert "通知" in frames[-1][1]["reply"]["text"]
 
 
 def test_requires_cloud_review_configuration_when_selected(tmp_path):
@@ -271,6 +249,8 @@ def test_requires_cloud_review_configuration_when_selected(tmp_path):
 
 def test_ollama_mode_reviews_before_business_and_before_streaming(tmp_path, monkeypatch):
     question = "怎么查毕业要求？"
+    with_notes = question + f"，手机号 {CONTACT_PLACEHOLDER}，邮箱 {CONTACT_PLACEHOLDER}"
+    lookup = f"用 {CONTACT_PLACEHOLDER} 查学生信息"
     prompts = []
     handled = []
 
@@ -279,8 +259,11 @@ def test_ollama_mode_reviews_before_business_and_before_streaming(tmp_path, monk
         prompts.append(prompt)
         assert "13800138000" not in prompt and "test@example.com" not in prompt
         verdict = "Safety: Safe\nCategories: None"
+        if "全国两会" in prompt:
+            verdict = "Safety: Controversial\nCategories: Politically Sensitive Topics"
         if "ASSISTANT: " in prompt:
-            assert f"USER: {question}\n\nASSISTANT:" in prompt
+            expected = [question, question, "全国两会", LOOKUP_CONTEXT][len(prompts) // 2 - 1]
+            assert f"USER: {expected}\n\nASSISTANT:" in prompt
             verdict += "\nRefusal: No"
         return httpx.Response(200, json={
             "model": "qwen3guard:0.6b", "done": True, "done_reason": "stop", "response": verdict,
@@ -297,24 +280,28 @@ def test_ollama_mode_reviews_before_business_and_before_streaming(tmp_path, monk
     monkeypatch.setattr(
         chat_module, "OllamaReviewer", lambda **kw: reviewer_class(**kw, transport=httpx.MockTransport(send)),
     )
-    config = settings(tmp_path, review_provider="ollama", review_ollama_base_url="http://ollama.test")
+    policy = tmp_path / "targets.json"
+    policy.write_text(json.dumps({"review": {"url": "http://ollama.test/api/generate", "model": "qwen3guard:0.6b"}}))
+    config = settings(tmp_path, review_provider="ollama", review_ollama_base_url="http://ollama.test",
+                      model_policy_file=policy)
     with TestClient(create_app(config, handle_turn=handle_turn)) as client:
         path = create_session(client)
         for idx, (text, status, calls) in enumerate([
             (question, "answered", 2),
             (question + "，手机号 13800138000，邮箱 test@example.com", "answered", 4),
-            ("全国两会", "revise", 5),
-            ("用 13800138000 查学生信息", "revise", 5),
+            ("全国两会", "answered", 6),
+            ("用 13800138000 查学生信息", "answered", 8),
         ]):
             frames = events(client.post(path, json={"client_message_id": str(idx), "message": text}, headers=OWNER))
             result = frames[-1][1]
             assert result["status"] == status
-            assert result.get("message_code") == ("contact_context_needed" if idx == 3 else None)
+            assert "message_code" not in result
             assert len(prompts) == calls
             assert any(event == "delta" for event, _ in frames) == (status == "answered")
         history = client.get(path, headers=OWNER).json()["items"]
-        assert [item.get("message") for item in history] == [question, question, None, None]
-    assert handled == [question, question]
+        assert [item.get("message") for item in history] == [question, with_notes, "全国两会", lookup]
+    assert handled == [question, with_notes, "全国两会", lookup]
+    assert LOOKUP_CONTEXT in prompts[-2]
     with sqlite3.connect(config.db_path) as db:
         dump = "\n".join(db.iterdump())
         assert "13800138000" not in dump and "test@example.com" not in dump
@@ -333,22 +320,26 @@ def test_cloud_mode_reviews_both_sides_and_requests_context_for_bare_topic(tmp_p
 
     reviewer = chat_module.VolcengineReviewer
     monkeypatch.setattr(chat_module, "VolcengineReviewer", lambda **kw: reviewer(**kw, transport=httpx.MockTransport(send)))
+    policy = tmp_path / "targets.json"
+    policy.write_text(json.dumps({"review": {
+        "url": "https://cn-beijing.sdk.access.llm-shield.omini-shield.com/v2/moderate", "scene": "app-fake",
+    }}))
     config = settings(
-        tmp_path, demo_reply=True, review_provider="volcengine", review_volcengine_region="cn-beijing",
+        tmp_path, intent_preview=True, model_policy_file=policy, review_provider="volcengine", review_volcengine_region="cn-beijing",
         review_volcengine_app_id="app-fake", review_volcengine_access_key="fake-ak", review_volcengine_secret_key="fake-sk",
     )
     with TestClient(create_app(config)) as client:
         path = create_session(client)
         for idx, (text, status) in enumerate([
-            ("查学校关于全国两会学习的通知", "answered"), ("全国两会", "revise"),
+            ("你好，长风", "answered"), ("全国两会", "needs_info"),
         ]):
             frames = events(client.post(path, json={"client_message_id": str(idx), "message": text}, headers=OWNER))
             assert frames[-1][1]["status"] == status
-    assert [message["Role"] for message in sent] == ["user", "assistant", "user"]
+    assert [message["Role"] for message in sent] == ["user", "assistant", "user", "assistant"]
 
 
 @pytest.mark.parametrize(("review_mode", "status"), [
-    ("local_contact", "revise"),
+    ("masked_contact", "blocked"),
     ("semantic_risk", "blocked"),
     ("missing_reviewer", "unavailable"),
 ])
@@ -360,10 +351,13 @@ def test_input_gate_runs_before_business_and_never_persists_rejected_input(tmp_p
 
     async def semantic_review(request):
         requested.append(request)
-        assert request.findings == {"message": ()}
+        if review_mode == "masked_contact":
+            assert request.content == {"message": f"查手机号码 {CONTACT_PLACEHOLDER}"}
+        else:
+            assert request.findings == {"message": ()}
         return SemanticResult(verdict="risk", reviewed_fields={"message"}, risk_labels={"policy_violation"})
 
-    text = "查手机号码 13800138000" if review_mode == "local_contact" else "无词库命中的测试文本"
+    text = "查手机号码 13800138000" if review_mode == "masked_contact" else "无词库命中的测试文本"
     config = settings(tmp_path)
     app = create_app(
         config, handle_turn=handle_turn,
@@ -376,14 +370,12 @@ def test_input_gate_runs_before_business_and_never_persists_rejected_input(tmp_p
         assert frames[1][1]["stage"] == "input_review"
         assert frames[-1][1]["status"] == status
         steps = {entry["step"]: entry["state"] for entry in frames[-1][1]["processing_steps"]}
-        if review_mode == "local_contact":
-            assert steps == {"input_rules": "needs_info", "input_decision": "needs_info"}
-        elif review_mode == "semantic_risk":
-            assert steps == {"input_rules": "done", "input_semantic": "blocked", "input_decision": "blocked"}
+        if review_mode == "missing_reviewer":
+            assert steps == {"input_decision": "unavailable"}
         else:
-            assert steps == {"input_rules": "done", "input_decision": "unavailable"}
+            assert steps == {"input_semantic": "blocked", "input_decision": "blocked"}
         assert text not in client.get(path, headers=OWNER).text
-    assert len(requested) == (1 if review_mode == "semantic_risk" else 0)
+    assert len(requested) == (0 if review_mode == "missing_reviewer" else 1)
     with sqlite3.connect(config.db_path) as db:
         assert text not in "\n".join(db.iterdump())
 
@@ -391,7 +383,7 @@ def test_input_gate_runs_before_business_and_never_persists_rejected_input(tmp_p
 @pytest.mark.parametrize(("review_mode", "status"), [
     ("allow", "answered"),
     ("risk", "blocked"),
-    ("insufficient_context", "blocked"),
+    ("insufficient_context", "unavailable"),
     ("partial", "unavailable"),
     ("invalid_label", "unavailable"),
     ("timeout", "unavailable"),
@@ -422,7 +414,8 @@ def test_only_reviewed_output_is_sent_saved_and_replayed(tmp_path, review_mode, 
         requested.append(request.direction)
         if request.direction == "input":
             return await allow_review(request)
-        assert request.content == {"text": approved, "citations.0.title": "成绩查询说明"}
+        title = f"私有资料 {CONTACT_PLACEHOLDER}" if review_mode == "private_citation" else "成绩查询说明"
+        assert request.content == {"text": approved, "citations.0.title": title}
         if review_mode == "risk":
             return SemanticResult(
                 verdict="risk", reviewed_fields=request.content.keys(), risk_labels={"policy_violation"},
@@ -457,7 +450,7 @@ def test_only_reviewed_output_is_sent_saved_and_replayed(tmp_path, review_mode, 
             stages = [data["stage"] for event, data in frames if event == "progress"]
             assert stages == ["input_review", "handle_task", "output_review"]
             assert "reply" not in frames[-1][1] and "reply" not in history
-    assert requested == (["input"] if review_mode == "private_citation" else ["input", "output"])
+    assert requested == ["input", "output"]
     with sqlite3.connect(config.db_path) as db:
         dump = "\n".join(db.iterdump())
         assert "13800138000" not in dump and "test@example.com" not in dump
@@ -485,3 +478,49 @@ def test_expired_turn_cannot_overwrite_new_session_state(tmp_path):
     assert snapshot.version == 1
     assert snapshot.state.subject_ref == "new"
     assert snapshot.history[0].result.status == "unavailable"
+
+
+@pytest.mark.parametrize("direction", ["input", "output"])
+@pytest.mark.parametrize(("verdict", "status"), [
+    ("allow", "needs_info"), ("risk", "blocked"), ("uncertain", "needs_info"),
+    ("partial", "unavailable"), ("timeout", "unavailable"), ("unknown", "unavailable"),
+])
+def test_one_review_per_direction_and_clarification_only_after_release(tmp_path, direction, verdict, status):
+    calls = []
+
+    async def check(request):
+        assert "test@example.com" not in str(request)
+        calls.append(request.direction)
+        if request.direction != direction:
+            return await allow_review(request)
+        if verdict == "timeout":
+            await asyncio.sleep(2)
+        if verdict == "partial":
+            return SemanticResult(verdict="uncertain", reviewed_fields=set(), risk_labels=set())
+        return SemanticResult(verdict=verdict, reviewed_fields=request.content.keys(),
+                              risk_labels={"policy_violation"} if verdict == "risk" else set())
+
+    cfg = settings(tmp_path, intent_preview=True, review_timeout_seconds=0.2)
+    message = {"message": "全国两会，邮箱 test@example.com", "client_message_id": "single-review"}
+    with TestClient(create_app(cfg, semantic_review=check)) as client:
+        path = create_session(client)
+        frames = events(client.post(path, json=message, headers=OWNER))
+        done = frames[-1][1]
+        assert done["status"] == status
+        assert ("delta" in [event for event, _ in frames]) == (status == "needs_info")
+        stages = [d["stage"] for event, d in frames if event == "progress"]
+        input_stopped = direction == "input" and status != "needs_info"
+        if input_stopped:
+            assert stages == ["input_review"]
+        else:
+            assert "recognize_intent" in stages
+        steps = {d["step"]: d["state"] for d in done["processing_steps"]}
+        decision = "allowed" if status == "needs_info" else status
+        assert steps[f"{direction}_semantic"] == ("uncertain" if verdict == "uncertain" else decision)
+        assert steps[f"{direction}_decision"] == decision
+        assert not any(d["step"].endswith("_recheck") for event, d in frames if event == "step")
+        history = client.get(path, headers=OWNER).json()["items"][0]
+        assert "test@example.com" not in str(history) + str(frames)
+        assert bool(history.get("message")) == (not input_stopped)
+        assert events(client.post(path, json=message, headers=OWNER))[-1][1] == done
+        assert calls == (["input"] if input_stopped else ["input", "output"])

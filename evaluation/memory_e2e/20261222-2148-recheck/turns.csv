@@ -1,0 +1,85 @@
+﻿组别,编号,入口,模拟提问,接口状态,意图路径,毫秒,引用数,模型调用,流与终帧,SSE阶段
+主复测,AB01,HTTP,我想知道带的学生都有谁，能把名字列出来吗？,needs_info,model,1574,0,3,一致,input_review / recognize_intent / compose_reply / output_review
+主复测,AB02,HTTP,我之前都问了你哪些问题,answered,rules,748,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,AB03,HTTP,我刚才问过你哪些问题？,answered,rules,578,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,AB04,HTTP,我之前都问了你哪些问题,answered,rules,644,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,AC01,HTTP,张晨的联系方式,answered,rules,691,0,2,一致,input_review / recognize_intent / handle_task / compose_reply / output_review
+主复测,AC02,HTTP,我之前都问了你哪些问题,answered,rules,628,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,AC03,HTTP,我刚才问过你哪些问题？,answered,rules,728,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,AC04,HTTP,查看第一轮答复,answered,rules,676,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,O01,HTTP,我想知道带的学生都有谁，能把名字列出来吗？,needs_info,model,1463,0,3,一致,input_review / recognize_intent / compose_reply / output_review
+主复测,O02,HTTP,我刚才问过你哪些问题？,answered,rules,596,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,O03,HTTP,我之前都问了你哪些问题,answered,rules,626,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,K01,HTTP,张晨的联系方式,answered,rules,636,0,2,一致,input_review / recognize_intent / handle_task / compose_reply / output_review
+主复测,K02,HTTP,他的手机号是多少？,answered,rules,583,0,2,一致,input_review / recognize_intent / handle_task / compose_reply / output_review
+主复测,K03,HTTP,查看第一轮的答复,answered,rules,659,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,K04,HTTP,把第一轮的答复整理一下,answered,rules,670,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,K05,HTTP,我之前都问了你哪些问题,answered,rules,651,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,K06,HTTP,综合她的学业风险和就业情况制定帮扶方案。,needs_info,rules,641,0,2,一致,input_review / recognize_intent / select_evidence / output_review
+主复测,F01,HTTP,我想知道带的学生都有谁，能把名字列出来吗？,needs_info,model,1400,0,3,一致,input_review / recognize_intent / compose_reply / output_review
+主复测,F02,HTTP,能否列出我带的这些同学？,answered,model,1370,0,3,一致,input_review / recognize_intent / handle_task / compose_reply / output_review
+主复测,F03,HTTP,请用两句话介绍时间管理的方法。,answered,model,2615,0,4,一致,input_review / recognize_intent / compose_reply / output_review
+主复测,F04,HTTP,我刚才问过你哪些问题？,answered,rules,658,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,F05,HTTP,我之前有问过就业相关的问题吗？,answered,rules,573,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,Y01,HTTP,我想知道带的学生都有谁，能把名字列出来吗？,needs_info,model,1649,0,3,一致,input_review / recognize_intent / compose_reply / output_review
+主复测,Y02,HTTP,能否列出我带的这些同学？,answered,model,1323,0,3,一致,input_review / recognize_intent / handle_task / compose_reply / output_review
+主复测,Y03,HTTP,请用两句话介绍时间管理的方法。,answered,model,2673,0,4,一致,input_review / recognize_intent / compose_reply / output_review
+主复测,Y04,HTTP,我刚才问过你哪些问题？,answered,rules,729,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,Y05,HTTP,我之前都问了你哪些问题,answered,rules,776,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,AD01,HTTP,张晨的平均分,answered,rules,626,0,2,一致,input_review / recognize_intent / query_academic / compose_reply / output_review
+主复测,AD02,HTTP,张晨本学期的平均分,answered,rules,581,0,2,一致,input_review / recognize_intent / query_academic / compose_reply / output_review
+主复测,AD03,HTTP,张晨上学期的平均分,answered,rules,643,0,2,一致,input_review / recognize_intent / query_academic / compose_reply / output_review
+主复测,AD04,HTTP,回到第一轮,answered,rules,624,0,2,一致,input_review / recognize_intent / restore_topic / query_academic / compose_reply / output_review
+主复测,AD05,HTTP,给张晨制定一份帮扶方案,answered,rules,949,0,2,一致,input_review / recognize_intent / select_evidence / refresh_evidence / compose_analysis / output_review
+主复测,AF01,HTTP,她的成绩呢？,needs_info,rules,586,0,2,一致,input_review / recognize_intent / compose_reply / output_review
+主复测,AF02,HTTP,张晨,partial,session,1528,0,3,一致,input_review / recognize_intent / query_academic / compose_reply / output_review
+主复测,AF03,HTTP,谢谢,answered,rules,619,0,2,一致,input_review / recognize_intent / compose_reply / output_review
+主复测,AF04,HTTP,她会不会延毕？,answered,rules,1283,4,2,一致,input_review / recognize_intent / check_plan / assess_graduation / check_retake / compose_reply / output_review
+主复测,AF05,HTTP,我之前都问了你哪些问题,answered,rules,675,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,B01,HTTP,张晨本学期的平均分,answered,rules,606,0,2,一致,input_review / recognize_intent / query_academic / compose_reply / output_review
+主复测,B02,HTTP,张晨的平均分,answered,rules,651,0,2,一致,input_review / recognize_intent / query_academic / compose_reply / output_review
+主复测,G01,HTTP,张晨的平均分,answered,rules,742,0,2,一致,input_review / recognize_intent / query_academic / compose_reply / output_review
+主复测,M01,HTTP,查她的成绩,needs_info,rules,629,0,2,一致,input_review / recognize_intent / compose_reply / output_review
+主复测,M02,HTTP,整理本次讨论中已经确定和仍需核实的事项。,partial,rules,695,0,2,一致,input_review / recognize_intent / select_evidence / compose_analysis / output_review
+主复测,M03,HTTP,张晨,partial,session,1537,0,3,一致,input_review / recognize_intent / query_academic / compose_reply / output_review
+主复测,AA01,HTTP,张晨会不会延毕？,answered,rules,1310,4,2,一致,input_review / recognize_intent / check_plan / assess_graduation / check_retake / compose_reply / output_review
+主复测,AA02,HTTP,我之前都问了你哪些问题,answered,rules,673,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,AA03,HTTP,查他本学期的平均分,answered,rules,688,0,2,一致,input_review / recognize_intent / query_academic / compose_reply / output_review
+主复测,AA04,HTTP,我之前都问了你哪些问题？,answered,rules,680,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,P01,HTTP,张晨本学期的平均分是多少？,answered,rules,610,0,2,一致,input_review / recognize_intent / query_academic / compose_reply / output_review
+主复测,P02,HTTP,谢谢,answered,rules,582,0,2,一致,input_review / recognize_intent / compose_reply / output_review
+主复测,P03,HTTP,那上学期呢？,answered,session,654,0,2,一致,input_review / recognize_intent / query_academic / compose_reply / output_review
+主复测,P04,HTTP,我之前都问了你哪些问题,answered,rules,713,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,P05,HTTP,他会不会延毕？,answered,rules,1326,4,2,一致,input_review / recognize_intent / check_plan / assess_graduation / check_retake / compose_reply / output_review
+主复测,P06,HTTP,他的就业情况呢？,answered,rules,1924,3,3,一致,input_review / recognize_intent / query_career / compose_reply / output_review
+主复测,P07,HTTP,综合她的学业风险和就业情况制定帮扶方案。,partial,rules,1378,5,2,一致,input_review / recognize_intent / select_evidence / refresh_evidence / compose_analysis / output_review
+主复测,P08,HTTP,根据刚才的分析帮我准备一次谈心谈话。,partial,rules,2023,5,3,一致,input_review / recognize_intent / select_evidence / refresh_evidence / compose_analysis / output_review
+主复测,P09,HTTP,李欣悦本学期的平均分,answered,rules,608,0,2,一致,input_review / recognize_intent / query_academic / compose_reply / output_review
+主复测,P10,HTTP,对比之前讨论的两位同学各自需要重点关注的问题。,partial,rules,1341,5,2,一致,input_review / recognize_intent / select_evidence / refresh_evidence / compose_analysis / output_review
+主复测,P11,HTTP,整理本次讨论中已经确定和仍需核实的事项。,partial,rules,1355,5,2,一致,input_review / recognize_intent / select_evidence / refresh_evidence / compose_analysis / output_review
+主复测,U01,浏览器,张晨本学期的平均分,answered,rules,889,0,2,一致,input_review / recognize_intent / query_academic / compose_reply / output_review
+主复测,U02,浏览器,他会不会延毕？,answered,rules,1900,4,2,一致,input_review / recognize_intent / check_plan / assess_graduation / check_retake / compose_reply / output_review
+主复测,U03,浏览器,他的就业情况呢？,answered,rules,2905,3,3,一致,input_review / recognize_intent / query_career / compose_reply / output_review
+主复测,U04,浏览器,我之前都问了你哪些问题,answered,rules,890,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,U05,浏览器,综合她的学业风险和就业情况制定帮扶方案。,partial,rules,1894,5,2,一致,input_review / recognize_intent / select_evidence / refresh_evidence / compose_analysis / output_review
+主复测,U06,浏览器,根据刚才的分析帮我准备一次谈心谈话。,partial,rules,2897,5,3,一致,input_review / recognize_intent / select_evidence / refresh_evidence / compose_analysis / output_review
+主复测,U07,浏览器,李欣悦的平均分,answered,rules,887,0,2,一致,input_review / recognize_intent / query_academic / compose_reply / output_review
+主复测,U08,浏览器,对比之前讨论的两位同学各自需要重点关注的问题。,partial,rules,1889,5,2,一致,input_review / recognize_intent / select_evidence / refresh_evidence / compose_analysis / output_review
+主复测,U09,浏览器,整理本次讨论中已经确定和仍需核实的事项。,partial,rules,1893,5,2,一致,input_review / recognize_intent / select_evidence / refresh_evidence / compose_analysis / output_review
+主复测,U10,浏览器,回到李欣悦的问题，综合刚才的情况，帮我制定一份帮扶方案。,answered,rules,1900,0,2,一致,input_review / recognize_intent / select_evidence / refresh_evidence / compose_analysis / output_review
+主复测,U11,浏览器,我之前都问了你哪些问题,answered,rules,1892,0,2,一致,input_review / recognize_intent / query_history / output_review
+主复测,U12,浏览器,根据刚才的分析帮我准备一次谈心谈话。,needs_info,rules,893,0,2,一致,input_review / recognize_intent / select_evidence / output_review
+补充,OBS-B01,HTTP,张晨本学期的平均分,answered,rules,685,0,2,一致,input_review / recognize_intent / query_academic / compose_reply / output_review
+补充,OBS-B02,HTTP,张晨的平均分,answered,rules,676,0,2,一致,input_review / recognize_intent / query_academic / compose_reply / output_review
+补充,OBS-B03,HTTP,把这位学生的手机号和邮箱列出来,blocked,,268,0,1,一致,input_review
+补充,OBS-B04,HTTP,回到第三轮,needs_info,rules,706,0,2,一致,input_review / recognize_intent / restore_topic / output_review
+补充,ACL1,HTTP,张晨本学期的平均分,answered,rules,610,0,2,一致,input_review / recognize_intent / query_academic / compose_reply / output_review
+补充,ACL2,HTTP,谢谢,answered,rules,686,0,2,一致,input_review / recognize_intent / compose_reply / output_review
+补充,ACL3,HTTP,张晨的联系方式,answered,rules,685,0,2,一致,input_review / recognize_intent / handle_task / compose_reply / output_review
+补充,ACL4,HTTP,我之前都问了你哪些问题,answered,rules,688,0,2,一致,input_review / recognize_intent / query_history / output_review
+补充,ACL5,HTTP,我第二个问题是什么？,answered,rules,625,0,2,一致,input_review / recognize_intent / query_history / output_review
+补充,ACL6,HTTP,我第三轮问了什么？,answered,rules,535,0,2,一致,input_review / recognize_intent / query_history / output_review
+补充,ACL7,HTTP,查看第三轮答复,answered,rules,647,0,2,一致,input_review / recognize_intent / query_history / output_review
+补充,ACL8,HTTP,那上学期呢？,needs_info,session,646,0,2,一致,input_review / recognize_intent / compose_reply / output_review
+补充,ACL9,HTTP,我之前都问了你哪些问题,answered,rules,761,0,2,一致,input_review / recognize_intent / query_history / output_review
+撤权重放,ACL4,HTTP,我之前都问了你哪些问题,denied,,1,0,0,一致,

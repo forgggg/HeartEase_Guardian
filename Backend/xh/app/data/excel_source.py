@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -8,6 +7,7 @@ from typing import Any
 from openpyxl import load_workbook
 
 from app.data.source import AcademicDataSource, AcademicFacts, StudentCandidate, StudentResolution, TermAcademicFacts
+from app.data.terms import normalize_term, term_key
 
 CRITICAL_FILES = {
     "students": "students.xlsx",
@@ -62,6 +62,7 @@ class ExcelAcademicDataSource(AcademicDataSource):
         self.directory = directory
         self._tables: dict[str, list[dict[str, Any]]] | None = None
         self._headers: dict[str, set[str]] = {}
+        self._by_student: dict[tuple[str, str], list[dict[str, Any]]] | None = None
 
     @property
     def source_kind(self) -> str:
@@ -77,6 +78,21 @@ class ExcelAcademicDataSource(AcademicDataSource):
             return True
         except (FileNotFoundError, ValueError, OSError):
             return False
+
+    def student_ids(self) -> list[str]:
+        self._ensure_loaded()
+        # A roster read indexes this request's workbook once instead of rescanning it per student/term.
+        self._by_student = {}
+        for table, rows in self._tables.items():
+            for row in rows:
+                key = (table, str(row.get("student_id", "")))
+                self._by_student.setdefault(key, []).append(row)
+        return [str(row["student_id"]) for row in self._tables["students"]]
+
+    def _student_rows(self, table: str, student_id: str) -> list[dict[str, Any]]:
+        if self._by_student is not None:
+            return self._by_student.get((table, student_id), [])
+        return [row for row in self._tables.get(table, []) if str(row.get("student_id", "")) == student_id]
 
     def resolve_student(self, student_ref: str) -> StudentResolution:
         self._ensure_loaded()
@@ -96,7 +112,7 @@ class ExcelAcademicDataSource(AcademicDataSource):
         return False
 
     def get_facts(self, student_id: str, term: str) -> AcademicFacts | None:
-        term = self._normalize_term(term)
+        term = normalize_term(term)
         self._ensure_loaded()
         student = next(
             (r for r in self._tables["students"] if str(r["student_id"]) == student_id),
@@ -144,14 +160,14 @@ class ExcelAcademicDataSource(AcademicDataSource):
 
     def _history(self, student_id: str) -> tuple[TermAcademicFacts, ...]:
         terms = {
-            self._normalize_term(str(row["term"]))
+            normalize_term(str(row["term"]))
             for table in ("course_results", "attendance", "credit_progress")
-            for row in self._tables[table]
-            if str(row.get("student_id", "")) == student_id and row.get("term")
+            for row in self._student_rows(table, student_id)
+            if row.get("term")
         }
         return tuple(
             self._term(student_id, term)
-            for term in sorted(terms, key=self._term_key, reverse=True)
+            for term in sorted(terms, key=term_key, reverse=True)
         )
 
     def _term(self, student_id: str, term: str) -> TermAcademicFacts:
@@ -210,14 +226,14 @@ class ExcelAcademicDataSource(AcademicDataSource):
                 missing.append("attendance")
             if not selected.credits:
                 missing.append("credits")
-        current_key = self._term_key(term)
+        current_key = term_key(term)
         known_season = current_key[1] > 0
         scoped_history = tuple(
             item for item in history
             if item.term == term or (
                 known_season
-                and self._term_key(item.term)[1] > 0
-                and self._term_key(item.term) < current_key
+                and term_key(item.term)[1] > 0
+                and term_key(item.term) < current_key
             )
         )
         previous = next(
@@ -251,9 +267,8 @@ class ExcelAcademicDataSource(AcademicDataSource):
     def _academic_summary(self, student_id: str, term: str) -> dict[str, Any] | None:
         rows = [
             row
-            for row in self._tables.get("academic_summary", [])
-            if str(row.get("student_id", "")) == student_id
-            and self._normalize_term(str(row.get("term", term))) == term
+            for row in self._student_rows("academic_summary", student_id)
+            if normalize_term(str(row.get("term", term))) == term
         ]
         if not rows:
             return None
@@ -277,9 +292,8 @@ class ExcelAcademicDataSource(AcademicDataSource):
     def _rows(self, table: str, student_id: str, term: str) -> list[dict[str, Any]]:
         return [
             row
-            for row in self._tables.get(table, [])
-            if str(row.get("student_id", "")) == student_id
-            and self._normalize_term(str(row.get("term", ""))) == term
+            for row in self._student_rows(table, student_id)
+            if normalize_term(str(row.get("term", ""))) == term
         ]
 
     @classmethod
@@ -392,20 +406,3 @@ class ExcelAcademicDataSource(AcademicDataSource):
             for filename in CRITICAL_FILES.values()
         )
         return datetime.fromtimestamp(timestamp, timezone.utc).isoformat()
-
-    @staticmethod
-    def _normalize_term(term: str) -> str:
-        cleaned = term.strip().lower()
-        match = re.fullmatch(r"(\d{4})-(spring|autumn|[12])", cleaned)
-        if match is None:
-            return cleaned
-        year, season = match.groups()
-        return f"{year}-{ {'spring': '1', 'autumn': '2'}.get(season, season)}"
-
-    @staticmethod
-    def _term_key(term: str) -> tuple[int, int, str]:
-        match = re.fullmatch(r"(\d{4})(?:-([12]))?", term)
-        if match is None:
-            return (0, 0, term)
-        year, season = match.groups()
-        return (int(year), int(season or 0), term)

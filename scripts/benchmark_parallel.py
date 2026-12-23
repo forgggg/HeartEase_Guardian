@@ -92,6 +92,7 @@ def services(output, db, tokens):
                 "CAREER_HARNESS_TOKEN": career,
             }, 18111)
             start("live", ROOT, {
+                "CHANGFENG_AUTH_MODE": "dev_token",
                 "QA_ROOT": str(output), "CHANGFENG_ENV": "dev", "CHANGFENG_DEV_TOKENS": json.dumps(tokens),
                 "CHANGFENG_DB_PATH": str(db), "CHANGFENG_INTENT_PREVIEW": "true",
                 "CHANGFENG_INTENT_MODEL_ENABLED": "true", "CHANGFENG_REPLY_MODEL_ENABLED": "true",

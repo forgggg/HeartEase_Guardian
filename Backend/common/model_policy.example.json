@@ -1,0 +1,5 @@
+{
+  "review": {"url": "http://127.0.0.1:11434/api/generate", "model": "qwen3guard:0.6b"},
+  "intent": {"url": "http://127.0.0.1:11434/api/chat", "model": "qwen3.6:35b"},
+  "reply": {"url": "http://127.0.0.1:11434/api/chat", "model": "qwen3.6:35b"}
+}

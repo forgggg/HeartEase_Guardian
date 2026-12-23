@@ -6,6 +6,8 @@ from app.agents.assessment import TemplateAssessmentAgent
 from app.agents.llm_assessment import DeepSeekAssessmentAgent
 from app.agents.coordinator import RuleBasedAcademicCoordinator
 from app.agents.profile import RuleBasedProfileAgent
+from app.api.fenghuo_access import AuditedRoute, Reader
+from app.errors import AppError
 from app.config import Settings, settings
 from app.data.dependencies import academic_source
 from app.domain.academic.profile_service import AcademicProfileService
@@ -19,7 +21,7 @@ from app.schemas.responses import AcademicAnalyzeResponse, AcademicWarningReport
 from app.storage.assessment_store import JsonAssessmentStore
 from app.storage.profile_store import JsonAcademicProfileStore
 
-router = APIRouter()
+router = APIRouter(route_class=AuditedRoute)
 
 
 def get_fenghuo(current: Settings = Depends(settings)) -> FenghuoAdapter:
@@ -70,10 +72,14 @@ def health() -> HealthResponse:
     },
 )
 def analyze(
-    request: AcademicAnalyzeRequest,
+    request: AcademicAnalyzeRequest, reader: Reader,
     service: AcademicService = Depends(get_service),
 ) -> AcademicAnalyzeResponse:
-    return service.analyze(request)
+    if request.counselor_id != reader.actor:
+        raise AppError(403, "UNAUTHORIZED_SCOPE", "请求身份不一致")
+    response = service.analyze(request)
+    reader.target, reader.version = response.warning.record_id, response.warning.ruleset_version
+    return response
 
 
 @router.post(
@@ -88,16 +94,21 @@ def analyze(
     },
 )
 def profile(
-    request: AcademicProfileRequest,
+    request: AcademicProfileRequest, reader: Reader,
     service: AcademicProfileService = Depends(get_profile_service),
     fenghuo: FenghuoAdapter = Depends(get_fenghuo),
 ) -> AcademicProfileResponse:
-    result = service.get_or_refresh(request.counselor_id, request.student_ref)
+    if request.counselor_id != reader.actor:
+        raise AppError(403, "UNAUTHORIZED_SCOPE", "请求身份不一致")
+    result = service.get_or_refresh(reader.actor, request.student_ref)
     try:
         warning = fenghuo.detect(FenghuoRequest(
             request_id=f"profile-{uuid4().hex}", student_id=result.student.student_id, term=result.term,
             facts=result.indicators.model_dump(),
         ))
+    except AppError:
+        raise
     except Exception:
         warning = WarningResult.unavailable()
+    reader.target, reader.version = warning.record_id, warning.ruleset_version
     return AcademicProfileResponse(**result.model_dump(), warning=warning)

@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ..models import StudentExperience, StudentPreferences
 
@@ -162,8 +162,30 @@ class FixedProfileData(BaseModel):
     as_of: date | None = None
 
 
+class ProgramProgress(BaseModel):
+    plan: str
+    earned: int = Field(ge=0)
+    minimum: int = Field(gt=0)
+    thesis: str
+    review: str
+
+
+class CounselorSupplement(BaseModel):
+    """Optional, synthetic counselor data. Never merge this into resume or matching inputs."""
+    model_config = ConfigDict(extra="forbid")
+
+    as_of: date
+    enrollment: dict[str, str]
+    progress: ProgramProgress
+    campus: dict[str, str]
+    recognition: dict[str, str]
+    job_search: dict[str, str]
+    support: dict[str, str]
+
+
 class MockBundle(BaseModel):
     students: dict[str, MockStudent]
+    counselor_profiles: dict[str, CounselorSupplement] = Field(default_factory=dict)
     academic: dict[str, AcademicEntry]
     experiences: ExperienceFile
     pools: ProfilePools

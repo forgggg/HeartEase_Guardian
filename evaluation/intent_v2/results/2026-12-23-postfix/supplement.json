@@ -1,0 +1,377 @@
+{
+  "browser": {
+    "errors": {
+      "combined-0": [
+        "label"
+      ],
+      "restore-2": [
+        "label"
+      ],
+      "restore-3": [
+        "label"
+      ]
+    },
+    "length_mismatches": 0,
+    "n": 26,
+    "passed": 23
+  },
+  "browser_final": {
+    "errors": {
+      "combined-0": [
+        "label"
+      ],
+      "restore-2": [
+        "label"
+      ],
+      "restore-3": [
+        "label"
+      ]
+    },
+    "length_mismatches": 0,
+    "n": 26,
+    "passed": 23
+  },
+  "projections": [
+    {
+      "case": [
+        0,
+        0
+      ],
+      "errors": [],
+      "fields": [
+        [
+          "gpa"
+        ]
+      ],
+      "passed": true,
+      "period": "latest",
+      "projection": true,
+      "reads": [
+        "resolve",
+        "overview"
+      ],
+      "status": "answered"
+    },
+    {
+      "case": [
+        1,
+        0
+      ],
+      "errors": [],
+      "fields": [
+        [
+          "average_score"
+        ]
+      ],
+      "passed": true,
+      "period": "latest",
+      "projection": true,
+      "reads": [
+        "resolve",
+        "overview"
+      ],
+      "status": "answered"
+    },
+    {
+      "case": [
+        2,
+        0
+      ],
+      "errors": [],
+      "fields": [
+        [
+          "earned_credits"
+        ]
+      ],
+      "passed": true,
+      "period": "current",
+      "projection": true,
+      "reads": [
+        "resolve",
+        "overview"
+      ],
+      "status": "answered"
+    },
+    {
+      "case": [
+        3,
+        0
+      ],
+      "errors": [],
+      "fields": [
+        [
+          "absences"
+        ]
+      ],
+      "passed": true,
+      "period": "latest",
+      "projection": true,
+      "reads": [
+        "resolve",
+        "overview"
+      ],
+      "status": "answered"
+    },
+    {
+      "case": [
+        4,
+        0
+      ],
+      "errors": [],
+      "fields": [
+        [
+          "average_score"
+        ]
+      ],
+      "passed": true,
+      "period": "current",
+      "projection": true,
+      "reads": [
+        "resolve",
+        "overview"
+      ],
+      "status": "answered"
+    },
+    {
+      "case": [
+        4,
+        1
+      ],
+      "errors": [],
+      "fields": [
+        [
+          "average_score"
+        ]
+      ],
+      "passed": true,
+      "period": "previous",
+      "projection": true,
+      "reads": [
+        "resolve",
+        "overview"
+      ],
+      "status": "answered"
+    },
+    {
+      "case": [
+        5,
+        0
+      ],
+      "errors": [],
+      "fields": [
+        [
+          "average_score"
+        ],
+        [
+          "average_score"
+        ]
+      ],
+      "passed": true,
+      "period": "latest",
+      "projection": true,
+      "reads": [
+        "resolve",
+        "resolve",
+        "overview",
+        "overview"
+      ],
+      "status": "answered"
+    },
+    {
+      "case": [
+        6,
+        0
+      ],
+      "errors": [],
+      "fields": [
+        [
+          "average_score"
+        ],
+        [
+          "gpa"
+        ]
+      ],
+      "passed": true,
+      "period": "current",
+      "projection": true,
+      "reads": [
+        "resolve",
+        "resolve",
+        "overview",
+        "overview"
+      ],
+      "status": "answered"
+    }
+  ],
+  "related_career_final": {
+    "errors": {},
+    "n": 3,
+    "outcomes": {
+      "ok": 3
+    },
+    "passed": 3
+  },
+  "risk_final": {
+    "api": [
+      {
+        "errors": [],
+        "failures": [],
+        "fields": [
+          [
+            "risk"
+          ]
+        ],
+        "id": "coverage-0",
+        "passed": true,
+        "reads": [
+          "resolve",
+          "fenghuo"
+        ],
+        "status": "answered",
+        "targets": [
+          "fenghuo"
+        ]
+      },
+      {
+        "errors": [],
+        "failures": [],
+        "fields": [
+          [
+            "risk"
+          ]
+        ],
+        "id": "coverage-1",
+        "passed": true,
+        "reads": [
+          "resolve",
+          "fenghuo"
+        ],
+        "status": "answered",
+        "targets": [
+          "fenghuo"
+        ]
+      },
+      {
+        "errors": [],
+        "failures": [
+          "subject_conflict"
+        ],
+        "fields": [],
+        "id": "coverage-2",
+        "passed": false,
+        "reads": [],
+        "status": "needs_info",
+        "targets": []
+      }
+    ],
+    "components": {
+      "errors": {},
+      "n": 30,
+      "outcomes": {
+        "ok": 27
+      },
+      "passed": 30
+    }
+  },
+  "risk_intermediate": {
+    "api": [
+      {
+        "errors": [],
+        "failures": [
+          "field_source"
+        ],
+        "fields": [],
+        "id": "coverage-0",
+        "passed": false,
+        "reads": [],
+        "status": "needs_info",
+        "targets": []
+      },
+      {
+        "errors": [],
+        "failures": [],
+        "fields": [
+          [
+            "risk"
+          ]
+        ],
+        "id": "coverage-1",
+        "passed": true,
+        "reads": [
+          "resolve",
+          "fenghuo"
+        ],
+        "status": "answered",
+        "targets": [
+          "fenghuo"
+        ]
+      },
+      {
+        "errors": [],
+        "failures": [],
+        "fields": [
+          [
+            "risk"
+          ]
+        ],
+        "id": "coverage-2",
+        "passed": false,
+        "reads": [
+          "resolve"
+        ],
+        "status": "no_evidence",
+        "targets": [
+          "fenghuo"
+        ]
+      }
+    ],
+    "components": {
+      "errors": {
+        "oral-273": [
+          "false_clarification",
+          "scope",
+          "who"
+        ],
+        "oral-278": [
+          "count",
+          "incomplete"
+        ],
+        "oral-279": [
+          "count",
+          "incomplete"
+        ],
+        "oral-281": [
+          "count",
+          "incomplete"
+        ],
+        "oral-288": [
+          "count",
+          "incomplete"
+        ],
+        "oral-294": [
+          "count",
+          "incomplete"
+        ],
+        "oral-297": [
+          "count",
+          "incomplete"
+        ]
+      },
+      "n": 30,
+      "outcomes": {
+        "ok": 27
+      },
+      "passed": 23
+    }
+  },
+  "sha256": {
+    "adjoining.jsonl": "013caa10dc1a85aec1cf9556e7b3a805382e6db2d7ea945784c1675ecac2995d",
+    "browser-frozen.jsonl": "e4df88167b9fe09da6348ca2aaccd3f16cb0c77c27d30e82305a64d0d75abb7a",
+    "formatted.sha256": "1202a45def9dbed9833cd5e7a3eebab6b2555305e4c5cb51bdb9b0abe8f50608",
+    "frozen.sha256": "07fa441a05d4a45e81174b250bc9765be364216ffca576369a6b91f7728a515f",
+    "projections.jsonl": "ff4f9466e670588c12600a73a6e85ffaf828644933e4a6c06b39ca9a1b346604",
+    "release.sha256": "86b8f830f1e05b5b4b94834ca7976ea51bfe3e367b15bf94a9e0ac18c29439a0",
+    "risk-last.jsonl": "181017571444e7927b725ecef26f53fd7bc9fa520fe7f023ce00316740a9abce",
+    "risk-replay.jsonl": "a4567df07ee0cdd3bb61ea6b764bae8c4679b169aebc8d2f8c6b3d547b794b1f"
+  }
+}

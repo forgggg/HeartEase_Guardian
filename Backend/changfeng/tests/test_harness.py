@@ -10,6 +10,20 @@ from Backend.changfeng.tests.test_intent_preview import allow_review, chat, sett
 QUESTION = "张晨本学期的学业情况怎么样？"
 
 
+def test_basic_answers_use_only_the_fields_of_each_resolved_task():
+    from Backend.changfeng.harness import StudentBranch, StudentProfile, TaskExecution
+    from Backend.changfeng.turn import format_academic
+    from Backend.intent.models import IntentTask, QuerySpec
+
+    profile = StudentProfile(student_id="S001", major="计算机", class_name="计科一班")
+    execution = TaskExecution("t1", "xuehai", (StudentBranch("xh:S001", "answered", data=profile),))
+    for field, expected in (("class_name", "班级为计科一班。"), ("major", "专业为计算机。")):
+        task = IntentTask(id="t1", intent="student_lookup", target="data_engine",
+                          query=QuerySpec(operation="query", scope="named_student", requested_fields=[field]))
+        lines, status, _, _ = format_academic(execution, task, "查张晨的班级，再查李欣悦的专业")
+        assert lines == [expected] and status == "answered"
+
+
 class AcademicService:
     def __init__(self):
         self.visible = {"S001", "S002"}

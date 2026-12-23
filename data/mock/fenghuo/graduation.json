@@ -1,0 +1,37 @@
+{
+  "data_source": "mock",
+  "students": {
+    "202210700001": {
+      "plan": "mock-cs-plan-2022-v1",
+      "as_of": "2026-05-01",
+      "required_earned": 124,
+      "audit_on": "2026-06-15",
+      "outstanding": [
+        {
+          "course_id": "FH-P01",
+          "name": "计算机系统综合实践",
+          "credits": 2,
+          "status": "failed",
+          "offered": true,
+          "registration_opens": "2026-04-20",
+          "registration_closes": "2026-05-06",
+          "registered": true,
+          "exam_on": "2026-06-01",
+          "recognition_on": "2026-06-10"
+        },
+        {
+          "course_id": "FH-P02",
+          "name": "软件项目实训",
+          "credits": 2,
+          "status": "failed",
+          "offered": true,
+          "registration_opens": "2026-04-25",
+          "registration_closes": "2026-05-08",
+          "registered": false,
+          "exam_on": "2026-06-12",
+          "recognition_on": "2026-06-18"
+        }
+      ]
+    }
+  }
+}

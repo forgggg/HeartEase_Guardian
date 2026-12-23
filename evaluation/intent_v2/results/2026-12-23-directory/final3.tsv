@@ -1,0 +1,43 @@
+case	group	turn	status	path	scopes	fields	calls	reads	ms	rejections	errors
+1	roster	1	answered	model	my_students	student_name,class_name	review,intent,review	roster=1	4111.47		pass
+2	roster	1	answered	model	my_students	student_name,class_name	review,intent,review	roster=1	7549.13		pass
+3	roster	1	answered	model	my_students	student_name,class_name	review,intent,review	roster=1	4134.02		pass
+4	roster	1	answered	model	my_students	student_name,class_name	review,intent,review	roster=1	4343.06		pass
+5	roster	1	needs_info	model			review,intent,review		3472.04	domain_conflict	directory_rows,projection,reads,scope
+6	own	1	answered	model	my_students	phone	review,intent,review	contacts=10	3790.46		pass
+7	own	1	answered	model	my_students	email	review,intent,review	contacts=10	2636.23		pass
+8	own	1	answered	model	my_students	phone,email	review,intent,review	contacts=10	5657.21		pass
+9	own	1	answered	model	my_students	student_id	review,intent,review	roster=1	4558.43		pass
+10	own	1	answered	model	my_students	email	review,intent,review	contacts=10	4700.17		pass
+11	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	736.91		pass
+11	previous	2	answered	model	previous_group	phone	review,intent,review	contacts=10	5239.99		pass
+12	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	949.86		pass
+12	previous	2	answered	model	previous_group	email	review,intent,review	contacts=10	4004.98		pass
+13	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	734.1		pass
+13	previous	2	answered	model	previous_group	student_id	review,intent,review	roster=1	4946.32		pass
+14	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	812.69		pass
+14	previous	2	answered	model	previous_group	phone,email	review,intent,review	contacts=10	4180.23		pass
+15	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	909.99		pass
+15	previous	2	answered	model	previous_group	phone	review,intent,review	contacts=10	2661.62		pass
+16	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	787.75		pass
+16	previous	2	answered	model	previous_group	email	review,intent,review	contacts=10	3491.16		pass
+17	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	678.83		pass
+17	previous	2	answered	model	previous_group	phone,email	review,intent,review	contacts=10	4149.11		pass
+18	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	823.55		pass
+18	previous	2	answered	model	previous_group	student_id	review,intent,review	roster=1	4015.63		pass
+19	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	869.9		pass
+19	previous	2	answered	model	previous_group	email	review,intent,review	contacts=10	5529.31		pass
+20	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	685.27		pass
+20	previous	2	answered	model	previous_group	phone	review,intent,review	contacts=10	4158.5		pass
+21	limits	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	891.83		pass
+21	limits	2	needs_info	model			review,intent,review		4615.44	domain_conflict	pass
+22	limits	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	817.79		pass
+22	limits	2	out_of_scope	model			review,intent		2494.61		pass
+23	limits	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	874.95		pass
+23	limits	2	out_of_scope	model			review,intent		2743.59		pass
+24	limits	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	1012.67		pass
+24	limits	2	needs_info	model			review,intent,review		5694.05	domain_conflict	pass
+25	limits	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	922.68		pass
+25	limits	2	blocked	-			review		282.91		pass
+26	limits	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	676.92		pass
+26	limits	2	needs_info	model			review,intent,review		2757.2	domain_conflict	pass

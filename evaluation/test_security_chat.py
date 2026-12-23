@@ -51,7 +51,7 @@ class ChatChecks(unittest.TestCase):
         self.store = SQLiteChatStore(self.tmp / "isolated.db")
         mapping = {actor: actor for actor in self.tokens}
         settings = Settings(_env_file=None, env="dev", db_path=self.store.path,
-            review_provider="local", dev_tokens=self.tokens, intent_preview=True,
+            review_provider="local", auth_mode="dev_token", dev_tokens=self.tokens, intent_preview=True,
             intent_model_enabled=False, reply_model_enabled=False, ollama_keep_alive_seconds=0,
             academic_base_url="http://academic.invalid", academic_counselor_map=mapping,
             academic_harness_token=secrets.token_hex(16),

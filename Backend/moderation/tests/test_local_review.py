@@ -10,6 +10,9 @@ from Backend.moderation.local_review import LocalReviewDetector, Ruleset
     [
         ("手机号是 13800138000。", [("context.phone", "手机号"), ("contact.mobile_cn", "13800138000")]),
         ("电话：＋８６　１３８－００１３－８０００。", [("contact.mobile_cn", "＋８６　１３８－００１３－８０００")]),
+        ("电话 8613800138000", [("contact.mobile_cn", "8613800138000")]),
+        ("座机（029）12345678", [("contact.landline_cn", "（029）12345678")]),
+        ("电话 010-1234-5678", [("contact.landline_cn", "010-1234-5678")]),
         ("邮箱地址是Ａｌｉｃｅ＠ｅｘａｍｐｌｅ．ｏｒｇ。", [
             ("context.email", "邮箱地址"), ("contact.email", "Ａｌｉｃｅ＠ｅｘａｍｐｌｅ．ｏｒｇ"),
         ]),
@@ -23,7 +26,7 @@ from Backend.moderation.local_review import LocalReviewDetector, Ruleset
 )
 def test_detects_candidates_and_keeps_original_offsets(text, expected):
     inspection = LocalReviewDetector.from_file().inspect(text, "input")
-    assert inspection.ruleset_version == "local-content-v2"
+    assert inspection.ruleset_version == "local-content-v3"
     assert [(item.rule_id, text[item.start:item.end]) for item in inspection.findings] == expected
 
 

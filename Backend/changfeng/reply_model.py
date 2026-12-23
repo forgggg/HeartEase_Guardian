@@ -4,11 +4,12 @@ import json
 import logging
 import re
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from time import monotonic
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from ..moderation.review import mask_model_contacts
 from ..text_model import TextModelClient
 
 logger = logging.getLogger(__name__)
@@ -46,6 +47,8 @@ class Evidence:
         return {**record, "text": self.text}
 
     def instruction(self) -> str:
+        if self.single_action and self.source == "长风":
+            return f"{self.id} 从已核对的跟进重点中选择一项最适合作为摘要的内容。只返回含一个整数编号的数组。"
         if self.single_action:
             return f"{self.id} 按辅导员的问题与岗位要求选择一项最合适的准备建议，只返回含一个整数编号的数组。"
         if self.choices and self.focus_job:
@@ -71,6 +74,8 @@ class Evidence:
             raise ValueError("资料编号无效")
         if self.single_action and len(answer) != 1:
             raise ValueError("只能选一项准备建议")
+        if self.single_action and self.source == "长风":
+            return self.choices[answer[0] - 1]
         if self.focus_job:
             if len(answer) != 1:
                 raise ValueError("就业准备重点只能选一项")
@@ -178,12 +183,15 @@ async def interpret(
         if len(item.text) > remaining:
             # A shorter prompt must not silently discard the second domain.
             return None
-        allowed[item.id] = item
+        allowed[item.id] = replace(
+            item, text=mask_model_contacts(item.text), focus_job=mask_model_contacts(item.focus_job),
+            choices=tuple(mask_model_contacts(choice) for choice in item.choices),
+        )
         remaining -= len(item.text)
     if not allowed:
         return None
     try:
-        result = ReplyInterpretation.model_validate(await model(question, tuple(allowed.values())))
+        result = ReplyInterpretation.model_validate(await model(mask_model_contacts(question), tuple(allowed.values())))
         if set(result.evidence_ids) != set(allowed):
             raise ValueError("模型解读包含无法验证的引用")
         _validated_text(result.summary, "\n".join(allowed[ref].text for ref in result.evidence_ids))

@@ -68,6 +68,19 @@
       background: #fff; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65;
     }
     .message[data-role="user"] .message-body { background: var(--wash); border-color: var(--wash); }
+    .profile-body { white-space: normal; line-height: 1.65; }
+    .profile-body strong {
+      display: block; color: var(--accent); margin: 16px 0 6px; padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .profile-body strong:first-child { margin-top: 0; padding-top: 0; border: 0; font-size: 1.05em; }
+    .profile-row { display: block; padding: 2px 0; text-wrap: pretty; }
+    .profile-row:has(.profile-label) { display: grid; grid-template-columns: clamp(6em, 28%, 9.5em) 1fr; }
+    .profile-label { color: var(--muted); }
+    @media (max-width: 540px) {
+      .profile-row:has(.profile-label) { grid-template-columns: 1fr; padding: 5px 0; }
+      .profile-label { font-size: .85em; }
+    }
     .message-body[data-waiting] {
       display: flex; align-items: center; gap: 9px;
       padding: 1px 5px; border: 0; background: transparent; color: var(--muted); font-size: .875rem;
@@ -80,13 +93,23 @@
     @media (prefers-reduced-motion: reduce) {
       .message-body[data-waiting]::before { animation: none; }
     }
+    .source-list { margin: 8px 5px; color: var(--muted); font-size: .85rem; }
+    .source-list summary { cursor: pointer; padding: 4px 0; }
+    .source-list ul { padding-left: 8px; list-style: none; line-height: 1.6; }
+    .source-list details[open] summary { color: var(--ink); }
     .references { margin: 5px; color: var(--muted); font-size: .79rem; }
     .copy { margin: 5px; padding: 3px 8px; }
     .controls { margin-top: auto; }
     .categories, .questions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-    .category { border-radius: 20px; }
-    .category[aria-pressed="true"] { border-color: #91ad9e; color: var(--accent); background: var(--wash); }
+    .category { display: inline-flex; align-items: center; gap: 9px; border-radius: 20px; }
+    .category::after {
+      content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+      transform: translateY(-1.5px) rotate(45deg); opacity: .7;
+    }
+    .category[aria-expanded="true"] { border-color: #91ad9e; color: var(--accent); background: var(--wash); }
+    .category[aria-expanded="true"]::after { transform: translateY(1.5px) rotate(225deg); }
     .questions { padding: 10px; border: 1px solid var(--line); border-radius: 12px; }
+    .questions .scope-note { flex-basis: 100%; color: var(--muted); font-size: .84rem; line-height: 1.5; }
     .question { text-align: left; }
     .composer {
       display: flex; flex-direction: column; gap: 10px; padding: 12px; background: #fff;
@@ -106,6 +129,36 @@
     dialog input { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; color: var(--ink); }
     dialog .feedback { padding: 0; margin: 8px 0 0; color: #96392b; }
     .dialog-actions { margin-top: 18px; display: flex; justify-content: flex-end; gap: 8px; }
+    .bell { display: flex; gap: 6px; align-items: center; color: var(--accent); }
+    #unread { display: inline-grid; place-items: center; font-size: .75rem; color: white; background: #ab482e;
+      border-radius: 16px; min-width: 19px; height: 19px; padding: 0 5px; }
+    #alerts { color: var(--ink); width: min(570px, calc(100% - 24px)); padding: 0; overflow: hidden; }
+    #alerts[open] { display: flex; flex-direction: column; max-height: 91dvh; }
+    .alert-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .alert-head { padding: 20px 22px 14px; border-bottom: 1px solid var(--line); }
+    #alerts h2 { margin: 0; letter-spacing: .03em; }
+    .alert-meta, .alert-note { font-size: .82rem; color: var(--muted); line-height: 1.7; }
+    .alert-meta { margin-top: 9px; }
+    #alert-list { overflow-y: auto; max-height: min(68dvh, 600px); }
+    .alert-row { padding: 17px 22px; line-height: 1.7; font-size: .91rem; overflow-wrap: anywhere; }
+    .alert-row + .alert-row { border-top: 1px solid var(--line); }
+    .alert-row strong { font-size: 1.02rem; }
+    .alert-class { font-size: .8rem; color: var(--muted); margin-left: 7px; }
+    .alert-tag { color: #92361f; background: #fceae6; border-radius: 6px; padding: 2px 8px;
+      font-size: .8rem; font-weight: 600; flex-shrink: 0; }
+    .alert-tag.medium { background: #fbf0d9; color: #88520f; }
+    .alert-tag.review { background: #e9eff6; color: #395776; }
+    .alert-evidence { margin: 7px 0 4px; }
+    .alert-action { color: var(--accent); }
+    .alert-tools { margin-top: 10px; display: flex; justify-content: flex-end; gap: 12px; align-items: center; }
+    .alert-tools .button { padding: 5px 9px; font-size: .8rem; }
+    .alert-note { padding: 12px 22px; background: #f4f7f3; border-top: 1px solid var(--line); }
+    @media (max-width: 720px) {
+      .bell-text, .connection { display: none; }
+      .brand { gap: 6px; font-size: .95rem; }
+      .header-inner { gap: 6px; padding-inline: 9px; }
+      .header-actions { flex-wrap: wrap; justify-content: flex-end; }
+    }
     @media (max-width: 560px) {
       .header-inner { min-height: 61px; }
       .workspace { min-height: calc(100dvh - 61px); padding-top: 15px; }
@@ -121,8 +174,13 @@
     <div class="header-inner">
       <div class="brand"><span class="mark" aria-hidden="true">长</span><span>西理长风</span></div>
       <div class="header-actions">
-        <span class="connection" id="connection" role="status">未连接</span>
-        <button id="connect" class="button" type="button">连接服务</button>
+        <span class="connection" id="connection" role="status">未登录</span>
+        <button id="bell" class="button bell" type="button" aria-label="烽火提醒" aria-haspopup="dialog" disabled>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 6-2.5 8h17C20.5 15 18 15 18 9ZM10 20a2.3 2.3 0 0 0 4 0M12 2v1"/>
+          </svg><span class="bell-text">烽火提醒</span><span id="unread" hidden></span>
+        </button>
+        <button id="connect" class="button" type="button">登录</button>
         <button id="new-session" class="button" type="button" disabled>新建会话</button>
       </div>
     </div>
@@ -130,7 +188,7 @@
 
   <main class="workspace">
     <section class="welcome" id="welcome">
-      <h1>你好，我是长风</h1>
+      <h1>您好，我是长风</h1>
       <p>用一条联调问句体验发送、流式回复和会话恢复。</p>
       <button id="sample" class="button sample" type="button">使用试用问句</button>
     </section>
@@ -150,15 +208,30 @@
     </div>
   </main>
 
+  <dialog id="alerts" aria-labelledby="alert-title">
+    <div class="alert-head">
+      <div class="alert-bar">
+        <h2 id="alert-title">烽火提醒</h2>
+        <div>
+          <button id="rescan" type="button" class="button">重新筛查</button>
+          <button id="hide-alerts" type="button" class="button">关闭</button>
+        </div>
+      </div>
+      <p class="alert-meta" id="alert-meta" role="status"></p>
+    </div>
+    <section id="alert-list" aria-label="待关注学生"></section>
+    <p class="alert-note">联调数据仅供核实。标记已读只影响您的提醒，不会通知学生。</p>
+  </dialog>
+
   <dialog id="access" aria-labelledby="access-title">
     <form id="credentials">
-      <h2 id="access-title">连接长风服务</h2>
-      <label for="token">本地联调令牌</label>
+      <h2 id="access-title">辅导员登录</h2>
+      <label for="token">本地联调口令</label>
       <input id="token" type="password" autocomplete="off" required>
       <p class="feedback" id="access-error" role="status" hidden></p>
       <div class="dialog-actions">
         <button id="close-access" type="button" class="button">取消</button>
-        <button id="login" class="button primary" type="submit">连接</button>
+        <button id="login" class="button primary" type="submit">登录</button>
       </div>
     </form>
   </dialog>
@@ -168,14 +241,22 @@
     const messages = get("messages");
     const input = get("message");
     const access = get("access");
-    const sessionKey = "changfeng-preview-session";
-    const state = { token: "", sessionId: "", busy: false, pending: null, template: null, category: null };
+    const liveDirectory = document.documentElement.dataset.directory === "yiban";
+    const sessionKey = liveDirectory ? "changfeng-yiban-session" : "changfeng-preview-session";
+    const manualLoginKey = liveDirectory ? "changfeng-yiban-require-login" : "changfeng-require-login";
+    const state = { token: "", user: null, sessionId: "", busy: false, pending: null, template: null, category: null };
 
     const categories = [
-      ["学生信息", "student", ["查询【学生姓名】的基本信息", "【学生姓名】目前的学籍状态是什么？"]],
+      ["学生信息", "student", ["查询【学生姓名】的基本信息", "【学生姓名】的邮箱是多少？", "【学生姓名】的电话是多少？", "【学生姓名】目前的学籍状态是什么？"]],
       ["学业情况", "academic", ["【学生姓名】本学期的学业情况怎么样？", "【学生姓名】还有哪些必修课没通过？", "【年级】【专业】的毕业要求是什么？"]],
       ["就业情况", "career", ["对于【学生姓名】，有什么就业建议？", "【学生姓名】目前有哪些可以考虑投递的岗位？", "有哪些往届就业案例适合【学生姓名】参考？"]],
-      ["预警情况", "warning", ["【学生姓名】目前有没有学业预警？", "【学生姓名】的学业预警是怎么触发的？", "【学生姓名】有延毕风险吗？"]],
+      ["预警情况", "warning", [
+        "【学生姓名】目前有没有学业预警？", "【学生姓名】的学业预警是怎么触发的？",
+        "【学生姓名】这学期有学业风险吗？", "【学生姓名】有延毕风险吗？",
+        "【学生姓名】的综合学业风险如何？", "【学生姓名】重修能赶上毕业审核吗？",
+        "哪些学生需要我优先关注？为什么？", "我所带的学生中，哪些人存在延毕风险？",
+        "哪些学生最近连续两个学期成绩下降？", "哪些学生连续挂科？",
+      ]],
       ["待办情况", "todo", ["我今天有哪些待办？", "我还有哪些待办快到期了？", "我还有哪些预警待复核？"]],
     ];
 
@@ -192,24 +273,47 @@
       input.value = text;
       state.template = hint;
       input.focus();
+      const slot = /【[^】]+】/.exec(text);
+      if (slot) input.setSelectionRange(slot.index, slot.index + slot[0].length);
     }
 
-    function showCategory(index) {
-      state.category = state.category === index ? null : index;
+    const directoryQuestions = [
+      "我都带哪些学生", "他们的学号呢", "查询【学生姓名】的个人信息",
+      "查询学号【学号】的个人信息", "我刚刚都问了你哪些问题"
+    ];
+
+    if (liveDirectory) {
+      get("welcome").querySelector("p").textContent = "可查询本人所带学生的姓名、学号、学院、专业和班级。数据来自远端测试库，仅供本机只读联调。";
+      get("access-title").textContent = "远端测试库 · 辅导员登录";
+    }
+
+    function setCategory(index) {
+      state.category = index;
       [...get("categories").children].forEach((node, i) => {
-        node.setAttribute("aria-pressed", String(i === state.category));
+        node.setAttribute("aria-expanded", String(i === index));
       });
       const panel = get("questions");
       panel.replaceChildren();
-      panel.hidden = state.category === null;
+      panel.hidden = index === null;
       if (panel.hidden) return;
-      const [, id, questions] = categories[index];
+      const [label, id, questions] = categories[index];
+      if (liveDirectory) {
+        const note = document.createElement("p");
+        note.className = "scope-note";
+        note.textContent = id === "student"
+          ? "当前可查姓名、学号、学院、专业和班级。电话、邮箱和学籍状态暂未开放。"
+          : "远端测试库暂未接入" + label + "。可点选模板编辑问题，暂时查不到这类业务记录。";
+        panel.append(note);
+        if (id === "student") {
+          directoryQuestions.forEach(text => panel.append(button(text, () => fill(text), "button question")));
+        }
+      }
       questions.forEach((text, i) => panel.append(button(text, () => fill(text, id + "-" + (i + 1)), "button question")));
     }
 
     categories.forEach(([label], index) => {
-      const entry = button(label, () => showCategory(index), "button category");
-      entry.setAttribute("aria-pressed", "false");
+      const entry = button(label, () => setCategory(state.category === index ? null : index), "button category");
+      entry.setAttribute("aria-expanded", "false");
       entry.setAttribute("aria-controls", "questions");
       get("categories").append(entry);
     });
@@ -219,19 +323,58 @@
       element.hidden = !text;
     }
 
+    let expiryTimer;
+    let requests = new AbortController();
+
+    function clearLogin(notice = "", forget = false) {
+      clearTimeout(expiryTimer);
+      requests.abort();
+      requests = new AbortController();
+      state.token = "";
+      state.user = null;
+      state.sessionId = "";
+      state.pending = null;
+      state.template = null;
+      setCategory(null);
+      input.value = "";
+      get("token").value = "";
+      sessionStorage.setItem(manualLoginKey, "1");
+      if (forget) sessionStorage.removeItem(sessionKey);
+      ++alertSequence;
+      alerts.close();
+      get("alert-list").replaceChildren();
+      get("alert-meta").textContent = "";
+      get("unread").hidden = true;
+      get("unread").textContent = "";
+      get("bell").setAttribute("aria-label", "烽火提醒");
+      get("rescan").disabled = false;
+      showHistory([]);
+      syncControls();
+      feedback(get("feedback"), notice);
+      if (notice) {
+        openConnection();
+        feedback(get("access-error"), notice);
+      }
+    }
+
     async function request(path, { token = state.token, method = "GET", data } = {}) {
       const headers = { Authorization: "Bearer " + token };
       if (data) headers["Content-Type"] = "application/json";
       let response;
       try {
-        response = await fetch(path, { method, headers, cache: "no-store", body: data ? JSON.stringify(data) : undefined });
+        response = await fetch(path, { method, headers, signal: requests.signal, cache: "no-store", body: data ? JSON.stringify(data) : undefined });
       } catch {
-        throw new Error("暂时无法连接长风服务。");
+        throw new Error("暂时无法辅导员登录。");
       }
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         const error = new Error(typeof errorData.detail === "string" ? errorData.detail : "请求失败，请重试。");
         error.status = response.status;
+        if (response.status === 401) error.message = "登录凭据无效或已过期，请重新登录。";
+        if (state.token && state.token === token &&
+            (response.headers.get("X-Auth-Status") === "failed" || response.status === 401)) {
+          clearLogin(error.message);
+        }
         throw error;
       }
       return response;
@@ -241,10 +384,14 @@
     const messagePath = id => sessions + "/" + encodeURIComponent(id) + "/messages";
 
     function syncControls() {
-      get("connection").textContent = state.token ? "已连接 · 本地联调" : "未连接";
+      get("connection").textContent = state.user ? state.user.name + (liveDirectory ? " · 远端只读" : " · 本地联调") : "未登录";
+      get("connection").title = state.user?.organization || "";
+      get("connect").textContent = state.token ? "退出登录" : "登录";
       get("connection").dataset.connected = String(Boolean(state.token));
       get("connect").disabled = state.busy;
       get("new-session").disabled = state.busy || !state.token;
+      get("bell").hidden = !state.user?.permissions?.includes("risk.screen");
+      get("bell").disabled = !state.token || get("bell").hidden;
       get("send").disabled = state.busy || Boolean(state.pending);
       get("retry").hidden = !state.pending || state.busy;
     }
@@ -260,7 +407,7 @@
 
       const speaker = document.createElement("p");
       speaker.className = "speaker";
-      speaker.textContent = role === "user" ? "你" : "长风";
+      speaker.textContent = role === "user" ? "您" : "长风";
       const body = document.createElement("p");
       body.className = "message-body";
       body.textContent = text;
@@ -273,44 +420,62 @@
     }
 
     const stageMessages = {
-      input_review: "正在审核你的提问…",
-      recognize_intent: "正在识别需要查询的事项…",
+      input_review: "正在审核您的提问…",
+      recognize_intent: "正在识别您的需求…",
+      query_history: "正在核对本次会话中可查看的提问…",
+      summarize_session: "正在核对本次会话的讨论内容和待确认事项…",
+      restore_topic: "正在核对之前讨论的学生和查询条件…",
+      select_evidence: "正在核对本次讨论涉及的学生和任务…",
+      refresh_evidence: "正在按学生重新查询业务资料…",
+      compose_analysis: "正在整理依据、待核实事项和跟进建议…",
       query_academic: "学海正在查询学业资料…",
+      query_warnings: "烽火正在核对已有预警和复核记录…",
+      check_signals: "烽火正在对照预警规则检查学期指标…",
+      compare_terms: "正在核对相邻学期的成绩变化和课程通过情况…",
+      check_retake: "正在核对重修报名、考核与毕业审核时间…",
+      screen_roster: "烽火正在逐一核对您所带学生的风险依据…",
+      check_plan: "正在核对学生信息和适用的培养方案…",
+      assess_graduation: "烽火正在对照培养方案核算学分差额…",
       query_career: "鹏程正在查询就业资料…",
       query_academic_and_career: "学海和鹏程正在分别查询学业和就业资料…",
       handle_task: "正在查询相关资料…",
-      compose_reply: "长风正在整理查询结果…",
+      compose_reply: "长风正在整理答复…",
       output_review: "正在审核即将发送的答复…",
     };
 
     const stepMessages = {
       input_rules: {
-        done: "提问的本地检查已完成。",
-        redacted: "已隐藏提问中的联系方式。",
+        running: "正在用本地规则检查提问…",
+        redacted: "提问中的联系方式已隐藏。",
+        done: "提问已完成本地规则检查。",
+      },
+      output_rules: {
+        running: "正在用本地规则检查答复…",
+        redacted: "答复中的联系方式已隐藏。",
+        done: "答复已完成本地规则检查。",
       },
       input_semantic: {
         running: "正在结合语境审核提问…",
         allowed: "提问已通过语义审核。",
-        needs_info: "语义审核提示需要补充或调整提问。",
+        uncertain: "提问已完成语义审核，已放行。",
         blocked: "提问未通过语义审核。",
         unavailable: "提问的语义审核暂时无法完成。",
       },
       input_decision: {
-        needs_info: "继续查询前需要补充提问。",
         blocked: "提问未通过内容审核。",
         unavailable: "提问审核暂不可用。",
       },
-      intent_rules: { done: "已完成查询事项的规则匹配。" },
+      intent_rules: { done: "已完成本轮请求的规则匹配。" },
       intent_model: {
-        running: "正在确认要查什么…",
-        fallback: "已采用规则判断查询事项。",
+        running: "正在理解您的请求…",
+        fallback: "已按规则识别您的请求。",
       },
       intent_decision: {
-        done: "已识别本轮需要查询的事项。",
-        needs_info: "还需要补充一点信息才能完成查询。",
-        empty: "已确认该问题超出当前服务范围。",
-        partial: "已识别出部分查询事项。",
-        unavailable: "暂时无法确认需要查询的事项。",
+        done: "已识别您的请求。",
+        needs_info: "还需要您补充一点信息。",
+        empty: "这项操作暂未接入，正在整理可行的做法。",
+        partial: "已识别出部分请求。",
+        unavailable: "暂时无法识别您的请求。",
       },
       dispatch: { done: "已将查询任务交给相应的智能体。" },
       academic_call: {
@@ -341,17 +506,15 @@
         unavailable: "招聘岗位暂时无法查询。",
       },
       reply_model: {
-        running: "长风正在根据查询结果整理要点…",
-        done: "长风已从查询结果中整理出要点。",
+        running: "长风正在组织答复…",
+        done: "长风已整理好答复。",
+        unavailable: "暂时无法生成答复。",
         fallback: "已使用查到的资料整理答复。",
-      },
-      output_rules: {
-        done: "答复的本地检查已完成。",
-        redacted: "已隐藏答复中的联系方式。",
       },
       output_semantic: {
         running: "正在结合提问审核答复内容…",
         allowed: "答复已通过语义审核。",
+        uncertain: "答复已完成语义审核，已放行。",
         blocked: "答复未通过语义审核。",
         unavailable: "答复的语义审核暂时无法完成。",
       },
@@ -364,49 +527,111 @@
     function liveProgress(view) {
       view.body.dataset.waiting = "";
       view.body.setAttribute("role", "status");
-      const outcomes = [];
-      let latest = "";
-      let displayed = "";
-      let timer = null;
+      const stages = [];
+      let detail = "";
+      let stageTimer = null;
+      let detailTimer = null;
+      let finished = false;
 
-      // Preserve the order of results in a burst, and keep only the latest activity.
-      function advance() {
-        timer = null;
-        const message = outcomes.shift() ?? latest;
-        if (message === displayed && !outcomes.length && latest === displayed) return;
-        displayed = message;
+      function show(message) {
+        if (!message || message === view.body.textContent) return;
         view.body.textContent = message;
         scrollMessages();
-        timer = setTimeout(advance, 360);
+      }
+
+      // Keep business stages in stream order. A newer stage supersedes all step details.
+      function advance() {
+        stageTimer = detailTimer = null;
+        if (finished) return;
+        if (stages.length) {
+          show(stages.shift());
+          // Allow a paint even when several SSE frames arrive in the same read.
+          stageTimer = setTimeout(advance, 80);
+        } else if (detail) {
+          show(detail);
+          detail = "";
+          detailTimer = setTimeout(advance, 360);
+        }
       }
 
       return {
-        update(message, isOutcome = false) {
-          if (!message || message === latest) return;
-          latest = message;
-          if (isOutcome) outcomes.push(message);
-          if (timer === null) advance();
+        stage(message) {
+          if (finished) return;
+          clearTimeout(detailTimer);
+          detailTimer = null;
+          detail = "";
+          stages.push(message);
+          if (stageTimer === null) advance();
+        },
+        update(message) {
+          if (finished) return;
+          detail = message;
+          if (stageTimer === null && detailTimer === null) advance();
         },
         finish() {
-          clearTimeout(timer);
+          finished = true;
+          clearTimeout(stageTimer);
+          clearTimeout(detailTimer);
+          stages.length = 0;
+          detail = "";
           delete view.body.dataset.waiting;
           view.body.removeAttribute("role");
         },
       };
     }
 
+    function renderProfile(body, text) {
+      body.classList.add("profile-body");
+      body.replaceChildren();
+      let heading = true;
+      text.split("\n").forEach((line, index) => {
+        if (index) body.append("\n");
+        if (!line) { heading = true; return; }
+        const row = document.createElement(heading ? "strong" : "span");
+        if (!heading) row.className = "profile-row";
+        const split = line.indexOf("　");
+        if (!heading && split > 0) {
+          const label = document.createElement("span");
+          label.className = "profile-label";
+          label.textContent = line.slice(0, split + 1);
+          row.append(label, line.slice(split + 1));
+        } else {
+          row.textContent = line;
+        }
+        body.append(row);
+        heading = false;
+      });
+    }
+
     function renderResult(view, item) {
-      view.body.textContent = item.reply?.text || item.notice || "本轮已结束。";
+      const text = item.reply?.text || item.notice || "本轮已结束。";
+      const profile = text.startsWith("学生画像 · ");
+      if (profile) renderProfile(view.body, text);
+      else view.body.textContent = text;
       const references = item.reply?.citations || [];
       if (references.length) {
         const list = document.createElement("ul");
         list.className = "references";
-        references.forEach(({ title, locator }) => {
+        references.forEach(({ title, locator, version, quote }) => {
           const item = document.createElement("li");
-          item.textContent = locator ? title + " · " + locator : title;
+          const label = locator ? title + " · " + locator : title;
+          if (quote) {
+            const details = document.createElement("details");
+            const summary = document.createElement("summary");
+            summary.textContent = label;
+            details.append(summary, document.createTextNode(quote + "（" + version + "）"));
+            item.append(details);
+          } else item.textContent = label;
           list.append(item);
         });
-        view.element.append(list);
+        if (references.some(ref => ref.quote)) {
+          const sources = document.createElement("details");
+          sources.className = "source-list";
+          const summary = document.createElement("summary");
+          summary.textContent = "查看依据（" + references.length + " 条）";
+          sources.append(summary, list);
+          view.element.append(sources);
+        } else view.element.append(list);
       }
       if (item.reply?.text) {
         const copy = button("复制", async () => {
@@ -434,7 +659,30 @@
         }, "button copy");
         view.element.append(copy);
       }
-      scrollMessages();
+      if (profile) {
+        messages.scrollTop += view.element.getBoundingClientRect().top - messages.getBoundingClientRect().top - 8;
+      } else scrollMessages();
+    }
+
+    // The draft bubble appears before the server returns the reviewed version.
+    // Mask its display only, preserving the submitted question and retry payload.
+    function pendingQuestion(text) {
+      const normalized = text.replace(/[！-～]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0));
+      const contacts = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|(?<!\d)(?:\+?86[ -]?)?1[3-9]\d[ -]?\d{4}[ -]?\d{4}(?!\d)|(?<!\d)(?:\+86[ -]?)?\(?0\d{2,3}\)?[ -]?\d{3,4}[ -]?\d{4}(?!\d)/g;
+      let result = "", end = 0;
+      for (const match of normalized.matchAll(contacts)) {
+        result += text.slice(end, match.index) + "****";
+        end = match.index + match[0].length;
+      }
+      const masked = result + text.slice(end);
+      return liveDirectory ? masked.replace(/(?<!\d)\d{10}(?!\d)/g, "【编号已隐藏】") : masked;
+    }
+
+    function questionText(item) {
+      if (item.message) return item.message.replaceAll("[联系方式已隐藏]", "****");
+      // Never reconstruct an unapproved or revoked question from the submitted draft.
+      if (item.status === "revise") return "提问需要补充，原文已隐藏";
+      return "本次提问已隐藏";
     }
 
     function showHistory(items) {
@@ -442,12 +690,27 @@
       messages.hidden = !items.length;
       get("welcome").hidden = Boolean(items.length);
       items.forEach(item => {
-        if (item.message) addMessage("user", item.message);
+        addMessage("user", questionText(item));
         renderResult(addMessage("assistant", ""), item);
       });
     }
 
-    async function connect(token, newSession = false) {
+    async function signIn(secret) {
+      const response = await request("/v1/auth/login", { token: secret, method: "POST" });
+      const login = await response.json();
+      state.token = login.access_token;
+      state.user = login.user;
+      expiryTimer = setTimeout(() => clearLogin("登录已过期，请重新登录。"), login.expires_in * 1000);
+      try {
+        await connect();
+      } catch (error) {
+        if (state.token === login.access_token) clearLogin(error.message);
+        throw error;
+      }
+    }
+
+    async function connect(newSession = false) {
+      const token = state.token;
       const previous = newSession ? null : sessionStorage.getItem(sessionKey);
       let id = previous;
       let items = [];
@@ -463,14 +726,110 @@
         const current = await (await request(sessions, { token, method: "POST" })).json();
         id = current.session_id;
       }
+      if (token !== state.token) throw new Error("登录状态已变更，请重新登录。");
       state.sessionId = id;
-      state.token = token;
       state.pending = null;
+      get("unread").hidden = true;
+      loadAlerts();
       sessionStorage.setItem(sessionKey, id);
       showHistory(items);
       feedback(get("feedback"));
       syncControls();
     }
+
+    const alerts = get("alerts");
+    let alertSequence = 0;
+    function alertText(parent, tag, text, style = "") {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      el.className = style;
+      parent.append(el);
+      return el;
+    }
+
+    function showAlerts(data) {
+      const list = get("alert-list");
+      list.replaceChildren();
+      const stamp = new Date(data.checked_at).toLocaleString("zh-CN", { hour12: false });
+      get("alert-meta").textContent = "已筛查 " + data.total + " 人 · " + data.unread + " 条未读" +
+        (data.incomplete ? " · " + data.incomplete + " 人资料待补齐或更新" : "") + "　" + stamp;
+      if (!data.items.length) {
+        alertText(list, "p", !data.total ? "当前没有可筛查的学生。" :
+          data.incomplete ? "可核实的资料中暂无提醒，部分风险仍待核实。" : "当前没有需要关注的风险信号。", "alert-row");
+      }
+      for (const item of data.items) {
+        const row = alertText(list, "article", "", "alert-row");
+        const header = alertText(row, "div", "", "alert-bar");
+        const title = alertText(header, "div", "");
+        const [name, ...groups] = item.label.split("（");
+        const group = groups.join("（");
+        alertText(title, "strong", name);
+        if (group) alertText(title, "span", group.replace(/）$/, ""), "alert-class");
+        alertText(header, "span", item.category, "alert-tag " + item.level);
+        alertText(row, "p", item.evidence, "alert-evidence");
+        alertText(row, "p", "建议" + item.action + "。", "alert-action");
+        const actions = alertText(row, "div", "", "alert-tools");
+        if (item.read) alertText(actions, "span", "已读", "alert-meta");
+        else actions.append(button("标为已读", () => loadAlerts("/" + item.id + "/read"), "button"));
+        if (!state.busy && !state.pending && !input.value && name !== "姓名待核实") {
+          actions.append(button("填入追问", () => {
+            alerts.close();
+            fill(name + "的综合学业风险如何？");
+          }, "button primary"));
+        }
+      }
+    }
+
+    async function loadAlerts(action = "") {
+      if (!state.token || !state.user?.permissions?.includes("risk.screen")) return;
+      const seq = ++alertSequence;
+      const detailed = alerts.open;
+      const count = get("unread");
+      get("rescan").disabled = true;
+      if (detailed) {
+        get("alert-meta").textContent = action === "/refresh" ? "正在重新筛查…" : "正在核对提醒…";
+        get("alert-list").replaceChildren();
+      }
+      try {
+        const res = await request("/v1/chat/alerts" + (action || (detailed ? "" : "/summary")),
+          { method: action ? "POST" : "GET" });
+        const data = await res.json();
+        if (seq !== alertSequence) return;
+        count.textContent = String(data.unread);
+        count.hidden = !data.unread;
+        get("bell").setAttribute("aria-label", "烽火提醒，" + data.unread + " 条未读");
+        if (alerts.open && detailed) showAlerts(data);
+      } catch (error) {
+        if (seq !== alertSequence) return;
+        count.hidden = false;
+        count.textContent = "!";
+        get("bell").setAttribute("aria-label", "烽火提醒暂不可用");
+        get("alert-meta").textContent = error.message;
+      } finally {
+        if (seq === alertSequence) get("rescan").disabled = false;
+      }
+    }
+    get("bell").addEventListener("click", () => { alerts.showModal(); loadAlerts(); });
+    get("hide-alerts").addEventListener("click", () => alerts.close());
+    alerts.addEventListener("close", () => get("alert-list").replaceChildren());
+    get("rescan").addEventListener("click", () => loadAlerts("/refresh"));
+    setInterval(() => {
+      if (!document.hidden && !get("rescan").disabled) loadAlerts();
+    }, 60000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !get("rescan").disabled) loadAlerts();
+    });
+
+    async function checkLogin() {
+      if (!state.token || document.hidden) return;
+      try {
+        await request("/v1/auth/me");
+      } catch {
+        // Only a definitive authentication failure clears the session in request().
+      }
+    }
+    setInterval(checkLogin, 30000);
+    document.addEventListener("visibilitychange", checkLogin);
 
     function openConnection() {
       if (access.open) return;
@@ -519,6 +878,7 @@
     async function sendPending() {
       state.busy = true;
       syncControls();
+      const token = state.token;
       const { data, user, assistant } = state.pending;
       let streamed = "";
       let stageMessage = "";
@@ -532,12 +892,12 @@
             progress.update(payload.status === "completed" ? "正在恢复答复…" : "已收到提问。");
           } else if (event === "progress" && Object.hasOwn(stageMessages, payload.stage)) {
             stageMessage = stageMessages[payload.stage];
-            progress.update(stageMessage);
+            progress.stage(stageMessage);
           } else if (event === "step" && Object.hasOwn(stepMessages, payload.step)) {
             const labels = stepMessages[payload.step];
             if (Object.hasOwn(labels, payload.state)) {
               const label = payload.step === "dispatch" && stageMessage ? "已分派任务，" + stageMessage : labels[payload.state];
-              progress.update(label, payload.state !== "running");
+              progress.update(label);
             }
           } else if (event === "delta") {
             if (!streamed) progress.finish();
@@ -546,21 +906,27 @@
           }
         });
         progress.finish();
+        if (token !== state.token) return;
+        if (result.message_code === "auth_failed") {
+          clearLogin(result.notice);
+          return;
+        }
         renderResult(assistant, result);
         state.pending = null;
-        user.element.remove();
-        if (result.status === "revise" && !input.value) {
-          if (result.message_code === "contact_context_needed") input.focus();
-          else fill(data.message, data.template_hint);
-        }
+        // The completion event omits the question. Only history can supply the approved text.
+        user.body.textContent = ["revise", "blocked", "denied"].includes(result.status)
+          ? questionText(result) : "提问已发送";
+        if (result.status === "needs_info" && !input.value) input.focus();
         try {
           const history = await (await request(messagePath(state.sessionId))).json();
-          showHistory(history.items);
+          if (token === state.token) showHistory(history.items);
         } catch {
+          if (token !== state.token) return;
           feedback(get("feedback"), "答复已收到，历史消息可重新连接后查看。");
         }
       } catch (error) {
         progress.finish();
+        if (token !== state.token) return;
         assistant.body.textContent = error.message;
         feedback(get("feedback"), "点击「恢复本轮」可继续等待或重放这次请求。");
       } finally {
@@ -569,16 +935,26 @@
       }
     }
 
-    const sampleQuestion = "张晨本学期的学业情况怎么样？";
+    const sampleQuestion = liveDirectory ? "我都带哪些学生" : "张晨本学期的学业情况怎么样？";
     get("sample").addEventListener("click", () => fill(sampleQuestion));
-    get("connect").addEventListener("click", openConnection);
+    get("connect").addEventListener("click", async () => {
+      if (!state.token) return openConnection();
+      const token = state.token;
+      clearLogin("", true);
+      try {
+        await request("/v1/auth/logout", { token, method: "POST" });
+      } catch {
+        if (!state.token) feedback(get("feedback"), "已清空本页，暂时无法确认服务端退出状态。");
+      }
+    });
     get("close-access").addEventListener("click", () => access.close());
     get("credentials").addEventListener("submit", async event => {
       event.preventDefault();
       const login = get("login");
       login.disabled = true;
       try {
-        await connect(get("token").value.trim());
+        sessionStorage.setItem(manualLoginKey, "1");
+        await signIn(get("token").value.trim());
         access.close();
         get("token").value = "";
         if (!messages.children.length && !input.value) fill(sampleQuestion);
@@ -594,7 +970,8 @@
       state.busy = true;
       syncControls();
       try {
-        await connect(state.token, true);
+        await connect(true);
+        setCategory(null);
         fill("");
       } catch (error) {
         feedback(get("feedback"), error.message);
@@ -615,12 +992,20 @@
       if (state.busy || state.pending || !input.value.trim()) return;
       if (!state.token) return openConnection();
       const message = input.value.trim();
+      const slot = /【(学生姓名|学号|年级|专业)】/.exec(input.value);
+      if (slot) {
+        input.focus();
+        input.setSelectionRange(slot.index, slot.index + slot[0].length);
+        feedback(get("feedback"), "请填入" + slot[1] + "后发送。");
+        return;
+      }
       const data = { client_message_id: crypto.randomUUID(), message };
       if (state.template) data.template_hint = state.template;
+      setCategory(null);
       fill("");
       state.pending = {
         data,
-        user: addMessage("user", message),
+        user: addMessage("user", pendingQuestion(message)),
         assistant: addMessage("assistant", ""),
       };
       sendPending();
@@ -631,11 +1016,14 @@
     });
 
     async function connectLocalPreview() {
-      if (!["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)) return;
+      if (liveDirectory) return openConnection();
+      const previewToken = document.documentElement.dataset.previewToken;
+      if (!previewToken || sessionStorage.getItem(manualLoginKey) ||
+          !["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)) return;
       state.busy = true;
       syncControls();
       try {
-        await connect("xaut");
+        await signIn(previewToken);
       } catch {
         // The connection dialog is available when a different local token is configured.
       } finally {

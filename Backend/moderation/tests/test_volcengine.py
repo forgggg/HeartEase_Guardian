@@ -44,15 +44,18 @@ def run_review(send, *, direction="input", content=None):
 
 @pytest.mark.parametrize(("action", "risks", "decision"), [
     (1, None, "allow"),
-    (2, [PRIVACY], "revise"),
+    (2, [PRIVACY], "block"),
     (2, [PRIVACY, OTHER], "block"),
     (3, [OTHER], "allow"),
-    (3, [PRIVACY], "revise"),
-    (4, [PRIVACY], "revise"),
+    (3, [PRIVACY], "allow"),
+    (4, [PRIVACY], "block"),
     (5, [OTHER], "block"),
 ])
 def test_maps_vendor_decisions(action, risks, decision):
+    requests = []
+
     def send(request):
+        requests.append(request)
         assert request.url == (
             "https://cn-beijing.sdk.access.llm-shield.omini-shield.com/v2/moderate?Action=Moderate&Version=2025-08-31"
         )
@@ -66,6 +69,7 @@ def test_maps_vendor_decisions(action, risks, decision):
         return httpx.Response(200, json=provider_response(action, risks=risks))
 
     result = run_review(send)
+    assert len(requests) == 1
     assert result.decision == decision
     assert (result.approved_content is not None) == (decision == "allow")
 

@@ -231,3 +231,23 @@ def test_duplicate_model_reads_are_coalesced():
     result = recognize("张晨最近的学习表现咋样了？", model=model)
     assert len(result.tasks) == 1
     assert result.tasks[0].known_fields == {"student_name": "张晨"}
+
+
+@pytest.mark.parametrize("question,focus", [
+    ("张晨的综合学业风险如何？", "combined"),
+    ("张晨重修能赶上毕业审核吗？", "retake_schedule"),
+    ("张晨的必修学分还差多少？", "required_gap"),
+    ("张晨上学期有哪些必修课没过？", "required_failures"),
+    ("张晨有没有连续挂科？", "failure_streak"),
+    ("张晨的成绩有下降趋势吗？", "score_trend"),
+])
+def test_fenghuo_focus_is_bound_to_the_named_student(question, focus):
+    result = recognize(question)
+    task, = result.tasks
+    assert (result.path, task.intent, task.target) == ("rules", "academic_risk", "fenghuo")
+    assert task.known_fields["risk_type"] == focus and task.known_fields["student_name"] == "张晨"
+
+
+def test_single_grade_lookup_does_not_infer_a_risk_request():
+    task, = recognize("张晨有挂科吗？").tasks
+    assert task.intent == "academic_review" and task.target == "xuehai"

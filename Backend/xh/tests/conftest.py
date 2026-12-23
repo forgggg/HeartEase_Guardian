@@ -9,13 +9,24 @@ from app.agents.assessment import MockAssessmentAgent
 from app.agents.coordinator import RuleBasedAcademicCoordinator
 from app.agents.profile import RuleBasedProfileAgent
 from app.api.academic import get_service
-from app.config import Settings
+from app.config import Settings, settings
 from app.data.mock_source import MockAcademicDataSource
 from app.domain.academic.service import AcademicService
 from app.integrations.fenghuo import LocalFenghuoAdapter
 from app.integrations.wendian import MockWendianAdapter
 from app.main import app
 from app.storage.assessment_store import JsonAssessmentStore
+
+
+ACCESS = {
+    "T001": "test-review-first", "T002": "test-review-second",
+    "teacher_002": "test-read-only", "fenghuo_admin_001": "test-publisher",
+    "fenghuo_auditor_001": "test-auditor",
+}
+
+
+def auth(uid):
+    return {"Authorization": "Bearer " + ACCESS[uid]}
 
 
 def request_body(student_id: str = "S001", request_id: str = "req_test_001") -> dict:
@@ -44,7 +55,8 @@ def make_client(tmp_path):
         assessment_fail=False,
         assessment_invalid=False,
     ):
-        current = Settings(var_dir=tmp_path)
+        current = Settings(var_dir=tmp_path, fenghuo_access_tokens=ACCESS)
+        app.dependency_overrides[settings] = lambda: current
         if fenghuo_fail:
             current.fenghuo_rules_file = tmp_path / "missing-rules.json"
         service = AcademicService(
@@ -61,7 +73,7 @@ def make_client(tmp_path):
             JsonAssessmentStore(tmp_path),
         )
         app.dependency_overrides[get_service] = lambda: service
-        return TestClient(app)
+        return TestClient(app, headers=auth("T001"))
 
     yield factory
     app.dependency_overrides.clear()

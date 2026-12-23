@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from .models import ApprovedReply, Citation
+from ..common.models import ApprovedReply, Citation
 
 
 class Preferences(BaseModel):
@@ -244,8 +244,8 @@ def verified_draft(
             continue
         skills = [skill for skill in confirmed_skills(result.profile, match) if skill in previous.text]
         focus = f"能体现 {'、'.join(skills[:2])} 技能的" if skills else "相关的"
-        text = (f"同学你好，可以先了解「{job.title}」，岗位信息来自 {result.as_of} 模拟快照，请核对最新招聘公告。"
-                f"建议准备一段{focus}项目或实习经历，说明你做了什么、取得了哪些可验证的成果。")
+        text = (f"同学您好，可以先了解「{job.title}」，岗位信息来自 {result.as_of} 模拟快照，请核对最新招聘公告。"
+                f"建议准备一段{focus}项目或实习经历，说明您做了什么、取得了哪些可验证的成果。")
         return text, [profile_ref.model_copy(update={"title": "[1] 学生画像"}),
                       job_ref.model_copy(update={"title": "[2] 招聘岗位"})]
     return None

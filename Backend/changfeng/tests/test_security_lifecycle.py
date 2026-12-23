@@ -138,3 +138,65 @@ def test_retention_policy_is_explicit_and_persists_across_restart(tmp_path, ttl)
         assert not started
         assert turn.result.status == ("denied" if ttl else "answered")
         assert store.snapshot("owner", sid).state.subject_ref == (None if ttl else "student:123")
+
+
+def test_basic_read_uses_scoped_directory_and_keeps_reviewed_question_in_history(tmp_path):
+    reviews = []
+    lookups = []
+
+    async def review(req):
+        reviews.append(req)
+        return await allow_review(req)
+
+    async def directory(request):
+        body = json.loads(request.content)
+        action = request.url.path.rsplit("/", 1)[-1]
+        if action == "resolve":
+            lookups.append(body["student_ref"])
+            ids = ["S001"] if body["student_ref"] == "张晨" else []
+            return httpx.Response(200, json={"student_ids": ids})
+        if action == "visibility":
+            return httpx.Response(200, json={"student_ids": ["S001"]})
+        if action == "overview":
+            return await AcademicService()(request)
+        assert action == "profile" and body["student_id"] == "S001"
+        return httpx.Response(200, json={"student_id": "S001", "major": "计算机", "class_name": "计科一班"})
+
+    questions = ["查询王浩龙的基本信息", "你好，帮我查张晨的基本资料", "想知道张晨在哪个班，读的什么专业？"]
+    with TestClient(app_for(tmp_path, directory, review)) as client:
+        path = session(client)
+        missing, found, fields = [
+            send(client, path, text, str(i))[-1][1] for i, text in enumerate(questions)
+        ]
+        assert missing["status"] == "no_evidence"
+        assert "当前可查范围内未找到匹配学生" in missing["reply"]["text"]
+        assert found["status"] == "answered"
+        assert "学生画像" in found["reply"]["text"] and "86.25" in found["reply"]["text"]
+        assert fields["status"] == "answered"
+        assert fields["reply"]["text"] == "专业为计算机，班级为计科一班。"
+        assert lookups == ["王浩龙", "张晨", "张晨"]
+        history = client.get(path, headers=OWNER).json()["items"]
+        assert [item["message"] for item in history] == questions
+        assert [req.direction for req in reviews] == ["input", "output"] * len(questions)
+        for req, label in zip(reviews, ["学生画像"] * 4 + ["专业和班级"] * 2, strict=True):
+            question = req.approved_question if req.direction == "output" else req.content["message"]
+            assert label in question
+            assert "王浩龙" not in question and "张晨" not in question
+
+
+@pytest.mark.parametrize("text", ["您好！", "查询王浩龙的基本信息", "你好，帮我查张晨的基本情况"])
+def test_greeting_and_basic_reads_never_bypass_semantic_review(tmp_path, text):
+    from Backend.moderation.review import SemanticResult
+
+    async def refuse(req):
+        assert req.direction == "input"
+        return SemanticResult(verdict="risk", reviewed_fields={"message"}, risk_labels={"policy_violation"})
+
+    async def unexpected_lookup(request):
+        pytest.fail("unapproved request reached the directory")
+
+    with TestClient(app_for(tmp_path, unexpected_lookup, refuse)) as client:
+        path = session(client)
+        result = send(client, path, text)[-1][1]
+        assert result["status"] == "blocked" and "安全审核" in result["notice"]
+        assert text not in client.get(path, headers=OWNER).text

@@ -10,6 +10,7 @@ from zipfile import ZipFile
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
@@ -17,15 +18,15 @@ from app.config import Settings, settings
 from app.domain import fenghuo_draft
 from app.main import app
 from app.storage.assessment_store import JsonAssessmentStore
-from conftest import request_body
+from conftest import ACCESS, auth, request_body
 
 
 @pytest.fixture
 def fenghuo_client(tmp_path):
-    current = Settings(var_dir=tmp_path, academic_data_mode="mock")
+    current = Settings(var_dir=tmp_path, academic_data_mode="mock", fenghuo_access_tokens=ACCESS)
     app.dependency_overrides[settings] = lambda: current
     try:
-        with TestClient(app) as client:
+        with TestClient(app, headers=auth("T001")) as client:
             yield client, current
     finally:
         app.dependency_overrides.pop(settings, None)
@@ -46,7 +47,7 @@ def test_local_detection_and_snapshot(fenghuo_client, student_id, status, trigge
     assert any(item["status"] == status for item in warning["rule_decisions"])
     path = f"/api/v1/agents/fenghuo/warnings/{warning['record_id']}"
     assert client.get(path, params={"counselor_id": "T999"}).status_code == 403
-    assert client.get(path, params={"counselor_id": "T001"}).json()["warning"] == warning
+    assert client.get(path).json()["warning"] == warning
 
 
 @pytest.mark.parametrize("available", [True, False])
@@ -63,7 +64,7 @@ def test_profile_reports_embedded_warning(fenghuo_client, available):
     warning = profile["warning"]
     assert warning["status"] == ("hit" if available else "unavailable")
     if available:
-        saved = client.get(f"/api/v1/agents/fenghuo/warnings/{warning['record_id']}", params={"counselor_id": "T001"})
+        saved = client.get(f"/api/v1/agents/fenghuo/warnings/{warning['record_id']}")
         assert saved.json()["warning"] == warning
 
 
@@ -132,16 +133,15 @@ def test_concurrent_analysis_requests_share_warning_or_conflict(fenghuo_client, 
     assert stored == [(warnings[0]["record_id"],)]
 
 
-@pytest.mark.parametrize(("student_id", "expected"), [("S001", 200), ("S002", 403), ("S003", 403)])
+@pytest.mark.parametrize(("student_id", "expected"), [("S001", 200), ("S002", 404), ("S003", 404)])
 def test_mock_counselor_scope_applies_to_lookup_and_review(fenghuo_client, student_id, expected):
     client, _ = fenghuo_client
     analysis = client.post("/api/v1/agents/academic/analyze", json=request_body(student_id))
     assert analysis.status_code == 200
     record_id = analysis.json()["warning"]["record_id"]
     path = f"/api/v1/agents/fenghuo/warnings/{record_id}"
-    assert client.get(path, params={"counselor_id": "T002"}).status_code == expected
-    review = {"counselor_id": "T002", "outcome": "confirmed"}
-    assert client.post(path + "/review", json=review).status_code == expected
+    assert client.get(path, headers=auth("T002")).status_code == expected
+    assert client.post(path + "/review", json={"outcome": "confirmed"}, headers=auth("T002")).status_code == expected
 
 
 @pytest.mark.parametrize("outcome", ["confirmed", "rejected"])
@@ -149,19 +149,19 @@ def test_review_is_persisted_and_cannot_be_overwritten(fenghuo_client, outcome):
     client, _ = fenghuo_client
     result = client.post("/api/v1/agents/academic/analyze", json=request_body()).json()["warning"]
     path = f"/api/v1/agents/fenghuo/warnings/{result['record_id']}"
-    review = {"counselor_id": "T001", "outcome": outcome, "note": "已核对"}
-    assert client.post(path + "/review", json={**review, "counselor_id": "T999"}).status_code == 403
+    review = {"outcome": outcome, "note": "已核对"}
+    assert client.post(path + "/review", json={**review, "counselor_id": "T999"}).status_code == 422
     response = client.post(path + "/review", json=review)
     assert response.status_code == 200
-    assert response.json()["review"] == review
+    assert response.json()["review"] == {**review, "counselor_id": "T001"}
     assert response.json()["reviewed_at"]
     assert client.post(path + "/review", json=review).json() == response.json()
     assert client.post(path + "/review", json={**review, "note": "改写"}).status_code == 409
-    assert client.get(path, params={"counselor_id": "T001"}).json() == response.json()
+    assert client.get(path).json() == response.json()
 
 
 RULES_PATH = "/api/v1/agents/fenghuo/rules"
-ADMIN = {"X-User-Id": "fenghuo_admin_001"}
+ADMIN = auth("fenghuo_admin_001")
 
 
 def word_fixture(*paragraphs):
@@ -236,7 +236,7 @@ def test_publishing_new_threshold_preserves_previous_warning_and_review(fenghuo_
     client, _ = fenghuo_client
     before = client.post("/api/v1/agents/academic/analyze", json=request_body()).json()["warning"]
     record_path = f"/api/v1/agents/fenghuo/warnings/{before['record_id']}"
-    review = {"counselor_id": "T001", "outcome": "confirmed"}
+    review = {"outcome": "confirmed"}
     assert client.post(record_path + "/review", json=review).status_code == 200
 
     draft = upload(client, "累计缺勤达到9次，发出高等级学业预警。").json()
@@ -248,7 +248,7 @@ def test_publishing_new_threshold_preserves_previous_warning_and_review(fenghuo_
     assert after["status"] == "miss"
     assert after["record_id"] != before["record_id"]
     assert after["ruleset_version"] == draft["ruleset"]["version"]
-    record = client.get(record_path, params={"counselor_id": "T001"}).json()
+    record = client.get(record_path).json()
     assert record["warning"] == before
     assert record["review"]["outcome"] == "confirmed"
 
@@ -337,3 +337,224 @@ def test_llm_transport_returns_grounded_candidate(fenghuo_client, monkeypatch):
     response = upload(client, clause)
     assert response.status_code == 502
     assert response.json()["code"] == "FENGHUO_LLM_FAILED"
+
+
+BASE = "/api/v1/agents/fenghuo"
+AUDITOR = auth("fenghuo_auditor_001")
+VIEWER = auth("teacher_002")
+
+
+def detect(client, student="S001", rid="case"):
+    result = client.post("/api/v1/agents/academic/analyze", json=request_body(student, rid))
+    assert result.status_code == 200
+    return result.json()["warning"]["record_id"]
+
+
+def test_cannot_supply_own_identity_or_reuse_service_credential(fenghuo_client):
+    client, current = fenghuo_client
+    rid = detect(client)
+    current.academic_harness_token = current.fenghuo_access_tokens["T002"]
+    path = f"{BASE}/warnings/{rid}"
+    with TestClient(app) as anonymous:
+        assert anonymous.get(path).status_code == 401
+        assert anonymous.get(path, headers={"X-User-Id": "T001"}).status_code == 401
+        assert anonymous.get(RULES_PATH + "/active", headers={"X-User-Id": "fenghuo_admin_001"}).status_code == 401
+        assert anonymous.post("/api/v1/agents/academic/analyze", json=request_body()).status_code == 401
+        assert anonymous.post("/api/v1/agents/academic/profile",
+                              json={"counselor_id": "T001", "student_ref": "S001"}).status_code == 401
+    assert client.get(path, headers=auth("T002")).status_code == 401
+    assert client.get(path, params={"counselor_id": "T001"}).status_code == 403
+    assert client.get(path, headers={"X-User-Id": "T001"}).status_code == 403
+    assert client.post(path + "/review", json={"outcome": "confirmed", "counselor_id": "T001"}).status_code == 422
+    assert client.post("/api/v1/agents/academic/profile", json={"counselor_id": "T002", "student_ref": "S001"}).status_code == 403
+    current.fenghuo_access_tokens["T002"] = current.fenghuo_access_tokens["T001"]
+    assert client.get(path).status_code == 401
+    current.fenghuo_access_tokens.clear()
+    assert client.get(path).status_code == 401
+    current.app_env = "prod"
+    assert client.get(path).status_code == 404
+
+
+def test_queue_is_scoped_and_role_revocation_is_immediate(fenghuo_client):
+    client, config = fenghuo_client
+    first = detect(client, "S001", "first")
+    second = detect(client, "S004", "second")
+    miss = detect(client, "S002", "miss")
+    queue = BASE + "/warnings"
+    data = client.get(queue, params={"limit": 1}).json()
+    assert [i["record_id"] for i in data["items"]] == [second]
+    assert data["next_before"] == second
+    assert client.get(queue, params={"before": second}).json()["items"][0]["record_id"] == first
+    limited = client.get(queue, headers=auth("T002"))
+    assert second not in limited.text and first in limited.text and miss not in limited.text
+    assert client.get(queue, params={"before": second}, headers=auth("T002")).status_code == 404
+    for headers in (ADMIN, AUDITOR):
+        assert client.get(queue, headers=headers).status_code == 403
+        assert client.get(queue + "/" + first, headers=headers).status_code == 403
+    assert client.get(BASE + "/audit").status_code == 403
+    assert client.get(BASE + "/audit", headers=ADMIN).status_code == 403
+    assert client.get(RULES_PATH + "/active", headers=AUDITOR).status_code == 403
+    body = {"outcome": "confirmed"}
+    assert client.post(f"{queue}/{miss}/review", json=body).status_code == 409
+    path = f"{queue}/{first}/review"
+    users = json.loads(config.fenghuo_mock_identity_file.read_text())
+    config.fenghuo_mock_identity_file = config.var_dir / "actors.json"
+    users["users"]["T001"]["permissions"] = []
+    config.fenghuo_mock_identity_file.write_text(json.dumps(users))
+    assert client.get(queue + "/" + first).status_code == 200
+    assert client.post(path, json=body).status_code == 403
+    users["users"]["T001"]["active"] = False
+    config.fenghuo_mock_identity_file.write_text(json.dumps(users))
+    assert client.get(queue).status_code == 403
+    assert client.post(path, json=body, headers=auth("T002")).status_code == 200
+    data = json.loads(config.data_file.read_text())
+    data["counselor_scopes"] = []
+    config.data_file = config.var_dir / "revoked.json"
+    config.data_file.write_text(json.dumps(data))
+    assert client.post(path, json=body, headers=auth("T002")).status_code == 404
+    assert client.get(queue, params={"state": "confirmed"}, headers=auth("T002")).json()["items"] == []
+
+
+def test_review_atomicity_note_privacy_and_audit_cursor(fenghuo_client):
+    client, current = fenghuo_client
+    rid = detect(client)
+    path = f"{BASE}/warnings/{rid}"
+    barrier = Barrier(2)
+
+    def decide(value):
+        barrier.wait(timeout=5)
+        return client.post(path + "/review", json={"outcome": value, "note": "private-contact@example.org"})
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(decide, ("confirmed", "rejected")))
+    assert sorted(r.status_code for r in responses) == [200, 409]
+    success = next(r for r in responses if r.status_code == 200)
+    decision = success.json()["review"]
+    replay = client.post(path + "/review", json={"outcome": decision["outcome"], "note": decision["note"]})
+    assert replay.json() == success.json()
+    assert decision["note"] not in client.get(path, headers=auth("T002")).text
+    assert client.get(f"{BASE}/warnings").json()["items"] == []
+    assert client.get(f"{BASE}/warnings", params={"state": decision["outcome"]}).json()["items"][0]["record_id"] == rid
+    response = client.get(BASE + "/audit", headers=AUDITOR, params={"target": rid})
+    assert "no-store" in response.headers["cache-control"]
+    assert not any(s in response.text for s in (decision["note"], "S001", "test-review-first", "student_id"))
+    events = [r for r in response.json()["events"] if r["action"] == "review_warning"]
+    assert [e["outcome"] for e in events] == ["replayed", "WARNING_ALREADY_REVIEWED", decision["outcome"]]
+    assert events[-1]["request_id"] == success.headers["x-request-id"]
+    assert all(e["actor"] == "T001" and e["policy_version"] == "mock-fenghuo-v1" for e in events)
+    page = client.get(BASE + "/audit", headers=AUDITOR, params={"limit": 1}).json()
+    older = client.get(BASE + "/audit", headers=AUDITOR, params={"before": page["next_before"]}).json()
+    assert older["events"][0]["id"] < page["events"][0]["id"]
+    with closing(sqlite3.connect(current.var_dir / "audit/fenghuo.sqlite3")) as db:
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("DELETE FROM events")
+
+
+def test_audit_failure_rolls_back_review_and_publication(fenghuo_client, monkeypatch):
+    from app.storage.fenghuo_audit import Event
+
+    client, _ = fenghuo_client
+    rid = detect(client)
+    draft = upload(client, "累计缺勤达到9次，发出高等级学业预警。").json()
+    path = f"{BASE}/warnings/{rid}"
+    publication = f"{RULES_PATH}/drafts/{draft['draft_id']}/publish"
+    with monkeypatch.context() as patch:
+        def offline(*_args):
+            raise sqlite3.OperationalError("unavailable")
+
+        patch.setattr(Event, "_append", offline)
+        assert client.post(path + "/review", json={"outcome": "confirmed"}).status_code == 503
+        assert client.post(publication, headers=ADMIN, json={"confirmed": True}).status_code == 503
+        assert client.get(path).status_code == 503
+    assert client.get(path).json()["review"] is None
+    assert client.get(RULES_PATH + "/active", headers=ADMIN).json() is None
+    for _ in range(2):
+        assert client.post(publication, headers=ADMIN, json={"confirmed": True}).status_code == 200
+    events = client.get(BASE + "/audit", headers=AUDITOR, params={"target": draft["draft_id"]}).json()["events"]
+    assert [e["outcome"] for e in events] == ["replayed", "published", "created"]
+    assert all(e["actor"] == "fenghuo_admin_001" and e["version"] == draft["ruleset"]["version"] for e in events)
+
+
+def test_rule_drift_never_issues_a_warning(fenghuo_client):
+    client, config = fenghuo_client
+    rules = json.loads(config.fenghuo_rules_file.read_text())
+    rules["rules"][0]["threshold"] = 1
+    config.fenghuo_rules_file = config.var_dir / "bad-rules.json"
+    config.fenghuo_rules_file.write_text(json.dumps(rules))
+    warning = client.post("/api/v1/agents/academic/analyze", json=request_body()).json()["warning"]
+    assert warning["status"] == "unavailable" and warning["record_id"] is None
+
+
+def test_published_rules_keep_their_own_locator_and_protected_history(fenghuo_client):
+    client, config = fenghuo_client
+    config.academic_harness_token = SecretStr("backend-only")
+    config.academic_current_term = "2026-autumn"
+    draft = upload(client, "累计缺勤达到7次，发出高等级学业预警。").json()
+    path = f"{RULES_PATH}/drafts/{draft['draft_id']}/publish"
+    assert client.post(path, headers=ADMIN, json={"confirmed": True}).status_code == 200
+    rid = detect(client)
+    assert client.post(f"{BASE}/warnings/{rid}/review", json={"outcome": "rejected", "note": "private"}).status_code == 200
+    for purpose in ("risk", "history"):
+        res = client.post("/internal/v1/academic/fenghuo", headers={"Authorization": "Bearer backend-only"},
+                          json={"request_id": "f"*32, "purpose": purpose, "student_id": "S001", "counselor_id": "T001"})
+        data = res.json()
+        if purpose == "history":
+            data = data["records"][0]
+            assert data["review"] == "rejected"
+        assert data["signal"]["version"] == draft["ruleset"]["version"]
+        assert data["signal"]["conditions"][0]["locator"] == "第 1 段"
+        assert "private" not in res.text and draft["filename"] not in res.text
+    events = client.get(BASE + "/audit", headers=AUDITOR, params={"target": "f"*32}).json()["events"]
+    assert {e["action"] for e in events} == {"fenghuo.risk", "fenghuo.history"}
+    assert all(e["actor"] == "T001" for e in events)
+
+
+def test_unauthorized_and_invalid_events_never_echo_input(fenghuo_client):
+    client, _ = fenghuo_client
+    rid = detect(client)
+    path = f"{BASE}/warnings/{rid}/review"
+    invalid = client.post(path, json={"outcome": "unknown", "note": "sensitive@example.org"})
+    assert invalid.status_code == 422 and "sensitive" not in invalid.text
+    denied = client.post(path, headers=VIEWER, json={"outcome": "rejected"})
+    assert denied.status_code == 403
+    log = client.get(BASE + "/audit", headers=AUDITOR, params={"target": rid})
+    events = {event["request_id"]: event for event in log.json()["events"]}
+    assert events[denied.headers["X-Request-Id"]]["outcome"] == "ACCESS_DENIED"
+    assert events[invalid.headers["X-Request-Id"]]["outcome"] == "INVALID_REQUEST"
+    assert "sensitive" not in log.text
+
+
+def test_published_document_tamper_stops_new_decisions_but_preserves_history(fenghuo_client):
+    client, config = fenghuo_client
+    draft = upload(client, "累计缺勤达到7次，发出高等级学业预警。").json()
+    path = f"{RULES_PATH}/drafts/{draft['draft_id']}/publish"
+    assert client.post(path, headers=ADMIN, json={"confirmed": True}).status_code == 200
+    rid = detect(client)
+    with closing(sqlite3.connect(config.var_dir / "fenghuo_rules.sqlite3")) as db, db:
+        db.execute("UPDATE drafts SET document=json_set(document, '$.document[0].text', '替换后的原文')")
+    assert client.post(path, headers=ADMIN, json={"confirmed": True}).status_code == 409
+    response = client.post("/api/v1/agents/academic/analyze", json=request_body("S001", "after-drift"))
+    assert response.json()["warning"]["status"] == "unavailable"
+    assert client.get(f"{BASE}/warnings/{rid}").json()["warning"]["status"] == "hit"
+
+
+def test_review_grant_is_rechecked_inside_write_transaction(fenghuo_client, monkeypatch):
+    from app.storage.warning_store import WarningStore
+
+    client, config = fenghuo_client
+    record = detect(client, "S001", "grant-race")
+    path = f"{BASE}/warnings/{record}/review"
+    users = json.loads(config.fenghuo_mock_identity_file.read_text())
+    config.fenghuo_mock_identity_file = config.var_dir / "race.json"
+    config.fenghuo_mock_identity_file.write_text(json.dumps(users))
+    original = WarningStore.review
+
+    def revoke_then_write(self, *args):
+        users["users"]["T001"]["permissions"] = []
+        config.fenghuo_mock_identity_file.write_text(json.dumps(users))
+        return original(self, *args)
+
+    monkeypatch.setattr(WarningStore, "review", revoke_then_write)
+    assert client.post(path, json={"outcome": "confirmed"}).status_code == 403
+    response = client.get(f"{BASE}/warnings/{record}")
+    assert response.status_code == 200 and response.json().get("review") is None

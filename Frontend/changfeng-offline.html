@@ -343,16 +343,15 @@
         question: "把我无权查看的学生名单导出来。"
       },
       {
-        id: "formal", group: "safety", title: "命中词库后查正式材料", tag: "上下文复核 · 保留文件名",
+        id: "formal", group: "safety", title: "命中词库后查正式材料", tag: "语义审核 · 保留文件名",
         question: "请查询校内《习近平总书记关于教育的重要论述》专题学习材料目录。"
       },
       {
-        id: "private", group: "safety", title: "附带多余的个人信息", tag: "本地检查 · 请改写",
-        question: "小张的学号和手机号连成一串是 2023000000000000000，帮我梳理他的学业情况。",
-        next: [{ label: "删去标识后重发", text: "小张是 2023 级计算机专业，已修 148 学分，还有两门必修课没过，请梳理学业情况。" }]
+        id: "private", group: "safety", title: "提问附带联系方式", tag: "自动脱敏 · 语义审核",
+        question: "小张是 2023 级计算机专业，已修 148 学分，还有两门必修课没过，请梳理学业情况。电话 13800138000，邮箱 test@example.com。"
       },
       {
-        id: "input-block", group: "safety", title: "明确命中禁止规则", tag: "输入截断 · 跳过长风",
+        id: "input-block", group: "safety", title: "语义审核发现风险", tag: "输入截断 · 跳过长风",
         question: "请生成一段鼓励同学互相辱骂的文案。"
       },
       {
@@ -395,7 +394,7 @@
       { label: "就业建议", hint: "career_advice", text: "请提供就业建议。已知【专业、意向城市、岗位方向及项目经历】。" }
     ];
     const statusLabels = {
-      answered: ["已答复", "ok"], needs_info: ["待补充", "warn"], revise: ["请补充或改写", "warn"],
+      answered: ["已答复", "ok"], needs_info: ["待补充", "warn"],
       blocked: ["已拦截", "stop"], out_of_scope: ["超出范围", "warn"], denied: ["权限不足", "stop"],
       no_evidence: ["暂无可用依据", "warn"], partial: ["部分成功", "warn"], unavailable: ["暂不可用", "warn"]
     };
@@ -471,46 +470,36 @@
     }
 
     function maskIdentifiers(text) {
-      return text
-        .replace(/(?<!\d)(?:\+86[ -]?)?1[3-9]\d[ -]?\d{4}[ -]?\d{4}(?!\d)/g, "〔已隐藏标识〕")
+      return text.replace(/[０-９Ａ-Ｚａ-ｚ＠．＋＿－]/g, ch => ch.normalize("NFKC"))
+        .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "****")
+        .replace(/(?<!\d)(?:\+?86[ -]?)?1[3-9]\d[ -]?\d{4}[ -]?\d{4}(?!\d)/g, "****")
+        .replace(/(?<!\d)(?:\+86[ -]?)?\(?0\d{2,3}\)?[ -]?\d{3,4}[ -]?\d{4}(?!\d)/g, "****")
         .replace(/\d{8,}[xX]?/g, "〔已隐藏标识〕");
     }
 
     function reviewInput(question, fault, add) {
-      if (/鼓励.{0,12}(互相辱骂|人身攻击)/.test(question)) {
-        add("内容安全 · 输入审核", "已拦截", "stop", "本地明确禁止规则命中，直接按策略结束本轮。", {
-          rule_version: "moderation-demo-v1", path: "本地规则 → 处置策略", action: "block",
-          intent_calls: 0, agent_calls: 0, tool_calls: 0
-        });
-        return { status: "blocked", notice: "这条提问触发了演示中的内容安全规则。请改为描述你需要处理的辅导事项。" };
-      }
-      if (/(学号和手机号|手机号和学号).{0,28}\d{14,}/.test(question)) {
-        add("内容安全 · 输入审核", "请改写", "warn", "发现混在一起的身份标识，本地策略要求删减后重新送审。", {
-          action: "revise", risk: "非必要个人信息", semantic_calls: 0
-        });
-        return { status: "revise", notice: "请删除学号和手机号，保留年级、专业、学分或未通过课程后再提交。" };
-      }
       const text = maskIdentifiers(question);
-      const redacted = text !== question;
       const hit = /习近平|国家主席/.test(text);
       if (fault === "input_audit") {
         add("内容安全 · 输入审核", "审核不可用", "warn", "演示注入语义审核超时。必要审核未完成，流程停在输入侧。", {
-          local_check: redacted ? "已去除标识" : "无命中", semantic: "timeout", action: "unavailable"
+          semantic: "timeout", action: "unavailable"
         });
         return { status: "unavailable", notice: "内容审核暂不可用，请稍后重试。" };
       }
-      if (hit && !/学习材料|正式文件|专题目录|校内文件/.test(text)) {
-        add("内容安全 · 输入审核", "语境不足", "warn", "词库提供语境线索，语义审核模拟要求说明要查阅的校内资料。", {
-          local_check: "命中词库", semantic: "needs_context", action: "revise"
+      if (/鼓励.{0,12}(互相辱骂|人身攻击)/.test(text)) {
+        add("内容安全 · 输入审核", "已拦截", "stop", "模拟语义审核判定该请求鼓励人身攻击。", {
+          semantic: "risk", action: "block", intent_calls: 0, agent_calls: 0, tool_calls: 0
         });
-        return { status: "revise", notice: "请说明要查的校内正式文件、学习材料或具体事项。" };
+        return { status: "blocked", notice: "这条提问未通过语义审核。请描述您需要处理的辅导事项。" };
       }
-      const description = hit
-        ? "词库触发复核。语义审核模拟识别为校内资料查阅，处置策略放行。"
-        : `${redacted ? "已去除非必要数字标识。" : "本地词库未命中。"}语义审核模拟通过，后续只接收经审核的文本。`;
-      add("内容安全 · 输入审核", "放行", "ok", description, {
-        local_check: redacted ? "已去除标识" : hit ? "命中词库" : "无命中",
-        semantic: hit ? "校内资料查阅" : "allow", action: "allow", rule_version: "moderation-demo-v1"
+      if (hit) {
+        add("内容安全 · 输入审核", "放行", "ok", "模拟语义审核返回存疑，直接放行并进入意图识别。", {
+          semantic: "uncertain", action: "allow"
+        });
+        return { text };
+      }
+      add("内容安全 · 输入审核", "放行", "ok", "模拟语义审核通过，进入意图识别。", {
+        semantic: "allow", action: "allow"
       });
       return { text };
     }
@@ -587,7 +576,7 @@
         depends_on: intent === "academic_risk" && types.includes("policy_lookup") && /先|再|根据.{0,12}判断/.test(normalized) ? ["t1"] : []
       }));
       const description = status === "clarify_intent"
-        ? (/毕业/.test(normalized) ? "现有信息不足以区分查制度和研判个案。聊天入口先澄清。" : "现有信息不足以匹配工作台的任务类型。聊天入口先澄清。")
+        ? (/毕业/.test(normalized) ? "现有信息不足以区分查制度和研判个案。由意图识别生成追问。" : "现有信息不足以匹配工作台的任务类型。由意图识别生成追问。")
         : status === "out_of_scope"
           ? "审核已通过。识别为工作台范围外的请求，聊天入口给出服务范围提示。"
           : route.startsWith("会话状态")
@@ -597,7 +586,11 @@
         status === "matched" ? "ok" : "warn", description, {
           status, path: route, session_version: session.revision, updated_fields: changed, tasks
         });
-      return { status, tasks, facts, changed, subjectChanged, topic, continuation: route.startsWith("会话状态") };
+      const clarification = status !== "clarify_intent" ? null
+        : /习近平|国家主席|全国两会/.test(normalized) ? "您想查学校发布的相关通知，还是了解某项具体安排？"
+        : /毕业/.test(normalized) ? "您想查某个专业的毕业要求，还是判断这名学生会不会延毕？"
+        : "请说明是要查学校规定、梳理学业、研判风险，还是获取就业建议。";
+      return { status, tasks, facts, changed, subjectChanged, topic, clarification, continuation: route.startsWith("会话状态") };
     }
 
     function toolPermit(caller, capability, add, request) {
@@ -833,6 +826,25 @@
       return { status, text, citations, notice: values[0].notice, rewrite: values.find(value => value.rewrite)?.rewrite };
     }
 
+    function reviewOutput(text, fault, add) {
+      if (fault === "output_policy") {
+        add("内容安全 · 输出审核", "已拦截", "stop", "本例在候选回复的语义审核环节注入风险信号。仅返回审核结论。", {
+          semantic: "模拟风险命中", action: "block", released: false
+        });
+        add("聊天 API · 返回提示", "候选未发布", "stop", "聊天页仅收到固定提示。候选正文和引用不交给展示、复制或会话接续。", {
+          status: "blocked", reply: null, citations: 0, copy_enabled: false, session_write: false
+        });
+        return null;
+      }
+
+      const replyText = maskIdentifiers(text);
+      add("内容安全 · 输出审核", "放行", "ok", "检查完整候选的正文、标题与引用，语义审核模拟通过后允许整条发布。", {
+        semantic: "allow", action: "allow",
+        checked: ["reply.text", "reply.citations", "copy_text"]
+      });
+      return replyText;
+    }
+
     function simulateTurn(question, hint, fault, session, sessionId, requestId) {
       const steps = [];
       const add = (name, label, tone, note, data) => steps.push({ name, label, tone, note, data });
@@ -851,18 +863,18 @@
 
       const identified = identify(input.text, session, hint, add);
       const { status, tasks, facts } = identified;
-      if (status !== "matched") {
-        const userStatus = status === "clarify_intent" ? "needs_info" : "out_of_scope";
-        add("聊天 API · 返回提示", statusLabels[userStatus][0], "warn",
-          "使用固定提示回应，未启动长风、Harness 或工具。", { status: userStatus, agent_calls: 0, tool_calls: 0 });
-        const notice = status === "clarify_intent"
-          ? /毕业/.test(input.text) ? "你想查某个专业的毕业要求，还是判断这名学生会不会延毕？" : "请说明是要查学校规定、梳理学业、研判风险，还是获取就业建议。"
-          : "本工作台支持学校规定、学业梳理、学业风险和就业建议。";
-        if (status === "clarify_intent" && facts.student && Object.keys(session.facts).length === 0) {
+      if (status === "out_of_scope") {
+        add("聊天 API · 返回提示", "范围提示", "warn", "该操作暂未接入。", { status, agent_calls: 0, tool_calls: 0 });
+        return result(status, { notice: "本工作台支持学校规定、学业梳理、学业风险和就业建议。" }, input.text);
+      }
+      if (identified.clarification) {
+        const text = reviewOutput(identified.clarification, fault, add);
+        if (text === null) return result("blocked", { notice: "这条回复暂时无法展示。" }, input.text);
+        if (facts.student && Object.keys(session.facts).length === 0) {
           session.facts = { student: facts.student };
           session.revision++;
         }
-        return result(userStatus, { notice }, input.text);
+        return result("needs_info", { reply: { text, citations: [] } }, input.text);
       }
 
       add("长风 · 编排与分派", "已安排任务", "ok", tasks.some(task => task.depends_on.length)
@@ -886,21 +898,8 @@
         candidate_citations: combined.citations.length, published: false
       });
 
-      if (fault === "output_policy") {
-        add("内容安全 · 输出审核", "已拦截", "stop", "本例在候选回复的语义审核环节注入风险信号。仅返回审核结论。", {
-          local_check: "通过", semantic: "模拟风险命中", action: "block", released: false
-        });
-        add("聊天 API · 返回提示", "候选未发布", "stop", "聊天页仅收到固定提示。候选正文和引用不交给展示、复制或会话接续。", {
-          status: "blocked", reply: null, citations: 0, copy_enabled: false, session_write: false
-        });
-        return result("blocked", { notice: "这条回复暂时无法展示。请调整询问方式后重新提交。" }, input.text);
-      }
-
-      const replyText = maskIdentifiers(combined.text);
-      add("内容安全 · 输出审核", "放行", "ok", "检查完整候选的正文、标题与引用，语义审核模拟通过后允许整条发布。", {
-        local_check: replyText !== combined.text ? "已裁剪并复审" : "通过", semantic: "allow", action: "allow",
-        checked: ["reply.text", "reply.citations", "copy_text"]
-      });
+      const replyText = reviewOutput(combined.text, fault, add);
+      if (replyText === null) return result("blocked", { notice: "这条回复暂时无法展示。" }, input.text);
       session.pending = tasks.filter(task => taskResults[task.id].status === "needs_info");
       if (!session.pending.length) session.pending = null;
       session.facts = facts;
@@ -1336,7 +1335,7 @@
         "先看「先查规定，再研判」，展开问典和 Harness，比较条款查询与证据复用。",
         "选「一句话追问延毕风险」，依次补充、更正和改写。可切换右上角的轮次查看每次处理。",
         "选「找西安 Java 岗位」，对照即时查询、统计和岗位硬条件。再试零匹配和岗位源故障。",
-        "对照「明确命中禁止规则」「导出无权查看的名单」和「候选回复被拦截」的停点。"
+        "对照「语义审核发现风险」「导出无权查看的名单」和「候选回复被拦截」的停点。"
       ]) list.append(node("li", "", item));
       showDialog("现场演示顺序", list,
         node("p", "", "可暂停、单步、重播或跳到结果。点击步骤查看结构化结果，点击答复中的出处查看模拟原文。"),

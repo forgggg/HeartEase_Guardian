@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from app.config import Settings
 from app.domain.fenghuo import RuleSet, evaluate_rules
+from app.domain.fenghuo_policy import DEMO_RULES, DEMO_VERSION, TITLE, VERSION, risk_policy
 from app.schemas.integrations import FenghuoRequest
 from app.schemas.responses import WarningResult
 from app.storage.fenghuo_rule_store import RuleStore
@@ -21,12 +22,32 @@ class LocalFenghuoAdapter(FenghuoAdapter):
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
 
-    def detect(self, request: FenghuoRequest) -> WarningResult:
+    def active_rules(self) -> RuleSet:
         active = RuleStore(self.settings.var_dir).active()
-        ruleset = active.ruleset if active else RuleSet.model_validate_json(
+        if active:
+            return active.ruleset
+        ruleset = RuleSet.model_validate_json(
             self.settings.fenghuo_rules_file.read_text(encoding="utf-8")
         )
-        warning = evaluate_rules(ruleset, facts=request.facts, term=request.term)
+
+        policy = risk_policy()
+        if (not policy or ruleset.version != DEMO_VERSION or len(ruleset.rules) != len(DEMO_RULES)
+                or {r.field for r in ruleset.rules} != DEMO_RULES.keys()):
+            raise ValueError("联调规则缺少唯一适用的制度依据")
+        for rule in ruleset.rules:
+            key, threshold, rule_id = DEMO_RULES[rule.field]
+            if (rule.rule_id != rule_id or rule.version != VERSION or rule.source_document != TITLE
+                    or rule.source_locator != policy[key].locator or rule.threshold != threshold
+                    or rule.operator != ">=" or rule.warning_level != "high" or rule.terms is not None):
+                raise ValueError("联调规则与制度依据不一致")
+        return ruleset
+
+    def evaluate(self, *, facts: dict, term: str | None) -> WarningResult:
+        """Read the same rules as detect without creating an analysis record."""
+        return evaluate_rules(self.active_rules(), facts=facts, term=term)
+
+    def detect(self, request: FenghuoRequest) -> WarningResult:
+        warning = self.evaluate(facts=request.facts, term=request.term)
         warning.record_id = uuid4().hex
         saved = WarningStore(self.settings.var_dir).save(
             WarningRecord(

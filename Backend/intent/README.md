@@ -1,14 +1,50 @@
 # 意图识别模块
 
-系统在输入审核放行后调用进程内接口 `await recognize_intent(request, model=...)`。模块按会话接续、短语规则和校内模型三条路径生成同一份任务结构。意图目录负责限定字段、补齐待查数据和映射处理组件。模型只收到已审核问句、可用会话信息的标志和意图目录。 [设计文档](../../docs/意图识别模块设计文档.md)
+第四阶段修复后，规则完整性和模型字段校验共用 [evidence.py](evidence.py)。模型名单候选还须通过 [directory_evidence.py](directory_evidence.py) 的整句检查。修改查询能力时同步更新能力目录、原文依据检查、Harness 投影与回归。专项用例可运行 `python -m pytest -q Backend/intent/tests/test_evidence_v2.py Backend/common/tests/test_intent_dispatch_v2.py`。真实模型复验见[评测说明](../../evaluation/intent_v2/README.md)。
+
+系统在输入审核放行后调用进程内接口 `await recognize_intent(request, model=...)`。模块按会话接续、短语规则和校内模型三条路径生成同一份任务结构。意图目录负责限定字段、补齐待查数据和映射处理组件。模型收到已审核的待判分句、能力目录、会话可用性标志及可选的短期语义信息。 [设计文档](../../docs/意图识别模块设计文档.md)
 
 - 辅导员输入姓名即可启动个案查询。识别结果保留姓名条件，由执行侧在当前用户的可见范围内定位学生。
 - 缺少学生对象时，识别模块给出追问。系统审核追问并保存待补任务。下一轮只输入姓名即可接续。
 - 明确的复合问法可以产生多个任务。后续风险研判可复用同一学生的制度查询结果。独立任务可以在另一项等待澄清时执行。
 
+## V2 第三阶段
+
+[规则计划](rules.py) 区分完整、部分、歧义和未匹配。普通请求只将未确认内容合并送判一次。模型可以建议本人带班名单、只列姓名、查询学号、按原文查询群体脱敏电话或邮箱、回顾本次会话。群体联系方式建议只在 V2 独立查询中启用。缺少范围时仅保存已确认的字段名，补充后重新核权。见[字段与澄清验收](../../docs/意图识别V2群体字段与澄清验收.md)。范围、字段、原文和依赖通过检查后，由 Harness 核验执行条件。会话操作只允许无筛选的提问列表、总结和未解决事项。显式选项和受保护的历史操作仍由服务端控制。
+
+使用 `CHANGFENG_INTENT_ROUTING_VERSION=v2` 启用新版（默认），使用 `v1` 对照第二阶段路由。对照时每次请求仅运行一种策略。模型开关和用途清单保持原有配置。
+
+在仓库根目录运行以下回归测试。
+
+```sh
+python -m pytest -q Backend/intent/tests/test_routing_v2.py Backend/common/tests/test_intent_dispatch_v2.py Backend/changfeng/tests/test_execution_plan.py
+```
+
+## V2 第二阶段
+
+[语义上下文](semantic_context.py) 从公共后端复核过的快照投影任务类别、范围类型、字段名、状态和选项键。[澄清回复](clarifications.py) 绑定服务端当前问题。只有唯一提议允许用「是的」确认。多个选项可按顺序选择，缺少姓名或范围时需要补充实际条件。查询「他们的学号」需要紧邻上一轮有可复核名单。
+
+新字段为可选项。旧快照可恢复待补字段和业务选项，不能由旧问题猜测唯一提议。模型只可建议候选，服务端检查原文和条件后再交给执行器。可从仓库根目录运行 `python -m pytest -q Backend/intent/tests/test_semantic_context.py Backend/common/tests/test_intent_semantics.py Backend/common/tests/test_model_policy.py`。
+
+## V2 第一阶段
+
+[能力目录](registry.py)统一登记意图、查询条件、处理组件及允许的操作、范围和字段组合。[候选校验与适配](contracts.py)将通过检查的名册和学号请求交给已有执行器。业务任务的 `query` 描述已确定的查询，`known_fields` 保留查询条件。候选中的 `evidence` 只用于核对原文。V1 快照和旧候选仍可读取。
+
+新增业务能力时，先确认执行器、可选范围、字段组合和权限，再登记目录并补充校验和回归用例。验证不同问法时，比较实际任务、调用次数、授权结果和交付内容。可从仓库根目录运行 `python -m pytest -q Backend/intent/tests Backend/common/tests/test_identity.py`。
+
+## 业务与对话
+
+意图目录包含 8 类业务和 5 类非业务。日常交流、产品咨询、通用问答、辅助创作和意图不明确由长风独立处理。模型只可建议对话类别，不能附带学生字段、依赖和授权。明确需要补充业务条件时仍沿用原任务。无法代办的操作保留 `out_of_scope` 兼容状态，界面说明可行的替代做法。审核、权限和服务故障各自独立。
+
+## 同一会话中的连续追问与提问回顾
+
+服务端支持独立的 `history_lookup` 和 `session_summary`。直接问「我之前都问了你哪些问题」，可列出当前权限允许查看的提问。「谢谢」和回顾不会替换近期的学生和业务话题。还可以问「回到第三轮」「刚才还有哪些事项没有确认」「总结一下这次会话的主要内容」。模型不接收完整聊天记录，也不能指定历史任务。详见[会话记忆](../../docs/会话记忆模块设计文档.md)。
+
+需要结合会话重新取数时，可问「根据刚才的分析帮我准备一次谈心谈话」或「对比之前讨论的两位同学各自需要重点关注的问题」。[综合分析规则](./synthesis.py)将明确的请求解析为 `context_synthesis`。只传目的、姓名与话题，内部学生标识、可用任务和权限由服务端确定。
+
 ## 本地联调
 
-在 `Backend/changfeng/.env` 设置 `CHANGFENG_INTENT_PREVIEW=true`，并保留已配置的内容审核服务。设置 `CHANGFENG_INTENT_MODEL_ENABLED=true` 可对规则无法确定的问法调用仓库根目录 `.env` 中的 `LLM_*` 文本模型。模型调用时限默认为 12 秒，可设 `CHANGFENG_INTENT_MODEL_TIMEOUT_SECONDS` 调整。 [聊天服务启动说明](../changfeng/README.md)
+在 `Backend/changfeng/.env` 设置 `CHANGFENG_INTENT_PREVIEW=true`。开发环境的 Mock 身份默认采用 `rules-only` 内容审核，这个设置不影响意图模型。设置 `CHANGFENG_INTENT_MODEL_ENABLED=true` 可对规则无法确定的问法调用仓库根目录 `.env` 中的 `LLM_*` 文本模型。模型调用时限默认为 12 秒，可设 `CHANGFENG_INTENT_MODEL_TIMEOUT_SECONDS` 调整。 [聊天服务启动说明](../changfeng/README.md)
 
 默认使用 `CHANGFENG_INTENT_MODEL_FIRST=false`。这个开关仅控制意图识别。输入与输出审核、长风解读各自使用原来的配置。设为 `true` 可以对照旧策略，让明确的业务请求也调用意图模型。
 
@@ -51,4 +87,4 @@ python -m pytest -q Backend/intent/tests Backend/changfeng/tests Backend/moderat
 
 “请分别分析张晨的学业表现与职业发展方向”按原顺序生成学业、就业两项任务。后半句使用明确代词或省略主语时，只在对象唯一时沿用。明确提供第二个姓名时保留各自的对象。整句缺少姓名时统一补问一次，补齐后继续两项任务。“还是”“或者”连接两个查询选项时先确认范围。取消、附条件执行和改写已有回答等表达不能自动展开为两路查询。
 
-在内容审核阶段，先问岗位、再用代词查成绩等限定句式可在送审副本中将姓名替换成“学生甲”。只有整句符合限定语法、没有本地规则命中时才执行。语义审核仍可要求补充信息、拦截或返回不可用。业务服务独立核验学生访问权限。
+在内容审核阶段，先问岗位、再用代词查成绩等限定句式可在送审副本中将姓名替换成“学生甲”。只有整句符合限定语法、没有本地规则命中时才执行。语义判定安全或存疑时直接放行。放行后由意图识别处理语境不足。仅有姓名时先询问事项，已有任务等待姓名时继续办理该任务。追问按普通回复进行输出审核。业务服务独立核验学生访问权限。

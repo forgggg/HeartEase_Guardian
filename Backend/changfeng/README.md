@@ -1,8 +1,47 @@
 # 系统聊天 API 与会话
 
-系统的统一聊天入口提供会话存储、输入和输出审核检查点及 SSE 消息流。语义审核支持校园 Ollama 上的 Qwen3Guard-Gen 和火山引擎文本检测。开发联调已接入意图识别、学海只读查询和鹏程综合推荐。系统的聊天 API 向前端流式返回，学海和鹏程的业务接口使用 JSON。
+[公共后端](../../docs/公共后端模块设计文档.md)提供[系统入口](../common/main.py)、[身份校验](../common/auth.py)、[聊天与提醒接口](../common/api.py)和[会话存储](../common/store.py)。长风在本目录负责业务编排与候选回答。
+
+系统的统一聊天入口提供会话存储、输入和输出审核检查点及 SSE 消息流。语义审核支持校园 Ollama 上的 Qwen3Guard-Gen 和火山引擎文本检测。开发联调已接入意图识别、学海只读查询、烽火预警与风险研判和鹏程综合推荐。系统的聊天 API 向前端流式返回，学海和鹏程的业务接口使用 JSON。
 
 ## 本地运行
+
+以下三服务启动步骤用于默认开发模式。独立数据库模式请按 [MySQL 适配与验收](../../docs/database/MySQL适配与验收.md) 配置测试账号、应用库与批次，单独启动公共后端。
+
+[远端 yiban 实时只读联调](../../docs/database/yiban实时只读联调.md) 使用独立测试身份、原 SQLite 会话库和进程内目录。请用 `scripts/run_yiban.py` 单独启动公共后端。此模式不访问学海和鹏程的模拟接口。
+
+### 一次启动学海、鹏程和公共后端
+
+在仓库根目录激活 Python 3.12 环境。[配置示例](.env.example) 已提供本机 Mock 登录、意图预览和两个业务服务的模拟辅导员映射。首次配置时只在文件不存在时复制。已有配置要确保至少一个登录账号同时具有两项映射，并开启 `CHANGFENG_INTENT_PREVIEW=true`。
+
+```sh
+python -m pip install -r requirements.txt -r Backend/xh/requirements.txt -r Backend/moderation/requirements.txt
+test -e Backend/changfeng/.env || cp Backend/changfeng/.env.example Backend/changfeng/.env
+./start.sh
+```
+
+[统一启动脚本](../../scripts/run_local.py)依次在回环地址启动学海 8010、鹏程 8001 和公共后端 8000。使用仓库的模拟学业工作簿和模拟就业数据，招聘数据按 2026-05-01 的联调口径读取。每次在子进程间分发临时内部凭据，沿用本地会话库、身份映射和模型配置，不写入 `.env`。进程启动后还会验证内部调用。看到“工作台已就绪”后打开 [长风工作台](http://127.0.0.1:8000/)。
+
+macOS 和 Linux 上 `./start.sh` 在后台启动，等待内部检查完成，日志保存在 `.run/stack.log`。可用 `PYTHON_BIN` 指定解释器。用 `./stop.sh` 停止本目录新版启动器管理的服务。停止操作通过文件锁通知启动器，不按端口或旧 PID 杀进程。前台运行可用 `python scripts/run_local.py` 或 `./start.sh --foreground`，按 Ctrl+C 停止。Windows 使用 Python 前台命令。
+
+启动前遇到端口占用会退出。启动检查失败或公共后端退出时会回收本次启动的其余进程。启动成功后若学海或鹏程退出，脚本会给出提示并继续运行公共后端和可用服务。公共后端重启后原登录失效，刷新页面并按需重新登录。历史会话仍保存在原 SQLite 文件中。启动器不读取 [MySQL 应用库配置](../../docs/database/会话记忆与接入.md)。
+
+### 无安全审核模型的开发环境
+
+`dev` 和 `mock` 同时生效时，未指定 `CHANGFENG_REVIEW_PROVIDER` 默认使用 `rules-only`。本地规则检查输入与输出，遮挡电话和邮箱，要求补充无法安全脱敏的提问。它不具备语义风险判定能力，只用于模拟数据联调。意图模型与回答模型有独立开关，新示例默认均关闭。启用其中任一模型前需登记[用途清单](../common/model_policy.example.json)。
+
+已有 `.env` 的显式设置继续生效。下次启动可用 `CHANGFENG_REVIEW_PROVIDER=rules-only ./start.sh` 临时切换。选用 `ollama` 或 `volcengine` 时审核异常会停止本轮。`local` 仅为固定演示保留。生产环境和 `dev_token` 模式拒绝使用 `rules-only`。
+
+在另一个终端运行下列检查。成功返回 0，异常返回非零。基础检查不会调用模型。
+
+```sh
+python scripts/run_local.py --check
+python scripts/run_local.py --check-models
+```
+
+`--check` 检查三个服务的 `/health` 和公共后端的 `/health/ready`。先确认各进程可访问，再按输出排查服务凭据、辅导员映射或数据源。基础检查不证明某名学生可查。`--check-models` 还会用本机配置向已启用的审核、意图和回答模型发送合成请求，执行用途清单校验，可能产生模型调用费用。未启用的模型单列，不计为已验证。
+
+### 单独启动公共后端
 
 从仓库根目录执行。可使用当前已经安装项目依赖的 Python 环境。
 
@@ -10,24 +49,47 @@
 python -m pip install -r requirements.txt
 export CHANGFENG_DEV_TOKENS='{"preview_teacher":"xaut"}'
 export CHANGFENG_DEMO_REPLY=true
-python -m uvicorn Backend.changfeng.main:app --host 127.0.0.1 --port 8000
+python -m uvicorn Backend.common.main:app --host 127.0.0.1 --port 8000
 ```
 
-示例令牌只供本机联调。也可将长风配置写入其目录中的 `.env`。仓库根目录与模块目录的 `.env` 都会加载，模块配置优先，已设置的环境变量优先于文件。长风会话服务使用 `CHANGFENG_` 配置，此阶段的固定回复无需配置模型密钥。SQLite 文件默认保存在模块的 `var/`，可通过 `CHANGFENG_DB_PATH` 指定路径。
+旧入口 `Backend.changfeng.main:app` 仍可使用，两种启动命令任选其一。公共后端沿用 `CHANGFENG_` 配置，环境变量优先于 `Backend/changfeng/.env`，后者优先于根目录 `.env`。SQLite 默认路径保持为 `Backend/changfeng/var/chat.sqlite3`，也可设置 `CHANGFENG_DB_PATH`。无需复制原配置或迁移会话。示例令牌只供本机联调，固定回复无需配置模型密钥。
 
-启动后在浏览器打开 [长风聊天联调页](http://127.0.0.1:8000/)。使用上方的本机配置时，页面会用 `xaut` 自动连接。也可点击「连接服务」输入另一项已配置的令牌。发送「你好，长风」可试用会话和流式回复。回车发送，Shift + 回车换行。
+启动后在浏览器打开 [长风聊天联调页](http://127.0.0.1:8000/)。本机首次访问会用 `xaut` 换取访问令牌。退出后点击「登录」输入已配置的联调口令。页面仅在内存中保存访问令牌。之前已打开的旧版页面请刷新一次。发送「你好，长风」可试用会话和流式回复。回车发送，Shift + 回车换行。
 
-需要体验意图识别时，按[意图识别联调说明](../intent/README.md)启用 `CHANGFENG_INTENT_PREVIEW` 和已配置的语义审核服务。
+需要体验意图识别时，按[意图识别联调说明](../intent/README.md)启用 `CHANGFENG_INTENT_PREVIEW`。
+
+### 验证连续追问
+
+启用意图联调后，在同一会话查询一位已授权学生的本学期成绩，依次发送「谢谢」「那上学期呢？」「我之前都问了你哪些问题」。学期数据由学海重新查询，回顾只返回当下可查看的提问。新建会话后不会自动继承学生。窗口、撤权及联调范围见[会话记忆设计](../../docs/会话记忆模块设计文档.md)。
+
+### 验证多学生与历史任务
+
+在隔离的意图预览环境使用模拟学生，依次问「李欣悦的学业情况」「谢谢」「她的就业情况呢」「张晨本学期的成绩」。继续问「回到刚才李欣悦的就业问题」「刚才我们还有哪些事项没有确认」「总结一下这次会话的主要内容」「把第三轮关于就业建议的答复整理一下」。核对学生、轮次、缺项和来源是否一致。
+
+第二阶段沿用原聊天接口。启动时会自动建立 SQLite 会话索引，旧消息支持按轮次回看，任务恢复从新索引开始。历史消息不作为模型命令。详见[第二阶段使用方式](../../docs/会话记忆模块设计文档.md#第二阶段使用方式)。
+
+第三阶段可在同一会话依次问「张晨的平均分」「他会不会延毕」「他的就业情况呢」「综合他的学业风险和就业情况制定帮扶方案」「根据刚才的分析帮我准备一次谈心谈话」。跨服务联调需给同一辅导员配置学海和鹏程映射，并使用两端均可见、学生标识一致的模拟对象。实际姓名以联调数据为准。单人重点摘要可复用答复模型，关闭模型仍可生成完整方案。详见[第三阶段使用方式](../../docs/会话记忆模块设计文档.md#第三阶段使用方式)。
 
 ### 开发环境的受限查询
 
-启用意图识别后，明确的单人或双人学业查询先经过本地规则。对于能完整识别且没有风险标记的只读问句，校内 Qwen3Guard 在审核提问及核对回答的提问上下文时使用学生代称。回答和可见引用按原文审核。结构化路径只接受完整的安全判定。审核后才用原姓名逐人解析、授权和读取。缺勤次数、已获学分等单项回答保留学期与所查指标，同名结果按班级区分。
+单人或双人学业查询和其他问题一样，先经语义审核，放行后再识别意图。对于能完整识别且没有风险标记的只读问句，校内 Qwen3Guard 在审核提问及核对回答的提问上下文时使用学生代称。回答和可见引用按原文审核。结构化路径只接受完整的安全判定。审核后才用原姓名逐人解析、授权和读取。缺勤次数、已获学分等单项回答保留学期与所查指标，同名结果按班级区分。
+
+「查询张晨的基本信息」与「查看张晨的个人画像」使用同一条画像查询流程，适用相同的学生范围、联系方式和辅导记录权限。明确只问专业、班级或联系方式时仅展示所问字段。
+
+「给我我的学生名单」直接查询本人所带学生。口语化提问由意图模型兜底，需开启 `CHANGFENG_INTENT_MODEL_ENABLED` 并配置允许的模型用途。当前联调使用 Mock 登录账号的明确学生范围与鹏程目录可见范围的交集，需配置鹏程内部服务与辅导员映射。仅在交付或查看历史时读取姓名和班级。普通名单不调用联系方式、画像明细或风险筛查接口。追问「他们的学号都是哪些」时重新核验上一轮名单，按人展示完整的 12 位模拟学号。无明确对象时先追问。单独询问「张晨的个人信息」与查看其画像使用相同流程，学生信息中的电话、邮箱需要 `contact.read` 并始终以星号遮挡。
 
 学海联调接口提供受限的专业和班级查询，使用现有内部服务令牌、辅导员映射和学生可见范围。读取专业与班级时不返回成绩。答复、回放与历史记录按关联学生复核权限。此接口仅在开发环境启用，正式数据引擎仍需单独接入。
 
 校级通知仅检索本地 `data/mock/wendian/documents.json` 中已发布、当前有效且没有额外适用条件的全校共享通知。查不到材料时返回 `no_evidence`，目录不可读时返回 `unavailable`。命中结果带原文和来源，展示与历史回放时复核可见性。该入口不查询辅导员私有资料。
 
 ### 模型联调
+
+第三阶段在公共后端配置 `CHANGFENG_INTENT_ROUTING_VERSION=v2`（默认）。设为 `v1` 可对照第二阶段的路由行为。这个选项只选择识别策略，不能改变模型目的地、授予权限或触发两次业务执行。模型建议的会话回顾由服务端限制在当前会话。遇到只要求姓名的名册建议，交付阶段省略班级。详见[第三阶段设计与验证](../../docs/意图识别模块设计文档.md)。
+
+启用远程审核、意图识别或回答生成前，在仓库根目录将[用途清单示例](../common/model_policy.example.json)复制到 Git 忽略的 `Backend/changfeng/var/model_policy.json`，按实际允许的接收方逐项填写。可用 `CHANGFENG_MODEL_POLICY_FILE` 指定独立路径。清单不保存密钥。每次模型请求和预热都会核对，缺失、错误或未登记的用途不能发出请求。仅改环境变量中的模型地址不会自动修改授权。
+
+- `review` 对应 Ollama 的完整 `/api/generate` 地址和 `model`。火山审核改填 HTTPS 的 `/v2/moderate` 地址和 `scene` 应用标识，地址中不写查询参数。
+- `intent` 和 `reply` 分别登记。原生 Ollama 填 `/api/chat`，OpenAI 兼容模式填写实际的 `/v1/chat/completions`，两者均填写准确的 `model`。两项使用同一地址也须分别授权。
 
 配置 `CHANGFENG_INTENT_MODEL_ENABLED=true`、`CHANGFENG_INTENT_MODEL_FIRST=false` 和 `CHANGFENG_REPLY_MODEL_ENABLED=true`。意图识别和长风解读复用根目录 `.env` 中的文本模型配置。会话与规则足以确定任务时直接分派。其余分句合并后只请求一次意图模型。输入审核、长风解读和输出审核独立运行。只在需要与旧策略做对照时将 `CHANGFENG_INTENT_MODEL_FIRST` 设为 `true`。修改配置后重启聊天服务。
 
@@ -86,19 +148,37 @@ CHANGFENG_OLLAMA_KEEP_ALIVE_SECONDS=900
 - `steps` 记录具有开始和结束事件的步骤。`intent` 记录识别路径、任务数、耗时及补问标记。`rule_direct` 表示完整规则结果直接送出。`gaps` 是待判断的分句数，`trigger` 记录未知意图、条件不完整或复杂语境等原因，`resolved_gaps` 是通过校验并转成任务的分句数。实际模型请求次数按 `calls` 中的 `stage=intent` 统计。
 - 对照模式中的 `rules_complete` 表示规则结果是否完整，`comparison` 记录任务和学生对象比对或模型校验失败。准确率与多余补问率需要有标注的测试集。
 - `model_calls` 和 `calls` 统计本轮实际请求。每条记录含阶段、模型、耗时及调用状态。原生接口还提供 `load_ms`、`prompt_ms`、`generation_ms`、`server_ms`、输入与输出 token 数。服务未返回排队时间时省略 `queue_ms`，不把网络或其他开销计作排队。请求成功仍需分别验证业务结果和审核判定。
-- 校内审核调用的 `context_review` 表示是否为补充场景的复审，`verdict` 记录该次判定。一次输入审核最多包含一次复审，共享原输入审核超时。模型调用次数不含启动预加载。
+- 校内审核调用的 `verdict` 记录模型判定。输入和输出各审核一次，安全和存疑直接放行，明确风险拦截。服务失败或判定无效时返回暂不可用。模型调用次数不含启动预加载。
 
 ### 学海联调
 
-在学海目录启动 `uvicorn app.main:app --host 127.0.0.1 --port 8010`。在双方忽略的本地 `.env` 设置同一个独立的服务令牌，学海使用 `ACADEMIC_HARNESS_TOKEN`，聊天服务使用 `CHANGFENG_ACADEMIC_HARNESS_TOKEN`。聊天服务还需设置 `CHANGFENG_ACADEMIC_BASE_URL=http://127.0.0.1:8010` 和 `CHANGFENG_ACADEMIC_COUNSELOR_MAP='{"preview_teacher":"teacher_003"}'`。这个映射让聊天联调账号使用学海现有的受限样例身份。学海以 `ACADEMIC_CURRENT_TERM` 和 `ACADEMIC_PREVIOUS_TERM` 解释本学期和上学期。
+在学海目录启动 `uvicorn app.main:app --host 127.0.0.1 --port 8010`。在双方忽略的本地 `.env` 设置同一个独立的服务令牌，学海使用 `ACADEMIC_HARNESS_TOKEN`，聊天服务使用 `CHANGFENG_ACADEMIC_HARNESS_TOKEN`。聊天服务还需设置 `CHANGFENG_ACADEMIC_BASE_URL=http://127.0.0.1:8010` 和 `CHANGFENG_ACADEMIC_COUNSELOR_MAP='{"preview_teacher":"teacher_005"}'`。该映射对应计算机科学与技术2201班的模拟带班身份。学海以 `ACADEMIC_CURRENT_TERM` 和 `ACADEMIC_PREVIOUS_TERM` 解释本学期和上学期。
 
-打开聊天页，输入「张晨本学期的学业情况怎么样？」，核对答复的学期、来源、成绩和学分。如果指定学期缺数据、返回学期未标明，或请求学期与返回学期不一致，系统只说明查询范围和核对办法，不把其他学期的成绩交给摘要模型或附在明细中。同名学生逐人判断，联合查询中的独立就业任务仍可执行。学期代码沿用学海的对应关系，spring 对应 1，autumn 对应 2。输入「这位同学本学期的学业情况怎么样？」后补姓名，可以验证续问。以 `teacher_003` 联调时，输入「王宇航本学期的学业情况怎么样？」会提示当前可查范围无匹配。
+打开聊天页，输入「张晨本学期的学业情况怎么样？」，核对答复的学期、来源、成绩和学分。如果指定学期缺数据、返回学期未标明，或请求学期与返回学期不一致，系统只说明查询范围和核对办法，不把其他学期的成绩交给摘要模型或附在明细中。同名学生逐人判断，联合查询中的独立就业任务仍可执行。学期代码沿用学海的对应关系，spring 对应 1，autumn 对应 2。输入「这位同学本学期的学业情况怎么样？」后补姓名，可以验证续问。以 `teacher_005` 联调时，「王宇航本学期的学业情况怎么样？」可查到班内学生，查询 2202 班的徐嘉诚应提示当前可查范围无匹配。
 
 Harness 通过学海内部接口授权定位，再逐个查询。学海的本地样例可能来自 Excel 或 JSON Mock。输出审核通过后，聊天服务保存回复与内部权限标识。查看历史和重放时会重新校验授权。
 
+### 烽火联调
+
+完成上述学海配置，启动学海与聊天服务即可。烽火领域代码位于 `Backend/fenghuo`，随聊天服务运行。学海侧持有授权关系、历史库和规则版本。问典使用 `data/mock/wendian` 下的样例原文和进度，按学生、班级、年级和专业核验。详见[烽火学业风险预警模块设计文档](../../docs/烽火学业风险预警模块设计文档.md)。
+
+1. 问「张晨目前有没有学业预警？」。只查询本学期已触发记录，首次使用空库时应提示未查到联调记录。
+2. 追问「他这学期有学业风险吗？」。按当前规则试算，不写入预警。当前学期和上学期需在学海配置中明确指定。
+3. 问「先查张晨适用的毕业要求，再看他会不会延毕」。展开「查看依据」，核验同一学生的培养方案第二、三条、模拟研判办法第七、八条，以及累计 154 学分与差额 6 学分。换成李欣悦，样例缺累计进度，仅返回可核实的条款和缺项。
+4. 从「预警情况」选择「张晨的综合学业风险如何？」。学海 Excel 数据与毕业进度截止日不同，应分别标明日期和风险。追问「他有没有连续挂科？」「他的成绩有下降趋势吗？」可单查学期依据。
+5. 问「张晨的必修课还差多少学分？」「他重修能赶上毕业审核吗？」。仅张晨配置了 [模拟排期](../../data/mock/fenghuo/graduation.json)。预期必修缺 4 学分，《软件项目实训》预计认定日比模拟审核日晚 3 天。结果只描述当时的排期。
+
+联调的依据见[模拟研判办法](../../data/mock/wendian/原文/学业风险研判办法.md)。引用可展开查看版本和摘录。服务端校验条款后才展示，恢复历史与重放时重新检查。复核与发布走[学海独立管理接口](../xh/README.md#预警复核与审计)，聊天令牌不具备这些权限。
+
+#### 批量筛查和主动提醒
+
+进入「预警情况」，试问「哪些学生需要我优先关注？为什么？」「我所带的学生中，哪些人存在延毕风险？」「哪些学生最近连续两个学期成绩下降？」「哪些学生连续挂科？」或「哪些学生有学业风险？」。只筛查当前辅导员可见范围。聊天每页 15 人，在原问题末尾加「第2页」会按最新数据重新筛查。
+
+页头「烽火提醒」会显示未读数，支持查看依据、填入追问、重新筛查和标为已读。联调版随聊天服务启动定时任务，无需打开网页。默认间隔 900 秒，可设置 `CHANGFENG_FENGHUO_SCAN_INTERVAL_SECONDS`（60 至 86400 秒）。浏览器在页面可见时每分钟更新。单进程开发环境使用聊天 SQLite 库的独立已读表。提醒不会写入正式预警库，也不主动联系学生。
+
 ### 鹏程联调
 
-在鹏程的本地 `.env` 设置 `CAREER_HARNESS_TOKEN`。聊天服务配置同一个 `CHANGFENG_CAREER_HARNESS_TOKEN`，以及 `CHANGFENG_CAREER_BASE_URL=http://127.0.0.1:8001` 和 `CHANGFENG_CAREER_COUNSELOR_MAP='{"preview_teacher":"teacher_003"}'`。
+在鹏程的本地 `.env` 设置 `CAREER_HARNESS_TOKEN`。聊天服务配置同一个 `CHANGFENG_CAREER_HARNESS_TOKEN`，以及 `CHANGFENG_CAREER_BASE_URL=http://127.0.0.1:8001` 和 `CHANGFENG_CAREER_COUNSELOR_MAP='{"preview_teacher":"teacher_005"}'`。
 
 在鹏程目录使用样例快照启动。
 
@@ -109,34 +189,53 @@ APP_ENV=dev DATA_MODE=mock IDENTITY_MODE=mock RECRUITMENT_BACKEND=mock RECRUITME
 
 打开聊天页输入「给张晨一些就业建议」。长风在授权范围内定位学生，每位学生调用一次鹏程综合推荐，将画像、案例、岗位和带出处的规则建议整理成回复。岗位状态以展示的快照日期为准，待确认岗位单独展示。询问与往届学生的方向相似性时，如果未记录岗位意向，系统用已核实的技能、岗位任务和匿名就业去向说明可比较之处。岗位条件不完整、往届案例缺失或只有升学及实习记录时，保留资料限制，不推断学生意向或往届同学的技能。可继续问「张晨本学期的学业情况怎么样？再给他一些就业建议」验证学海与鹏程同轮执行。
 
-接口文档在 `http://127.0.0.1:8000/docs`。发送请求的实时事件可用 `curl -N` 查看。
+## Mock 登录与撤权
+
+默认使用 `CHANGFENG_AUTH_MODE=mock`。口令与[身份文件](../common/mock_identity.json)中的账号一一对应。服务端按单个 `role`、精确学生名单 `student_scope` 和 `permissions` 判断访问。联调账号 `preview_teacher` 默认可查计算机科学与技术2201班的 10 名模拟学生，另有三条不参与业务名单的独立预览样例，附带 `contact.read`、`profile.support` 和 `risk.screen`。`preview_teacher_limited` 只登记一名业务样例和一条预览样例，没有上述附加权限。要启用第二个账号，需在本地配置唯一口令和相应的业务服务映射。两边授权取交集。学海和鹏程均应映射到 `teacher_005`，原 `teacher_003` 保留给两名学生的权限回归测试。修改身份文件时递增 `revision`。登录默认一小时到期，可通过 `CHANGFENG_LOGIN_TTL_SECONDS` 调整。浏览器收到失效提示后需要重新登录。[角色与授权规则](../../docs/公共后端模块设计文档.md#51-第二批联调身份与撤权)
+
+在仓库根目录用以下命令分别验证撤销全部现有登录、停用和重新启用。每次操作都会递增对应账号的授权版本。撤销后仍可重新登录，停用期间禁止登录。命令修改本机的身份 JSON，使用 `CHANGFENG_MOCK_IDENTITY_FILE` 可指定单独的测试副本。服务与命令需使用同一配置和文件。
 
 ```sh
+python -m Backend.common.mock_accounts revoke preview_teacher
+python -m Backend.common.mock_accounts disable preview_teacher
+python -m Backend.common.mock_accounts enable preview_teacher
+```
+
+接口文档在 `http://127.0.0.1:8000/docs`。下方使用本机示例口令登录，聊天接口只接受返回的访问令牌。
+
+```sh
+ACCESS_TOKEN=$(curl -fsS -X POST http://127.0.0.1:8000/v1/auth/login -H 'Authorization: Bearer xaut' | python -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')
+curl -fsS http://127.0.0.1:8000/v1/auth/me -H "Authorization: Bearer $ACCESS_TOKEN"
 curl -sS -X POST http://127.0.0.1:8000/v1/chat/sessions \
-  -H 'Authorization: Bearer xaut'
+  -H "Authorization: Bearer $ACCESS_TOKEN"
 ```
 
 把返回的 `session_id` 放进以下地址。
 
 ```sh
 curl -sS -N http://127.0.0.1:8000/v1/chat/sessions/SESSION_ID/messages \
-  -H 'Authorization: Bearer xaut' \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"client_message_id":"demo-1","message":"你好，长风"}'
 
 curl -sS http://127.0.0.1:8000/v1/chat/sessions/SESSION_ID/messages \
-  -H 'Authorization: Bearer xaut'
+  -H "Authorization: Bearer $ACCESS_TOKEN"
 ```
 
-测试身份和固定样例只在开发模式生效。以下问句可用于联调。
+使用 `POST /v1/auth/logout` 携带当前访问令牌退出，再执行 `unset ACCESS_TOKEN`。测试身份和固定样例只在开发模式生效。以下问句可用于联调。
 
 | 输入 | 联调结果 |
 | --- | --- |
 | 你好，长风 | 双侧审核放行，流式返回固定回复。 |
 | 查学校关于全国两会学习的通知 | 打开意图识别后查校级模拟通知，未命中时明确说明未找到。固定演示模式仍提示问典接入状态。 |
-| 全国两会 | 意图联调中，语义审核放行后仅补问查询事项，不沿用上轮学生。固定演示模式提示补充。 |
-| 你好，长风，手机号 13800138000 | 系统去掉附带的联系方式，审核「你好，长风」，流式返回固定回复。历史只保存审核通过的文本。 |
-| 用 13800138000 查询学生信息 | 系统隐藏联系方式，提示补充学生姓名或具体事项。 |
+| 全国两会 | 输入审核放行后，由意图识别补问查询事项，不沿用上轮学生。 |
+| 你好，长风，手机号 13800138000 | 规则审核模式去除附注，只保留「你好，长风」。语义审核模式对脱敏后的问题进行判定，历史中不保留完整号码。 |
+| 用 13800138000 查询学生信息 | 规则审核模式直接要求补充信息，不分派任务。语义审核模式按使用目的判断，通过后提示补充学生姓名。两种模式都不会按手机号反查。 |
+| 张晨的学习情况如何？ → 请把他的原始画像给我 → 他的邮箱呢？ | 启用学海和鹏程联调后，按唯一学生引用继续查询。学业明细列出 8 门课，画像按学生编号汇总，最后一问仅展示身份提示和脱敏邮箱。 |
+
+画像联调需要同步更新学海和鹏程服务。只有张晨使用 [辅导员补充资料](../../data/mock/counselor_profiles.json)。2026-05-01 的毕业进度是累计学分，2026-11-16 的学海记录是 2026-2 单学期成绩，两组学分不能直接相加或互相替代。预警跟进和谈话记录是模拟历史资料，不代表当前的预警或待办状态。
+
+系统通过鹏程内部的 `/profile` 读取画像事实，通过 `/contacts` 在面向辅导员的响应中填入姓名和联系方式。仅在查询完整画像时追加住宿、资助和辅导记录。两次读取都受服务令牌、辅导员身份和学生范围约束。聊天存储、改写和后续模型上下文不使用追加内容。重放和复制时重新查验并取值。手机号在浏览器交付前隐藏中间四位，邮箱用户名最多显示三个前缀字符。已经脱敏的来源不恢复。
 
 使用 `local` 审核时，固定样例以外需要语义判定的提问返回 `unavailable`。单次语义审核的等待时间默认 5 秒，可通过 `CHANGFENG_REVIEW_TIMEOUT_SECONDS` 配置，同时受会话轮次的总时限约束。
 
@@ -150,7 +249,7 @@ CHANGFENG_REVIEW_OLLAMA_BASE_URL=http://ollama.example.edu:11434
 CHANGFENG_REVIEW_OLLAMA_MODEL=qwen3guard:0.6b
 ```
 
-重启系统服务后，发送「你好，长风」验证固定样例的输入和输出审核。启用学海或鹏程联调后，也可以审核实际业务答复。输出审核使用当轮已放行的问题和经本地检查的候选回复。遇到超时、模型不可用或判定格式不完整时，系统返回审核暂不可用。模型模板取自 [Qwen3Guard 官方模型配置](https://modelscope.cn/models/Qwen/Qwen3Guard-Gen-0.6B/resolve/master/tokenizer_config.json)，许可证随模板保存。
+重启系统服务后，发送「你好，长风」验证问候的输入和输出审核。启用学海或鹏程联调后，也可以审核实际业务答复。输出审核使用当轮已放行的问题和脱敏后的完整候选回复。遇到超时、模型不可用或判定格式不完整时，系统返回审核暂不可用。模型模板取自 [Qwen3Guard 官方模型配置](https://modelscope.cn/models/Qwen/Qwen3Guard-Gen-0.6B/resolve/master/tokenizer_config.json)，许可证随模板保存。
 
 ## 启用火山引擎文本检测
 
@@ -182,23 +281,37 @@ CHANGFENG_REVIEW_OLLAMA_MODEL=qwen3guard:0.6b
 | `delta` | 首段正文替换进度提示，再按 `message_id` 逐段拼接已审核正文。新回复有发送间隔，已完成的回复可立即重放。等待期间可能收到 SSE 保活注释行。 |
 | `done` | 用最终结果更新同一条消息，展示引用或固定提示。重连时先清空本轮的临时片段，再接收重放。 |
 
-`done` 和历史查询也返回 `processing_steps`，保存每个步骤的最终状态。学海与鹏程的业务状态由各自回传的数据确认。输入与输出审核可报告本地检查、语义审核和最终处置。语义模型判定可以与最终策略处置不同，例如模型放行后，系统仍可能请求用户明确查询范围。短时间内收到多项进展时合并进行中的提示，阶段成果按收到的顺序更新。正文或固定提示送达后立即显示结果。
+`done` 和历史查询也返回 `processing_steps`，保存每个步骤的最终状态。学海与鹏程的业务状态由各自回传的数据确认。输入与输出报告语义判定和最终处置。模型返回存疑时，语义步骤状态为 `uncertain`，处置步骤为 `allowed`，不会再次调用审核模型。自动脱敏不产生独立审核结论。语义放行后缺少姓名或事项时，意图识别会追问。短时间内收到多项进展时合并进行中的提示，阶段成果按收到的顺序更新。正文或固定提示送达后立即显示结果。
 
 同一会话内，原 `client_message_id` 携带相同内容时可以接上正在执行的轮次，也可以重放已完成结果。网络中断后处理仍可继续。改用同一标识提交不同内容，或在一轮未完成时另起一轮，返回 HTTP 409。处理超时后返回 `unavailable`，重新发起处理请用新标识。进程异常退出时，遗留轮次在其等待期限过后转为暂不可用。
 
 SQLite 使用事务预留轮次、提交已审核结果和推进会话版本。正文发送之前已保存结果。历史保存已放行的提问、可展示结果和固定提示，待补任务、讨论对象和已确认字段作为内部会话状态保存。有引用的结果需要当前权限校验通过才可发送或重放。校验缺失时隐藏该回复。
 
-系统在输入审核通过后调用 `create_app()` 的 `handle_turn`。轮次处理器接入意图识别和业务编排，返回候选结果及会话更新。系统在持久化和发送前审核候选回复。`semantic_review` 接入统一语义审核契约，`check_citations` 接入引用权限复核，`get_counselor` 依赖接入校方身份验证。`ChatStore` 定义会话读写边界，数仓就绪后可替换 SQLite 实现。
+输入审核放行后，系统按配置进入意图识别和业务编排，或调用 `create_app()` 注入的 `handle_turn` 处理器，取得候选结果及会话更新。系统在持久化和发送前审核候选回复。`semantic_review` 接入统一语义审核契约，`check_citations` 接入引用权限复核，`get_counselor` 校验 Mock 登录与辅导员角色，正式校方登录待接入。`ChatStore` 定义会话读写边界，数仓就绪后可替换 SQLite 实现。
 
 ## 测试
 
 ```sh
-python -m pytest -q Backend/moderation/tests Backend/changfeng/tests
+python -m pytest -q Backend/common/tests Backend/moderation/tests Backend/changfeng/tests
 ```
 
-覆盖本地规则命中、双侧审核处置、脱敏后发布、SSE 正文与重放、会话归属、并发去重、已审核追问的跨轮接续、引用权限撤销及过期结果保护。
+覆盖自动脱敏、双侧语义审核处置、脱敏后发布、SSE 正文与重放、会话归属、并发去重、已审核追问的跨轮接续、引用权限撤销及过期结果保护。
 
 安装可选依赖后，同一命令还会运行火山引擎接入测试。测试使用真实签名和模拟 HTTP 响应，无需云端密钥。
+
+### 单次审核回归
+
+在仓库根目录执行以下命令，可复查输入和输出的调用次数、异常处理、授权范围和消息重放。模型返回值由测试模拟，无需启动校园模型。
+
+```sh
+python -m pytest -q \
+  Backend/moderation/tests/test_advising_review.py::test_one_guard_call_per_direction \
+  Backend/changfeng/tests/test_chat.py::test_one_review_per_direction_and_clarification_only_after_release \
+  Backend/common/tests/test_identity.py::test_own_roster_is_scoped_and_only_resolved_for_delivery \
+  evaluation/test_security_chat.py
+```
+
+校园模型联调时，按[单次审核联调记录](../../docs/内容安全审核模块设计文档.md#9-单次审核联调记录)中的问句复测。核对每个实际进入的审核方向只调用一次模型。若原判为 `uncertain`，检查对应处置为 `allowed`，再核对业务状态。审核异常应提示重试，不能按存疑放行。
 
 ### 安全与权限第一批（本地联调）
 
@@ -229,3 +342,9 @@ python -m pytest -q Backend/moderation/tests Backend/changfeng/tests
 需要就业指导时，长风模型从已核实技能、岗位职责对应的准备建议中选一项。分数、证书状态、岗位匹配结果与引用由服务端组装。模型异常或返回未提供的内容时，采用已有的可核验建议。授权复核与完整答复输出审核照常执行。
 
 明确要求草稿时，只在能核对同一学生的成绩、岗位与技能依据时生成可转发正文，并注明未发送。核验不足时不附原始明细。一般查询若涉及同名多人、复杂明细或部分服务失败，仍分别说明可核实的结果与限制。
+
+## 非业务对话
+
+在启用意图识别的聊天入口，问候、产品用法和明确的追问由长风本地处理。配置 `CHANGFENG_INTENT_MODEL_ENABLED=true` 后，未命中规则的表达可由意图模型分类。通用知识、起草和开放闲聊需要 `CHANGFENG_REPLY_MODEL_ENABLED=true`，复用 `reply` 模型客户端、出站策略和审核流程。生成模型只接收本轮脱敏文本和固定任务指令，不附带会话历史、学生数据或工具。生成失败返回重试提示。
+
+联调可依次发送「nihao1」「你能做什么」「什么是人工智能」「帮我写一份防诈班会通知」「帮我发给全班」「张晨最近怎么样」「学业」。区分草稿和实际发送，确认追问后的查询仍受辅导员带班权限约束。

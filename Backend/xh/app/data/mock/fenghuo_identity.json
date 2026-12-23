@@ -1,9 +1,14 @@
 {
   "mode": "mock",
   "users": {
-    "fenghuo_admin_001": {
-      "name": "烽火演示管理员",
-      "role": "admin"
-    }
+    "fenghuo_admin_001": {"role": "admin"},
+    "fenghuo_auditor_001": {"role": "auditor"},
+    "teacher_001": {"role": "counselor", "permissions": ["warning.review"]},
+    "teacher_002": {"role": "counselor"},
+    "teacher_003": {"role": "counselor", "permissions": ["warning.review"]},
+    "teacher_004": {"role": "counselor"},
+    "teacher_005": {"role": "counselor"},
+    "T001": {"role": "counselor", "permissions": ["warning.review"]},
+    "T002": {"role": "counselor", "permissions": ["warning.review"]}
   }
 }

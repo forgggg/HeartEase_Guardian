@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     fenghuo_mode: Literal["local", "mock"] = "local"  # Legacy alias for the built-in rule engine.
     fenghuo_rules_file: Path = XH_DIR / "app" / "domain" / "fenghuo_rules.json"
     fenghuo_extraction_mode: Literal["mock", "llm"] = "mock"
+    fenghuo_access_tokens: dict[str, SecretStr] = Field(default_factory=dict, repr=False)
     fenghuo_mock_identity_file: Path = XH_DIR / "app" / "data" / "mock" / "fenghuo_identity.json"
     llm_provider: str = "deepseek"
     llm_api_key: str = ""
