@@ -1,13 +1,9 @@
 """Exercise the routing contract with isolated fixtures in development mode."""
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
 
 from ..intent.models import IntentTask
-from .models import Citation
-
-if TYPE_CHECKING:
-    from .main import TurnContext
+from ..common.models import Citation, TurnContext
 
 
 @dataclass(frozen=True)
@@ -27,7 +23,7 @@ class DemoStudent:
 
 
 STUDENTS = (
-    DemoStudent("preview-a", "张晨", 2022, "计科 1 班", 155, "操作系统", "Java 后端开发", "西安"),
+    DemoStudent("preview-a", "张晨", 2022, "计科 1 班", 154, None, "Java 后端开发", "西安"),
     DemoStudent("preview-b", "张晨", 2023, "计科 2 班", 160, None, "软件测试", "西安"),
     DemoStudent("preview-c", "李欣悦", 2023, "计科 1 班", 157, "计算机网络", "数据分析", "西安"),
     DemoStudent("preview-d", "张晨", 2024, "计科 3 班", 111, "数据库原理", "数据工程", "咸阳"),
@@ -78,6 +74,10 @@ def demo_student_result(task: IntentTask, student: DemoStudent, minimum: int | N
             return DemoResult(prefix + "样例暂无分学期数据。" + facts, complete=False)
         return DemoResult(prefix + facts)
     if task.intent == "academic_risk":
+        if task.known_fields.get("risk_type") in {
+            "score_trend", "failure_streak", "required_failures", "required_gap", "retake_schedule", "combined",
+        }:
+            return DemoResult(prefix + "离线预览缺少本次研判所需的学期或补修资料。", complete=False)
         facts = f"样例已修 {student.passed_credits} 学分。"
         if minimum is None:
             return DemoResult(prefix + facts + "适用毕业条件待核实，暂无法研判。", complete=False)
@@ -104,8 +104,12 @@ def demo_general_result(task: IntentTask, context: "TurnContext") -> DemoResult:
         # The preview performs a formatting-only rewrite of the visible approved text.
         for entry in reversed(context.history):
             if entry.reply and entry.reply.message_id == task.known_fields.get("reply_message_id"):
+                if entry.profile_view in {"roster", "roster_names", "directory", "student_id"}:
+                    return DemoResult("学生名单仅在辅导员工作台展示，未生成转发草稿。", complete=False)
+                if entry.profile_view in {"phone", "email", "contacts"}:
+                    return DemoResult("联系方式仅在辅导员工作台展示，未生成转发草稿。", complete=False)
                 return DemoResult(
-                    "同学你好，以下信息供你参考。\n" + entry.reply.text,
+                    "同学您好，以下信息供您参考。\n" + entry.reply.text,
                     protected_subject_refs=tuple(entry.protected_subject_refs),
                     citations=tuple(entry.reply.citations),
                 )

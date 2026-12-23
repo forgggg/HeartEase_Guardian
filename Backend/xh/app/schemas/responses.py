@@ -23,6 +23,7 @@ class IndicatorSet(BaseModel):
     previous_average_score: float | None
     average_score_change: float | None
     failed_course_count: int | None
+    failed_course_lower_bound: int | None = Field(default=None, strict=True, ge=1)
     core_failed_course_count: int | None
     absence_count: int | None
     late_count: int | None
@@ -149,7 +150,8 @@ class AcademicWarningReport(BaseModel):
             if decision.status == "hit" and decision.actual_value is not None:
                 rule = decision.rule
                 label, unit = labels.get(rule.field, (rule.field, ""))
-                evidence.append(f"{label} {decision.actual_value:g}{unit}，命中条件 {rule.operator} {rule.threshold:g}{unit}")
+                qualifier = "至少 " if decision.is_lower_bound else ""
+                evidence.append(f"{label} {qualifier}{decision.actual_value:g}{unit}，命中条件 {rule.operator} {rule.threshold:g}{unit}")
         return f"{heading}。{'。'.join(evidence or [warning.reason])}。"
 
 

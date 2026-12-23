@@ -4,13 +4,26 @@ from app.data.source import AcademicFacts
 from app.schemas.responses import IndicatorSet
 
 
-def _average(courses: list[dict] | None) -> float | None:
+def course_key(course: dict) -> tuple[str, str] | None:
+    for field in ("course_id", "course_name"):
+        value = str(course.get(field) or "").strip()
+        if value and value != "None":
+            return field, value
+    return None
+
+
+def repeated_courses(courses: list[dict]) -> bool:
+    keys = [key for course in courses if (key := course_key(course))]
+    return len(keys) != len(set(keys))
+
+
+def course_average(courses: list[dict] | None) -> float | None:
     if not courses or any(course.get("score") is None for course in courses):
         return None
     return round(sum(float(course["score"]) for course in courses) / len(courses), 2)
 
 
-def _attendance_total(rows: list[dict] | None, field: str) -> int | None:
+def attendance_total(rows: list[dict] | None, field: str) -> int | None:
     if not rows:
         return None
     counts = [row.get(field) for row in rows]
@@ -20,8 +33,8 @@ def _attendance_total(rows: list[dict] | None, field: str) -> int | None:
 
 
 def calculate_indicators(facts: AcademicFacts) -> IndicatorSet:
-    current_average = _average(facts.current_courses)
-    previous_average = _average(facts.previous_courses)
+    current_average = course_average(facts.current_courses)
+    previous_average = course_average(facts.previous_courses)
     score_change = (
         round(current_average - previous_average, 2)
         if current_average is not None and previous_average is not None
@@ -29,14 +42,20 @@ def calculate_indicators(facts: AcademicFacts) -> IndicatorSet:
     )
     failed_count = None
     core_failed_count = None
-    if facts.current_courses:
+    failed_lower_bound = None
+    if facts.current_courses and not repeated_courses(facts.current_courses):
         core = [c for c in facts.current_courses if c.get("course_type") == "core"]
-        if all(c.get("passed") is not None for c in facts.current_courses):
+        if all(type(c.get("passed")) is bool for c in facts.current_courses):
             failed_count = sum(not c["passed"] for c in facts.current_courses)
-        if all(c.get("passed") is not None for c in core):
+        else:
+            # An incomplete transcript can prove a minimum, never an exact total.
+            failed_lower_bound = sum(
+                1 for c in facts.current_courses if c.get("passed") is False and course_key(c)
+            ) or None
+        if all(type(c.get("passed")) is bool for c in core):
             core_failed_count = sum(not c["passed"] for c in core)
-    absence_count = _attendance_total(facts.attendance, "absence_count")
-    late_count = _attendance_total(facts.attendance, "late_count")
+    absence_count = attendance_total(facts.attendance, "absence_count")
+    late_count = attendance_total(facts.attendance, "late_count")
     earned = facts.credits.get("earned_credits") if facts.credits else None
     expected = facts.credits.get("expected_credits") if facts.credits else None
     gap = round(float(expected) - float(earned), 2) if earned is not None and expected is not None else None
@@ -48,6 +67,7 @@ def calculate_indicators(facts: AcademicFacts) -> IndicatorSet:
         previous_average_score=previous_average,
         average_score_change=score_change,
         failed_course_count=failed_count,
+        failed_course_lower_bound=failed_lower_bound,
         core_failed_course_count=core_failed_count,
         absence_count=absence_count,
         late_count=late_count,

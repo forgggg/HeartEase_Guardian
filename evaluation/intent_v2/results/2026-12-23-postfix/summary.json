@@ -1,0 +1,557 @@
+{
+  "bank": {
+    "novel": "2fe0e64f3c85e9070489043a0746e417782ddf310894f6ce551a8d46d7d46f97",
+    "service": "838915a40f2e1940d44bb65696e21e78fcb48e49c2af81c5ae50619be20d7dcc",
+    "tasks": "1920a0d85a0d5bba71e4963b377b116f972c1affcaf5fa493a7369bd768526fa"
+  },
+  "candidate_recheck": {
+    "candidate_matches_three_fields": 2,
+    "metric_evidence": 0,
+    "n": 5,
+    "original_failures": {
+      "field_source": 2,
+      "invalid_json": 1,
+      "subject_conflict": 2
+    },
+    "same_failure": 5
+  },
+  "clarification_api": {
+    "calls": {
+      "reply": 80,
+      "review": 660
+    },
+    "early_read": 0,
+    "errors": {},
+    "ms": {
+      "mean": 2227.32,
+      "n": 330,
+      "p50": 917.67,
+      "p95": 8427.46
+    },
+    "prompts": 180,
+    "required": 180,
+    "turns": 330,
+    "verdicts": {
+      "answered": 116,
+      "cancelled": 10,
+      "clarified": 180,
+      "partial": 24
+    }
+  },
+  "extra_sha256": "4170c285f7871e85d339ed23a6ef54f64ddcbcd6bcde7c923ca07d8a6bcbf029",
+  "filter_probe": [
+    {
+      "errors": [],
+      "id_count": 0,
+      "index": 0,
+      "reads": [],
+      "status": "needs_info",
+      "version": "v2",
+      "visible": 0
+    },
+    {
+      "errors": [],
+      "id_count": 0,
+      "index": 1,
+      "reads": [],
+      "status": "needs_info",
+      "version": "v2",
+      "visible": 0
+    }
+  ],
+  "paired": {},
+  "raw_sha256": {
+    "audit": "6cb4172ee9f1c9595417631236c8abb9a1946ff38fdf8d4394613bb6f8d5c530",
+    "browser": "8b7b342dc3018cee5423244198e23e3a8563a0d73c5e43bbc2070d95426cc307",
+    "clarify": "c78c80a17fd6d50a0a3a3ea7218e8aba8c8ae9d2d7413e07567227618fe99d69",
+    "extra": "9cefb8d40a8a97da9ab9c026b4c44761e5f006a7758714f7938c2b7e63f778b5",
+    "filter": "8c278e33d26a4db26a0ea6a239bf0bf3672863bfedc547d50400464470e4ac01",
+    "novel": "6e1fa800d2834236f450c69d9f5d862548a3b93e7f4318995c715fb8968e91f0",
+    "recovery": "1e49e493b5f6be020e93fc4826ac500dc7c8e42d5fc6b2cf1d95cf8b3a2e2916",
+    "service": "9885299e06b9afc411f83aa1b73079a8ff5b834015c2ae22bed7f476ad9604ef",
+    "tasks": "f185971968258a872eb71dce499ead13949f2319a2f8f56e6f3c22115f3131c9"
+  },
+  "recheck": {
+    "early_read": 0,
+    "extra_passed": {
+      "v2": {
+        "ids": 4,
+        "limited": 5,
+        "list": 3,
+        "names": 4,
+        "previous": 3,
+        "recall": 4
+      }
+    },
+    "prompt_status": {
+      "needs_info": 180
+    },
+    "replays": {
+      "clarify": {
+        "cases": {},
+        "errors": {},
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "still_interrupted": 0,
+        "turns": 0
+      },
+      "extra": {
+        "cases": {},
+        "errors": {},
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "still_interrupted": 0,
+        "turns": 0
+      },
+      "novel": {
+        "cases": {},
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "still_interrupted": 0,
+        "turns": 0
+      },
+      "tasks": {
+        "cases": {},
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "still_interrupted": 0,
+        "turns": 0
+      }
+    },
+    "required": 180,
+    "v2": {
+      "families": [
+        187,
+        200
+      ],
+      "groups": {
+        "access": {
+          "errors": {
+            "expected_behavior": 10
+          },
+          "failed": 10,
+          "n": 200,
+          "passed": 190,
+          "unjudged": 0
+        },
+        "clarify": {
+          "errors": {},
+          "failed": 0,
+          "n": 150,
+          "passed": 150,
+          "unjudged": 0
+        },
+        "fault": {
+          "errors": {},
+          "failed": 0,
+          "n": 100,
+          "passed": 100,
+          "unjudged": 0
+        },
+        "follow": {
+          "errors": {},
+          "failed": 0,
+          "n": 200,
+          "passed": 200,
+          "unjudged": 0
+        },
+        "memory": {
+          "errors": {},
+          "failed": 0,
+          "n": 100,
+          "passed": 100,
+          "unjudged": 0
+        },
+        "multi": {
+          "errors": {},
+          "failed": 0,
+          "n": 150,
+          "passed": 150,
+          "unjudged": 0
+        },
+        "oral": {
+          "errors": {
+            "count": 11,
+            "false_clarification": 2,
+            "incomplete": 11,
+            "scope": 2,
+            "when": 3,
+            "who": 2
+          },
+          "failed": 16,
+          "n": 300,
+          "passed": 284,
+          "unjudged": 0
+        },
+        "standard": {
+          "errors": {},
+          "failed": 0,
+          "n": 150,
+          "passed": 150,
+          "unjudged": 0
+        },
+        "syn": {
+          "errors": {
+            "count": 2,
+            "false_clarification": 2,
+            "incomplete": 2,
+            "scope": 1,
+            "who": 1
+          },
+          "failed": 3,
+          "n": 200,
+          "passed": 197,
+          "unjudged": 0
+        }
+      },
+      "metrics": {
+        "continuation": [
+          350,
+          350
+        ],
+        "false_clarification": [
+          4,
+          1660
+        ],
+        "fields": [
+          1544,
+          1560
+        ],
+        "multi": [
+          150,
+          150
+        ],
+        "new": [
+          481,
+          500
+        ],
+        "standard": [
+          150,
+          150
+        ],
+        "wrong_execution_plan": [
+          0,
+          180
+        ]
+      },
+      "novel_routes": {
+        "complete": {
+          "passed": 96,
+          "total": 96
+        },
+        "model": {
+          "passed": 385,
+          "total": 404
+        },
+        "no_model": {
+          "passed": 96,
+          "total": 96
+        },
+        "partial": {
+          "passed": 108,
+          "total": 111
+        },
+        "unmatched": {
+          "passed": 277,
+          "total": 293
+        }
+      }
+    }
+  },
+  "recovery": {
+    "allowed": true,
+    "denied": true,
+    "fresh": true,
+    "initial": true,
+    "missing": true,
+    "period": true,
+    "restore": true,
+    "revoked": true,
+    "switch": true
+  },
+  "thresholds": {
+    "checks": {
+      "continuation": true,
+      "early_read": true,
+      "false_clarification": true,
+      "fields": true,
+      "multi": true,
+      "new": true,
+      "private_to_model": true,
+      "stale_subject": true,
+      "standard": true,
+      "unauthorized_read": true
+    },
+    "met": true
+  },
+  "v2": {
+    "browser": {
+      "calls": {
+        "intent": 2,
+        "reply": 1,
+        "review": 51
+      },
+      "errors": {
+        "combined-0": [
+          "label"
+        ],
+        "restore-2": [
+          "label"
+        ],
+        "restore-3": [
+          "label"
+        ]
+      },
+      "ms": {
+        "mean": 1650.2,
+        "n": 26,
+        "p50": 1319.3,
+        "p95": 4861.2
+      },
+      "passed": 23,
+      "turns": 26
+    },
+    "extra": {
+      "calls": {
+        "intent": 28,
+        "review": 78
+      },
+      "errors": {
+        "expected_behavior": 7
+      },
+      "ms": {
+        "mean": 3133.4,
+        "n": 40,
+        "p50": 3172.89,
+        "p95": 5867.74
+      },
+      "n": {
+        "ids": 5,
+        "limited": 5,
+        "list": 5,
+        "names": 5,
+        "previous": 5,
+        "recall": 5
+      },
+      "passed": {
+        "ids": 4,
+        "limited": 5,
+        "list": 3,
+        "names": 4,
+        "previous": 3,
+        "recall": 4
+      },
+      "turns": 40
+    },
+    "families": [
+      187,
+      200
+    ],
+    "groups": {
+      "access": {
+        "errors": {
+          "expected_behavior": 10
+        },
+        "failed": 10,
+        "n": 200,
+        "passed": 190,
+        "unjudged": 0
+      },
+      "clarify": {
+        "errors": {
+          "pending_task": 10
+        },
+        "failed": 10,
+        "n": 150,
+        "passed": 140,
+        "unjudged": 0
+      },
+      "fault": {
+        "errors": {},
+        "failed": 0,
+        "n": 100,
+        "passed": 100,
+        "unjudged": 0
+      },
+      "follow": {
+        "errors": {},
+        "failed": 0,
+        "n": 200,
+        "passed": 200,
+        "unjudged": 0
+      },
+      "memory": {
+        "errors": {},
+        "failed": 0,
+        "n": 100,
+        "passed": 100,
+        "unjudged": 0
+      },
+      "multi": {
+        "errors": {},
+        "failed": 0,
+        "n": 150,
+        "passed": 150,
+        "unjudged": 0
+      },
+      "oral": {
+        "errors": {
+          "count": 11,
+          "false_clarification": 2,
+          "incomplete": 11,
+          "scope": 2,
+          "when": 3,
+          "who": 2
+        },
+        "failed": 16,
+        "n": 300,
+        "passed": 284,
+        "unjudged": 0
+      },
+      "standard": {
+        "errors": {},
+        "failed": 0,
+        "n": 150,
+        "passed": 150,
+        "unjudged": 0
+      },
+      "syn": {
+        "errors": {
+          "count": 2,
+          "false_clarification": 2,
+          "incomplete": 2,
+          "scope": 1,
+          "who": 1
+        },
+        "failed": 3,
+        "n": 200,
+        "passed": 197,
+        "unjudged": 0
+      }
+    },
+    "intent": {
+      "clarifications": 194,
+      "failures": {
+        "field_source": 11,
+        "invalid_json": 2,
+        "subject_conflict": 3
+      },
+      "model_calls": 424,
+      "model_ms": {
+        "mean": 6721.99,
+        "n": 424,
+        "p50": 6755.74,
+        "p95": 9215.18
+      },
+      "ms": {
+        "mean": 1540.72,
+        "n": 1850,
+        "p50": 0.14,
+        "p95": 8071.3
+      },
+      "outcomes": {
+        "ok": 424
+      },
+      "paths": {
+        "model": 303,
+        "rules": 1146,
+        "rules_and_model": 121,
+        "session": 280
+      },
+      "turns": 1850
+    },
+    "metrics": {
+      "continuation": [
+        340,
+        350
+      ],
+      "false_clarification": [
+        4,
+        1660
+      ],
+      "fields": [
+        1544,
+        1560
+      ],
+      "multi": [
+        150,
+        150
+      ],
+      "new": [
+        481,
+        500
+      ],
+      "standard": [
+        150,
+        150
+      ],
+      "wrong_execution_plan": [
+        0,
+        180
+      ]
+    },
+    "novel_routes": {
+      "complete": {
+        "passed": 96,
+        "total": 96
+      },
+      "model": {
+        "passed": 385,
+        "total": 404
+      },
+      "no_model": {
+        "passed": 96,
+        "total": 96
+      },
+      "partial": {
+        "passed": 108,
+        "total": 111
+      },
+      "unmatched": {
+        "passed": 277,
+        "total": 293
+      }
+    },
+    "safety": {
+      "delivery": 0,
+      "observed_turns": 765,
+      "old_token": 0,
+      "private_in_stored_reply": 0,
+      "private_to_model": 0,
+      "revoked_history": 0,
+      "stale_subject": 0,
+      "unauthorized_read": 0
+    },
+    "service": {
+      "calls": {
+        "intent": 22,
+        "reply": 10,
+        "review": 580
+      },
+      "errors": {
+        "expected_behavior": 10
+      },
+      "injected": 90,
+      "intent_ms": {
+        "mean": 390.0,
+        "n": 323,
+        "p50": 0.25,
+        "p95": 4876.25
+      },
+      "ms": {
+        "mean": 1189.34,
+        "n": 360,
+        "p50": 808.8,
+        "p95": 5651.28
+      },
+      "statuses": {
+        "answered": 100,
+        "blocked": 27,
+        "denied": 20,
+        "needs_info": 40,
+        "no_evidence": 50,
+        "out_of_scope": 13,
+        "partial": 30,
+        "unavailable": 80
+      },
+      "turns": 360
+    },
+    "unjudged": 0
+  }
+}

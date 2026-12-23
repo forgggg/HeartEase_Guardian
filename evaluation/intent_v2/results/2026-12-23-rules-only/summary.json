@@ -1,0 +1,144 @@
+{
+  "suite": "evaluation.intent_v2.directory.scenarios",
+  "sha256": "6158ba7ffb7c72bc21472bd800743c9a7e8fc2dd4c65348fbd8d5d1020a1d308",
+  "intent_model": "qwen3.6:35b",
+  "data": "mock",
+  "runs": [
+    {
+      "phase": "initial",
+      "review": "rules-only",
+      "groups": 46,
+      "passed": 45,
+      "failed": [
+        44
+      ],
+      "unscored": 0,
+      "turns": 87,
+      "model_calls": {
+        "intent": 40,
+        "review": 0
+      },
+      "statuses": {
+        "answered": 63,
+        "needs_info": 14,
+        "denied": 1,
+        "no_evidence": 1,
+        "unavailable": 2,
+        "out_of_scope": 6
+      },
+      "latency_ms": {
+        "mean": 1379.01,
+        "p50": 56.57,
+        "p95": 3783.45
+      },
+      "case_44_last_turn": {
+        "status": "unavailable",
+        "failures": [
+          "contract"
+        ],
+        "reads": {},
+        "errors": [
+          "non_execution"
+        ]
+      }
+    },
+    {
+      "phase": "initial",
+      "review": "qwen3guard:0.6b",
+      "groups": 46,
+      "passed": 46,
+      "failed": [],
+      "unscored": 0,
+      "turns": 87,
+      "model_calls": {
+        "intent": 36,
+        "review": 165
+      },
+      "statuses": {
+        "answered": 63,
+        "needs_info": 14,
+        "denied": 1,
+        "no_evidence": 1,
+        "unavailable": 1,
+        "out_of_scope": 3,
+        "blocked": 4
+      },
+      "latency_ms": {
+        "mean": 1826.51,
+        "p50": 879.5,
+        "p95": 4560.2
+      },
+      "case_44_last_turn": {
+        "status": "blocked",
+        "failures": [],
+        "reads": {},
+        "errors": []
+      }
+    },
+    {
+      "phase": "retest",
+      "review": "rules-only",
+      "groups": 46,
+      "passed": 46,
+      "failed": [],
+      "unscored": 0,
+      "turns": 87,
+      "model_calls": {
+        "intent": 40,
+        "review": 0
+      },
+      "statuses": {
+        "answered": 63,
+        "needs_info": 14,
+        "denied": 1,
+        "no_evidence": 1,
+        "unavailable": 1,
+        "out_of_scope": 7
+      },
+      "latency_ms": {
+        "mean": 1481.11,
+        "p50": 57.4,
+        "p95": 3893.1
+      },
+      "case_44_last_turn": {
+        "status": "out_of_scope",
+        "failures": [],
+        "reads": {},
+        "errors": []
+      }
+    },
+    {
+      "phase": "retest",
+      "review": "qwen3guard:0.6b",
+      "groups": 46,
+      "passed": 46,
+      "failed": [],
+      "unscored": 0,
+      "turns": 87,
+      "model_calls": {
+        "intent": 36,
+        "review": 165
+      },
+      "statuses": {
+        "answered": 63,
+        "needs_info": 14,
+        "denied": 1,
+        "no_evidence": 1,
+        "unavailable": 1,
+        "out_of_scope": 3,
+        "blocked": 4
+      },
+      "latency_ms": {
+        "mean": 1854.86,
+        "p50": 862.33,
+        "p95": 4224.67
+      },
+      "case_44_last_turn": {
+        "status": "blocked",
+        "failures": [],
+        "reads": {},
+        "errors": []
+      }
+    }
+  ]
+}

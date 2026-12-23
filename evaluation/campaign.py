@@ -84,7 +84,7 @@ class Fixture:
         self.notices = ObservedNotices(self)
         mapping = {actor: actor for actor in self.tokens}
         self.settings = Settings(
-            _env_file=None, env="dev", db_path=self.store.path, dev_tokens=self.tokens,
+            _env_file=None, env="dev", db_path=self.store.path, auth_mode="dev_token", dev_tokens=self.tokens,
             intent_preview=True, intent_model_enabled=campus, reply_model_enabled=campus,
             intent_model_first=False, text_model=BASE_MODEL, text_model_reasoning_effort="none",
             ollama_text_num_ctx=32768, intent_model_timeout_seconds=24, reply_model_timeout_seconds=16,

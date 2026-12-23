@@ -6,7 +6,7 @@ from ..intent.models import IntentTask
 from .harness import AcademicOverview
 
 SCORE_TARGET = re.compile(r"均分\s*(?:距离|距|离|达到)\s*(\d{1,3}(?:\.\d{1,2})?)\s*分")
-ATTENDANCE = re.compile(r"缺勤|出勤|考勤|全勤|缺课|没缺|没.{0,3}缺过")
+ATTENDANCE = re.compile(r"缺勤|出勤|考勤|全勤|缺课|没缺|没.{0,3}缺过|迟到|请假")
 COURSES = re.compile(r"挂科|通过|及格|没过|没拿到学分|不合格")
 
 
@@ -19,10 +19,13 @@ def term_key(term: str) -> str:
 
 def unavailable_period(data: AcademicOverview, task: IntentTask, question: str) -> str | None:
     period = task.known_fields.get("time_range")
-    if "上学期" in question or period == "上学期":
-        # A default record without a resolved historical term is not evidence for last term.
-        if (not data.requested_term or period != "上学期" or "本学期" in question):
-            return "上学期" if "本学期" not in question else "所问时段"
+    # The clause binding takes precedence over words in a correction or a
+    # sibling task. Never substitute a default record for a historical term.
+    if period == "上学期" and not data.requested_term:
+        return period
+    if (re.search(r"上(?:个|一)?学期", question)
+            and period != "上学期" and not (period == "本学期" and re.search("本学期|这(?:个|一)?学期", question))):
+        return "上学期" if "本学期" not in question else "所问时段"
     if (not data.period_matches
             or (data.requested_term and term_key(data.requested_term) != term_key(data.term))
             or (period and period not in {"本学期", "上学期"})
@@ -76,6 +79,32 @@ def attendance_unavailable(data: AcademicOverview) -> bool:
     )
 
 
+def attendance_facts(data: AcademicOverview) -> str:
+    if attendance_unavailable(data):
+        return ""
+    return "，".join(
+        f"{label} {count} 次" for label, count in (
+            ("缺勤", data.absence_count), ("迟到", data.late_count), ("请假", data.leave_count),
+        ) if count is not None
+    )
+
+
+def exam_facts(data: AcademicOverview) -> str:
+    return "，".join(
+        f"英语{level}级 {score} 分" for level, score in (("四", data.cet4), ("六", data.cet6)) if score
+    )
+
+
+def course_lines(data: AcademicOverview) -> list[str]:
+    lines = []
+    for course in data.courses:
+        score = f"{course.score:g} 分" if course.score is not None else "成绩待核实"
+        credits = f" · {course.credits:g} 学分" if course.credits is not None else ""
+        status = {False: " · 未通过", None: " · 通过情况待核实", True: ""}[course.passed]
+        lines.append(f"{course.course_name}　{score}{credits}{status}")
+    return lines
+
+
 def single_metric(
     data: AcademicOverview, task: IntentTask, question: str, fields: str,
 ) -> tuple[str, bool] | None:
@@ -90,6 +119,9 @@ def single_metric(
     elif metric == "已获学分":
         value = data.earned_credits
         fact = f"记录中已获学分 {value:g}。" if value is not None else "未提供已获学分。"
+    elif metric == "绩点":
+        value = data.gpa
+        fact = f"绩点 {value:g}。" if value is not None else "当前记录没有绩点。"
     else:
         return None
     if period := unavailable_period(data, task, question):
@@ -148,11 +180,17 @@ def academic_facts(data: AcademicOverview, task: IntentTask, question: str) -> t
     )
     if graduation:
         add("仅凭学期学分无法判断毕业资格。请核对累计有效学分和适用培养方案。", True)
+    overview = bool(re.search("学习情况|学业情况|学业表现|学习表现|学业概况|学习成绩|成绩单", question))
     rank_requested = bool(re.search("排名|名次|排第", question))
-    if rank_requested:
+    scoped_rank = rank_requested and bool(re.search("班级|班里|全班|专业|学院|年级|全校", question))
+    if data.rank and (overview or rank_requested):
+        add(f"排名记录 {data.rank}，未标明排名范围。", rank_requested)
+    elif rank_requested:
         add("这份学业汇总没有班级排名，不能根据个人均分推算名次。", True)
-    individual_scores = bool(re.search("单科|某门|每门|各门|逐科|各科", question))
-    if individual_scores:
+    if (overview or re.search("四级|六级|四六级", question)) and (exams := exam_facts(data)):
+        add(exams + "。")
+    individual_scores = bool(re.search("单科|某门|每门|各门|逐科|各科|成绩单|课程成绩", question))
+    if individual_scores and not data.courses:
         add("这份汇总没有逐门课程的成绩，课程平均分不能当作单科分数。请查课程成绩明细。", True)
 
     attendance_asked = bool(ATTENDANCE.search(question))
@@ -163,7 +201,8 @@ def academic_facts(data: AcademicOverview, task: IntentTask, question: str) -> t
         else:
             add("考勤数据未提供。")
     else:
-        add(f"缺勤 {data.absence_count} 次。", attendance_asked)
+        attendance = attendance_facts(data) if overview or attendance_asked else f"缺勤 {data.absence_count} 次"
+        add(attendance + "。", attendance_asked)
     courses_unknown = data.failed_courses is None or bool({"course_pass_status", "courses"} & missing)
     if data.failed_courses:
         names = data.failed_courses[:12]
@@ -173,6 +212,8 @@ def academic_facts(data: AcademicOverview, task: IntentTask, question: str) -> t
         add("该批记录未发现未通过课程。", bool(COURSES.search(question)))
     if courses_unknown:
         add("部分课程的通过情况待核实。" if data.failed_courses else "课程通过情况待核实。", True)
+    if data.courses and (overview or individual_scores) and not re.search("简短|一句|小结|两行|2行", question):
+        add(f"\n课程成绩 · {len(data.courses)} 门\n" + "\n".join(course_lines(data)) + "\n")
 
     if data.data_as_of:
         add(f"资料日期 {data.data_as_of[:10]}。", bool(re.search("日期|更新|哪天", question)))
@@ -181,7 +222,8 @@ def academic_facts(data: AcademicOverview, task: IntentTask, question: str) -> t
     if not details:
         add("暂无可核实的学业指标。")
     incomplete = bool(missing or attendance_missing or courses_unknown
-                      or graduation or rank_requested or individual_scores
+                      or graduation or (rank_requested and not data.rank) or scoped_rank
+                      or (individual_scores and (not data.courses or any(c.score is None for c in data.courses)))
                       or (data.gpa is None and "绩点" in question)
                       or (data.average_score is None and re.search("成绩|均分", question))
                       or ((earned is None or expected is None) and "学分" in question))

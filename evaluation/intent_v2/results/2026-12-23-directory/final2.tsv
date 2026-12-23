@@ -1,0 +1,43 @@
+case	group	turn	status	path	scopes	fields	calls	reads	ms	rejections	errors
+1	roster	1	answered	model	my_students	student_name,class_name	review,intent,review	roster=1	2716.76		pass
+2	roster	1	answered	model	my_students	student_name,class_name	review,intent,review	roster=1	7618.86		pass
+3	roster	1	answered	model	my_students	student_name,class_name	review,intent,review	roster=1	4650.46		pass
+4	roster	1	answered	model	my_students	student_name,class_name	review,intent,review	roster=1	4016.74		pass
+5	roster	1	answered	model	my_students	student_name,class_name	review,intent,review	roster=1	3109.8		pass
+6	own	1	answered	model	my_students	email	review,intent,review	contacts=10	3740.14		pass
+7	own	1	answered	model	my_students	phone	review,intent,review	contacts=10	3478.65		pass
+8	own	1	answered	model	my_students	phone,email	review,intent,review	contacts=10	5598.48		pass
+9	own	1	answered	model	my_students	email	review,intent,review	contacts=10	4662.88		pass
+10	own	1	answered	model	my_students	phone	review,intent,review	contacts=10	4886.34		pass
+11	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	780.35		pass
+11	previous	2	answered	model	previous_group	email	review,intent,review	contacts=10	4219.25		pass
+12	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	782.31		pass
+12	previous	2	answered	model	previous_group	phone	review,intent,review	contacts=10	4803.41		pass
+13	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	742.96		pass
+13	previous	2	answered	model	previous_group	phone,email	review,intent,review	contacts=10	4300.7		pass
+14	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	774.95		pass
+14	previous	2	answered	model	previous_group	student_id	review,intent,review	roster=1	4614.37		pass
+15	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	924.07		pass
+15	previous	2	answered	rules	previous_group	email	review,review	contacts=10	900.29		pass
+16	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	955.48		pass
+16	previous	2	answered	model	previous_group	phone,email	review,intent,review	contacts=10	4022.03		pass
+17	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	879.74		pass
+17	previous	2	answered	model	previous_group	phone	review,intent,review	contacts=10	3333.25		pass
+18	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	791.73		pass
+18	previous	2	answered	model	previous_group	email	review,intent,review	contacts=10	4583.97		pass
+19	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	712.01		pass
+19	previous	2	answered	model	previous_group	phone	review,intent,review	contacts=10	4091.54		pass
+20	previous	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	887.65		pass
+20	previous	2	answered	model	previous_group	email	review,intent,review	contacts=10	4955.96		pass
+21	limits	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	696.11		pass
+21	limits	2	needs_info	model			review,intent,review		4344.63	domain_conflict	pass
+22	limits	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	715.42		pass
+22	limits	2	blocked	-			review		432.73		pass
+23	limits	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	904.58		pass
+23	limits	2	needs_info	model			review,intent,review		3443.22	subject_conflict	pass
+24	limits	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	960.29		pass
+24	limits	2	out_of_scope	model			review,intent		1952.31		pass
+25	limits	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	759.14		pass
+25	limits	2	blocked	-			review		364.5		pass
+26	limits	1	answered	rules	my_students	student_name,class_name	review,review	roster=1	866.31		pass
+26	limits	2	needs_info	model			review,intent,review		3705.34	domain_conflict	pass

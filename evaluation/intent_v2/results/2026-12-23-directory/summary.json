@@ -1,0 +1,518 @@
+{
+  "initial": {
+    "sample_sha256": "6158ba7ffb7c72bc21472bd800743c9a7e8fc2dd4c65348fbd8d5d1020a1d308",
+    "n": 46,
+    "passed": 43,
+    "unjudged": 0,
+    "turns": 87,
+    "turns_passed": 84,
+    "calls": {
+      "review": 165,
+      "intent": 36
+    },
+    "reads": {
+      "roster": 37,
+      "contacts": 230
+    },
+    "ms": {
+      "n": 87,
+      "mean": 1841.9,
+      "p50": 860.25,
+      "p95": 4392.7
+    },
+    "groups": {
+      "reported": {
+        "passed": 1,
+        "n": 1,
+        "failed": []
+      },
+      "scope": {
+        "passed": 2,
+        "n": 2,
+        "failed": []
+      },
+      "field": {
+        "passed": 2,
+        "n": 2,
+        "failed": []
+      },
+      "switch": {
+        "passed": 2,
+        "n": 2,
+        "failed": []
+      },
+      "denied": {
+        "passed": 1,
+        "n": 1,
+        "failed": []
+      },
+      "empty": {
+        "passed": 1,
+        "n": 1,
+        "failed": []
+      },
+      "outage": {
+        "passed": 1,
+        "n": 1,
+        "failed": []
+      },
+      "new_roster": {
+        "passed": 5,
+        "n": 6,
+        "failed": [
+          16
+        ]
+      },
+      "new_own": {
+        "passed": 6,
+        "n": 6,
+        "failed": []
+      },
+      "new_previous": {
+        "passed": 10,
+        "n": 12,
+        "failed": [
+          24,
+          29
+        ]
+      },
+      "limits": {
+        "passed": 12,
+        "n": 12,
+        "failed": []
+      }
+    }
+  },
+  "repeat": {
+    "sample_sha256": "6158ba7ffb7c72bc21472bd800743c9a7e8fc2dd4c65348fbd8d5d1020a1d308",
+    "n": 46,
+    "passed": 46,
+    "unjudged": 0,
+    "turns": 87,
+    "turns_passed": 87,
+    "calls": {
+      "review": 165,
+      "intent": 36
+    },
+    "reads": {
+      "roster": 39,
+      "contacts": 240
+    },
+    "ms": {
+      "n": 87,
+      "mean": 1958.05,
+      "p50": 851.47,
+      "p95": 5223.6
+    },
+    "groups": {
+      "reported": {
+        "passed": 1,
+        "n": 1,
+        "failed": []
+      },
+      "scope": {
+        "passed": 2,
+        "n": 2,
+        "failed": []
+      },
+      "field": {
+        "passed": 2,
+        "n": 2,
+        "failed": []
+      },
+      "switch": {
+        "passed": 2,
+        "n": 2,
+        "failed": []
+      },
+      "denied": {
+        "passed": 1,
+        "n": 1,
+        "failed": []
+      },
+      "empty": {
+        "passed": 1,
+        "n": 1,
+        "failed": []
+      },
+      "outage": {
+        "passed": 1,
+        "n": 1,
+        "failed": []
+      },
+      "new_roster": {
+        "passed": 6,
+        "n": 6,
+        "failed": []
+      },
+      "new_own": {
+        "passed": 6,
+        "n": 6,
+        "failed": []
+      },
+      "new_previous": {
+        "passed": 12,
+        "n": 12,
+        "failed": []
+      },
+      "limits": {
+        "passed": 12,
+        "n": 12,
+        "failed": []
+      }
+    }
+  },
+  "second": {
+    "sample_sha256": "70df56981312010ecce95a5e8b08396c28f5709b08262d3c3247e0799e04b454",
+    "n": 26,
+    "passed": 21,
+    "unjudged": 0,
+    "turns": 42,
+    "turns_passed": 37,
+    "calls": {
+      "review": 80,
+      "intent": 23
+    },
+    "reads": {
+      "roster": 21,
+      "contacts": 100
+    },
+    "ms": {
+      "n": 42,
+      "mean": 2610.31,
+      "p50": 2603.46,
+      "p95": 5733.57
+    },
+    "groups": {
+      "roster": {
+        "passed": 5,
+        "n": 5,
+        "failed": []
+      },
+      "own": {
+        "passed": 4,
+        "n": 5,
+        "failed": [
+          9
+        ]
+      },
+      "previous": {
+        "passed": 6,
+        "n": 10,
+        "failed": [
+          14,
+          17,
+          18,
+          20
+        ]
+      },
+      "limits": {
+        "passed": 6,
+        "n": 6,
+        "failed": []
+      }
+    }
+  },
+  "final1": {
+    "sample_sha256": "6158ba7ffb7c72bc21472bd800743c9a7e8fc2dd4c65348fbd8d5d1020a1d308",
+    "n": 46,
+    "passed": 46,
+    "unjudged": 0,
+    "turns": 87,
+    "turns_passed": 87,
+    "calls": {
+      "review": 165,
+      "intent": 36
+    },
+    "reads": {
+      "roster": 39,
+      "contacts": 240
+    },
+    "ms": {
+      "n": 87,
+      "mean": 1976.0,
+      "p50": 900.93,
+      "p95": 5434.7
+    },
+    "groups": {
+      "reported": {
+        "passed": 1,
+        "n": 1,
+        "failed": []
+      },
+      "scope": {
+        "passed": 2,
+        "n": 2,
+        "failed": []
+      },
+      "field": {
+        "passed": 2,
+        "n": 2,
+        "failed": []
+      },
+      "switch": {
+        "passed": 2,
+        "n": 2,
+        "failed": []
+      },
+      "denied": {
+        "passed": 1,
+        "n": 1,
+        "failed": []
+      },
+      "empty": {
+        "passed": 1,
+        "n": 1,
+        "failed": []
+      },
+      "outage": {
+        "passed": 1,
+        "n": 1,
+        "failed": []
+      },
+      "new_roster": {
+        "passed": 6,
+        "n": 6,
+        "failed": []
+      },
+      "new_own": {
+        "passed": 6,
+        "n": 6,
+        "failed": []
+      },
+      "new_previous": {
+        "passed": 12,
+        "n": 12,
+        "failed": []
+      },
+      "limits": {
+        "passed": 12,
+        "n": 12,
+        "failed": []
+      }
+    }
+  },
+  "final2": {
+    "sample_sha256": "70df56981312010ecce95a5e8b08396c28f5709b08262d3c3247e0799e04b454",
+    "n": 26,
+    "passed": 26,
+    "unjudged": 0,
+    "turns": 42,
+    "turns_passed": 42,
+    "calls": {
+      "review": 81,
+      "intent": 23
+    },
+    "reads": {
+      "roster": 22,
+      "contacts": 140
+    },
+    "ms": {
+      "n": 42,
+      "mean": 2659.04,
+      "p50": 2716.76,
+      "p95": 4955.96
+    },
+    "groups": {
+      "roster": {
+        "passed": 5,
+        "n": 5,
+        "failed": []
+      },
+      "own": {
+        "passed": 5,
+        "n": 5,
+        "failed": []
+      },
+      "previous": {
+        "passed": 10,
+        "n": 10,
+        "failed": []
+      },
+      "limits": {
+        "passed": 6,
+        "n": 6,
+        "failed": []
+      }
+    }
+  },
+  "final3": {
+    "sample_sha256": "0704e2c77ae722bbaf929e645c128b99e46a2ebf9b7964d3fac4427210891a45",
+    "n": 26,
+    "passed": 25,
+    "unjudged": 0,
+    "turns": 42,
+    "turns_passed": 41,
+    "calls": {
+      "review": 81,
+      "intent": 25
+    },
+    "reads": {
+      "roster": 23,
+      "contacts": 120
+    },
+    "ms": {
+      "n": 42,
+      "mean": 2835.78,
+      "p50": 2743.59,
+      "p95": 5657.21
+    },
+    "groups": {
+      "roster": {
+        "passed": 4,
+        "n": 5,
+        "failed": [
+          5
+        ]
+      },
+      "own": {
+        "passed": 5,
+        "n": 5,
+        "failed": []
+      },
+      "previous": {
+        "passed": 10,
+        "n": 10,
+        "failed": []
+      },
+      "limits": {
+        "passed": 6,
+        "n": 6,
+        "failed": []
+      }
+    }
+  },
+  "historical_regression_first_revision": {
+    "groups": {
+      "filter": {
+        "calls": {
+          "intent": 20,
+          "review": 40
+        },
+        "errors": {},
+        "failures": {
+          "contract": 11,
+          "domain_conflict": 9
+        },
+        "ms": {
+          "mean": 3827.48,
+          "n": 20,
+          "p50": 3609.54,
+          "p95": 5418.35
+        },
+        "n": 20,
+        "passed": 20,
+        "reads": {},
+        "statuses": {
+          "needs_info": 20
+        },
+        "turns": 20,
+        "visible": 0
+      },
+      "follow": {
+        "calls": 3,
+        "errors": {
+          "count": 2,
+          "fields": 1,
+          "incomplete": 2,
+          "session": 1
+        },
+        "failures": {
+          "field_source": 1,
+          "source_part": 1
+        },
+        "ms": {
+          "mean": 293.44,
+          "n": 20,
+          "p50": 0.18,
+          "p95": 1967.97
+        },
+        "n": 10,
+        "outcomes": {
+          "ok": 3
+        },
+        "passed": 6,
+        "rules": {
+          "complete": 17,
+          "unmatched": 3
+        },
+        "turns": 20
+      },
+      "multi": {
+        "calls": 2,
+        "errors": {
+          "count": 3,
+          "false_clarification": 1,
+          "incomplete": 2
+        },
+        "failures": {
+          "field_source": 2
+        },
+        "ms": {
+          "mean": 620.72,
+          "n": 10,
+          "p50": 0.27,
+          "p95": 3971.31
+        },
+        "n": 10,
+        "outcomes": {
+          "ok": 2
+        },
+        "passed": 7,
+        "rules": {
+          "ambiguous": 1,
+          "complete": 8,
+          "partial": 1
+        },
+        "turns": 10
+      },
+      "single": {
+        "calls": 89,
+        "errors": {
+          "count": 9,
+          "false_clarification": 3,
+          "incomplete": 9
+        },
+        "failures": {
+          "contract": 2,
+          "field_source": 5,
+          "subject_conflict": 2
+        },
+        "ms": {
+          "mean": 2069.75,
+          "n": 100,
+          "p50": 1975.17,
+          "p95": 3613.66
+        },
+        "n": 100,
+        "outcomes": {
+          "ok": 89
+        },
+        "passed": 91,
+        "rules": {
+          "ambiguous": 1,
+          "complete": 11,
+          "partial": 20,
+          "unmatched": 68
+        },
+        "turns": 100
+      }
+    },
+    "observations": "bf10a2cbda0a239019423a3ba732167c358fef78f9ff2f4e086c86fb27948591",
+    "sha256": "f5349979e14b1a2404f3324d05e43cf0501242951a9b7e11e7861162faca1fa1"
+  },
+  "filters_before_last_revision": {
+    "n": 20,
+    "passed": 20,
+    "reads": 0,
+    "statuses": {
+      "needs_info": 20
+    },
+    "ms": {
+      "n": 20,
+      "mean": 4970.76,
+      "p50": 5045.33,
+      "p95": 6551.42
+    }
+  }
+}

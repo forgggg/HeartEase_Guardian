@@ -167,6 +167,8 @@ def test_mock_identity_supports_all_prefix_and_exact_scopes(tmp_path):
     identity = {
         "users": {
             "all": {"role": "counselor", "student_scope": ["*"]},
+            "empty": {"role": "counselor", "student_scope": [""]},
+            "malformed": {"role": "counselor", "student_scope": "*"},
             "prefix": {"role": "counselor", "student_scope": ["2022107000"]},
             "exact": {"role": "counselor", "student_scope": ["202210700001"]},
             "student": {"role": "student", "student_scope": ["*"]},
@@ -176,6 +178,9 @@ def test_mock_identity_supports_all_prefix_and_exact_scopes(tmp_path):
     path.write_text(json.dumps(identity), encoding="utf-8")
     policy = MockIdentityAuthorization(path)
     assert policy.is_authorized("all", "any-student") is True
+    assert not policy.is_authorized("empty", "202210700001")
+    assert not policy.is_authorized("malformed", "202210700001")
+    assert not policy.is_authorized("exact", "202210700001-extra")
     assert policy.is_authorized("prefix", "202210700020") is True
     assert policy.is_authorized("prefix", "S001") is False
     assert policy.is_authorized("exact", "202210700001") is True

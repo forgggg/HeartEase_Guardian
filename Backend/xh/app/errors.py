@@ -20,8 +20,10 @@ class AppError(Exception):
 
 def install(app: FastAPI) -> None:
     @app.exception_handler(AppError)
-    async def handle_app_error(_: Request, exc: AppError) -> JSONResponse:
+    async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
+        event = getattr(request.state, "audit", None)
         return JSONResponse(
+            headers={"X-Request-Id": event.request_id, "Cache-Control": "private, no-store"} if event else None,
             status_code=exc.status_code,
             content=ErrorResponse(code=exc.code, message=exc.message, details=exc.details).model_dump(),
         )

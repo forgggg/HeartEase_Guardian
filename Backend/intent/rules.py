@@ -1,7 +1,70 @@
 import re
+from dataclasses import dataclass
+from typing import Literal
 
-from ..campus_queries import CAREER_FRAGMENTS, NAME, SURNAME
-from .models import Candidate, Intent, IntentChoice, KnownField
+from ..campus_queries import CAREER_FRAGMENTS, NAME
+from .evidence import canonical_period, projection
+from .models import Candidate, Intent, IntentChoice, KnownField, RuleState
+
+
+@dataclass
+class Part:
+    text: str
+    rule: Candidate | None
+    reason: Literal["incomplete", "unknown", "complex", "uncovered", "projection"] | None = None
+    choice: IntentChoice | None = None
+    remainder: str = ""
+
+    @property
+    def state(self) -> RuleState:
+        if self.choice or self.reason == "complex":
+            return "ambiguous"
+        if self.reason:
+            return "partial" if self.rule else "unmatched"
+        return "complete"
+
+
+@dataclass(frozen=True)
+class RulePlan:
+    state: RuleState
+    gaps: tuple[int, ...]
+
+    @classmethod
+    def assess(cls, parts: list[Part], *, check_projection: bool = True) -> "RulePlan":
+        # Apply the same completeness test to whole-message fast paths and split clauses.
+        if check_projection:
+            for part in parts:
+                if (part.rule and part.rule.intent == "academic_review"
+                        and not part.rule.fields.get("academic_focus")
+                        and part.reason in {None, "incomplete", "uncovered"}
+                        and projection(part.text).unresolved):
+                    part.reason = "projection"
+        # Explicit alternatives require a user decision even when a model is available.
+        gaps = tuple(i for i, part in enumerate(parts) if part.state != "complete" and not part.choice)
+        states = {part.state for part in parts}
+        if not states:
+            return cls("unmatched", gaps)
+        return cls(states.pop() if len(states) == 1 else "partial", gaps)
+
+
+def uncovered_goal(text: str, rule: Candidate) -> Part | None:
+    """Detect an unparsed coordinated request following an otherwise complete read."""
+    if rule.intent not in {"academic_review", "career_advice"} or not rule.fields.get("student_name"):
+        return None
+    join = re.search(r"还有|以及|并且|同时|和|与|顺带|顺便", text)
+    if not join:
+        return None
+    head, tail = text[:join.start()], text[join.end():].strip("，, ")
+    if (len(tail) < 4 or not re.search(PATTERNS[rule.intent], head)
+            or _PRESENTATION.fullmatch(tail) or OUTPUT_DETAIL.match(tail)
+            or any(m.end() > join.start() for m in re.finditer(PATTERNS[rule.intent], text))
+            or NEGATED_TASK.search(tail)):
+        return None
+    prefix = rule_candidate(head, in_sequence=True)
+    if (prefix and prefix.intent == rule.intent
+            and prefix.fields.get("student_name") == rule.fields["student_name"]):
+        return Part(head, prefix, "uncovered", remainder=tail)
+    return None
 
 PATTERNS: dict[Intent, str] = {
     "student_lookup": r"基本信息|档案信息|学籍|学生信息",
@@ -15,10 +78,14 @@ PATTERNS: dict[Intent, str] = {
         r"(?:课程|选课|修的课).{0,8}(?:通过|没过|及格)|必修课|补考|重修|挂科"
     ),
     "warning_lookup": (
+        r"有(?:学业)?(?:预警|警告)(?:吗|么|没有|了没|没)$|"
         r"(?:预警|学业警告)(?:记录|状态|是怎么触发的|怎么触发|有没有|有哪些|解除|了吗|了没)|"
         r"(?:有没有|是否有|是否收到|有无|已触发|收到|查一下|解除).{0,10}(?:预警(?!风险)|学业警告)"
     ),
-    "academic_risk": r"延毕|延迟毕业|能否毕业|能不能(?:按时)?毕业|(?:能|可|会|能不|会不)能按时毕业|(?:学业|毕业|预警)风险|会不会.{0,6}预警",
+    "academic_risk": (
+        r"延毕|延迟毕业|(?:能否|能不能|是否能)(?:按时|按期|如期|顺利)?毕业|(?:能|会不会)(?:按时|如期|按期|顺利)毕业|"
+        r"(?:学业|毕业|预警)风险|(?:会不会|是否会|会触发|会收到|会被).{0,6}(?:预警|学业警告)"
+    ),
     "career_advice": (
         r"就业(?:的?(?:建议|指导|案例|经历|方向|去向|推荐|情况|规划|前景|机会|综合)|$)|求职(?:计划|案例|建议|技能|方向|准备|选择|行动|重点|该怎么准备|情况|规划|$)|"
         r"职业(?:发展)?(?:方向|规划|建议)|校招(?:机会|信息)|实习(?:机会|方向|推荐)|招聘资格|"
@@ -43,23 +110,47 @@ GRADUATION_GAP = re.compile(
     rf"{GAP_AMOUNT}(?:就能|就可以|才能|可以|能|可|达到|满足)?{GRADUATION}"
     rf"|(?:距离|离)?{GRADUATION}(?:之前|前)?(?:还|尚)?{GAP_AMOUNT}"
 )
+GRADUATION_REFERENCE = re.compile(r"延毕|延迟毕业|(?:按时|按期|如期|顺利|能否|能不能|是否能)毕业|毕业风险")
+
+
+def risk_focus(text: str) -> str | None:
+    """Map a concrete risk question to one bounded read, preserving ordinary grade lookups."""
+    if re.search(r"综合(?:学业)?风险|(?:成绩|均分|挂科|学业).{0,10}(?:影响毕业|延毕|毕业风险)", text):
+        return "combined"
+    if re.search(r"(?:补修|重修).{0,12}(?:赶|来得及|窗口|安排|报名|开课|时间|认定|审核|哪(?:些|几)门|哪些课)|"
+                 r"(?:赶|来得及|安排|报名).{0,6}(?:补修|重修)|(?:补修|重修)排期", text):
+        return "retake_schedule"
+    if GRADUATION_REFERENCE.search(text):
+        return "graduation_delay"
+    if TIME.search(text) and "必修课" in text and re.search(r"没通过|未通过|没过|挂科|挂了|不及格", text):
+        return "required_failures"
+    if re.search(r"必修(?:课|课程|学分).{0,12}(?:缺|差|没通过|未通过|没过|挂科|学分|修够|修满|修完|达标|多少|够不够|哪些)|"
+                 r"(?:缺|差|多少|哪些).{0,8}必修(?:课|学分)|必修学分", text):
+        return "required_gap"
+    if re.search(r"(?:连续|连着).{0,8}(?:挂科|挂了|未通过|不及格)|(?:挂科|不及格).{0,4}连续", text):
+        return "failure_streak"
+    if re.search(r"(?:成绩|均分|平均分).{0,8}(?:趋势|下降|下滑|回落|变化|连续降低)", text):
+        return "score_trend"
+    return None
+
+
 YEAR = re.compile(r"(?<!\d)(20\d{2})\s*级")
 MAJOR = re.compile(r"([\u4e00-\u9fff]{2,12}?)(?=专业)")
-TIME = re.compile(r"本学期|这(?:个|一)?学期|上学期|(?<!一)下学期|上学年|本学年|在校期间|大学期间|本周|今天|明天|近期")
+TIME = re.compile(r"本学期|这(?:个|一)?学期|上(?:个|一)?学期|(?<!一)下(?:个|一)?学期|上学年|本学年|在校期间|大学期间|本周|今天|明天|近期")
 TODO_STATUS = re.compile(r"待复核|快到期|已完成|待完成")
 TRANSITION = re.compile(
     r"[，,、]?\s*(?:然后(?:再)?|接着|以及|顺便|另外(?=查|给|看看|帮)|"
-    r"(?<![不别])也(?=查|给|看看|想知道)|(?<![不别])并(?=查|给|看|推荐)|(?<![要用别必不])再(?=查|给|帮|看|判断|分析|做|说|聊|讲|谈)|并(?:且|同时))"
+    r"(?<![不别])也(?=查|给(?!我(?:一下|看看|看下)?(?:吧|吗)?$)|看看|想知道)|(?<![不别一合])并(?=查|给|看|推荐)|"
+    r"(?<![要用别必不])再(?=查|给|帮|看|评估|研判|判断|分析|做|说|聊|讲|谈)|并(?:且|同时))"
 )
 SENTENCE = re.compile(r"[；;。！？!?\n]+")
 CONDITIONAL_ACTION = re.compile(
     r"^(?:如果|假如|要是|仅当|只有)(?P<condition>.+?)(?:[，,]|才|再|则|就(?=给|查|看|推荐))(?P<action>.+)$"
 )
 POLICY_RISK_SEQUENCE = re.compile(r"先.*(?:再|然后|接着)|(?:再|然后|接着).*(?:他|她|该生|这位同学)")
-OUT_OF_SCOPE = re.compile(r"订.{0,3}机票|(?:帮我|给我)写.{0,5}小说|查询?天气|天气预报")
 NEGATED_TASK = re.compile(r"(?:先不|暂不|不需要|不想|不用|不要|不必|(?<!分)别|取消|不)(?:再)?(?:查|问|看|给|聊|讲|谈|说|分析|做|考虑|推荐|判断)|(?:先|暂时)不问了")
 FOLLOW_UP = re.compile(
-    r"(?:^(?:那[，, ]?)?(?:请)?(?:为|给|帮|适合)?|(?:可供|适合|帮|给|为|向|据此判断|按照这个判断))"
+    r"(?:^(?:那[，, ]?)?(?:请)?(?:为|给|帮|适合)?|(?:可供|适合|帮|给|为|向|据此判断|据此研判|按照这个判断))"
     r"(?P<pronoun>他|她|该生|这个人|这个学生|这位学生|这位同学|这个同学|这名同学|那位同学)(?!们|人)"
 )
 NEW_SUBJECT = re.compile(r"另(?:外)?(?:一|个|位|名)|其他(?:学生|同学|人)|别的(?:学生|同学)|换(?:个|一)|他们|她们")
@@ -74,16 +165,16 @@ ELLIPSIS = re.compile(
 QUESTION_START = re.compile(
     r"^(?:(?:请|可以|能不能|能否|能)?(?:帮我|给我|麻烦|请问)|请|先|再|然后|接着|只(?=查|看|问)|"
     r"也?(?:谈谈|谈一下|说说|聊聊|介绍一下|概括|总结|聊|讲)|能把|刚才(?=那位同学)|"
-    r"看(?:看|一下|下)?|你觉得|查(?:一查|查|看|询|一下|下)?|了解(?:一下)?|分析(?:一下)?|判断(?:一下)?|"
+    r"看(?:看|一下|下)?|你觉得|查(?:一查|查|看|询|一下|下)?|了解(?:一下)?|分析(?:一下)?|(?:据此)?(?:判断|研判|评估)(?:一下)?|"
     r"(?:刚刚|刚才|上面|前面)(?:提过的|说的|提到的)?(?=这[名个位]|那位|该生)|刚才提到的|另外|我还需要|我需要|同时|分别|给出|帮忙|能给|对照|核(?:实|对)(?:一下)?|评价(?:一下)?|列一下|按班级|两个叫|同名的|"
     r"说(?:一下|说)?|把|将|想知道|想问(?:一下)?|对于|关于|对|给|为|我想|一起看|问(?:一下)?|\s|，|、)+"
 )
 PAIR = re.compile(rf"^({NAME})(?:同学)?(?:和|与|、)({NAME})(?:同学)?(的.+)$")
 MIXED_PAIR = re.compile(rf"(?:他|她|该生)(?:和|与|、){NAME}|{NAME}(?:和|与|、)(?:他|她|该生)")
 NAME_BEFORE_TASK = re.compile(
-    rf"^({NAME})(?=同学|的|会不会|能不能|能否|毕业|适用|适合|还差|还有|有什么|有没有|有哪些|有延毕|"
+    rf"^({NAME})(?=同学|的|学号|学生编号|上(?:个|一)学期|[被在](?:学业)?预警|打考勤|(?:上|报|读|学)的是|GPA|会不会|会触发|会收到|会被|能不能|能否|毕业|适用|适合|还差|还有|有什么|有没有|有哪些|有延毕|有学业风险|有(?:学业)?(?:预警|警告)|"
     r"应该怎么|来说|做个|能投|能申请|投递|在找工作|哪些工作机会|已修学分|拿到面试|当前|目前|以后|将来|未来|最近|本科进度|学期|在校期间|大学期间|本学期|这(?:个|一)?学期|上学期|是否|今年|现在|可以|怎么样|就业|求职|想找工作|好找工作|找工作|"
-    r"成绩|绩点|学业|学分|均分|平均分|基本信息|学籍|挂科|预警|收到|有无|推荐岗位|岗位|出勤|缺勤|考勤|"
+    r"连续|综合风险|综合学业风险|重修|补修|必修|有挂科|成绩|绩点|学业|学分|均分|平均分|基本信息|学籍|挂科|预警|收到|有无|推荐岗位|岗位|出勤|缺勤|考勤|"
     r"应聘|这种情况|各门考试|到课情况|读书|写一段(?:面谈|谈话)|最近学习|学习情况|课程|学习成绩|考试分数|一份(?:学业|就业|求职)|"
     r"做学业|整理|是不是|修(?:的课|的学分|了|满)|有几次|在这批|这份|没看到|这个姓名|能(?:查|参考|匹配|达到|找到|被|拿到)|如果|"
     r"匹配|适不适合|想(?:投|做|把)|选岗|筛不出|说(?=.{1,15}简历)|有.{1,10}技能记录|列个|写(?:句|一条)|"
@@ -94,7 +185,10 @@ NAME_MENTION = re.compile(
 )
 NOT_A_NAME = {*CAREER_FRAGMENTS, "和学习", "毕业总", "毕业", "毕业的", "计科", "计算机", "学生", "同学", "学号", "姓名", "本科生", "研究生", "班上", "全班", "全校", "全国",
               "他", "她", "本人", "成绩", "成绩单", "均分", "平均分", "符合", "符合条件", "符合要求", "个人", "个同学", "这个人", "这个同学", "这个", "他本人", "她本人", "这位同学", "该生", "这个学生", "这位学生", "这名同学", "那位同学", "他们", "她们"}
-GRADUATION_AMBIGUITY = IntentChoice(options=["policy_lookup", "academic_risk"])
+GRADUATION_AMBIGUITY = IntentChoice(
+    options=["policy_lookup", "academic_risk"],
+    option_fields={"policy_lookup": {"policy_topic": "毕业要求"}, "academic_risk": {"risk_type": "graduation_delay"}},
+)
 
 QUESTIONS: dict[KnownField | str, str] = {
     "student_name": "请问是哪位同学？提供姓名即可。",
@@ -104,22 +198,38 @@ QUESTIONS: dict[KnownField | str, str] = {
 }
 
 
+CORRECTION = re.compile(
+    r"^(?:不对[，,]?)?(?:刚才.{0,8}说错了|说错了|更正(?:一下|为)?|改(?:成|为|查)|换成|换作|我是问)[，,：:\s]*"
+)
+
+
+def corrected_text(text: str) -> str:
+    prefix = CORRECTION.match(text)
+    return text[prefix.end():].removeprefix("是") if prefix else text
+
+
 def strip_prefix(text: str) -> str:
     return QUESTION_START.sub("", text.strip())
 
 
+def choice_parts(text: str) -> tuple[str, str] | None:
+    match = CONDITIONAL_ACTION.match(text) or re.fullmatch(r"(.+?)(?:还是|或者)(.+)", text)
+    return match.groups() if match else None
+
+
 def conditional_choice(text: str) -> IntentChoice | None:
     """A choice or conditional follow-up is not permission for two independent reads."""
-    match = CONDITIONAL_ACTION.match(text) or re.fullmatch(r"(.+?)(?:还是|或者)(.+)", text)
-    if not match:
+    parts = choice_parts(text)
+    if not parts:
         return None
-    condition, action = match.groups()
+    condition, action = parts
     first = rule_candidate(condition, in_sequence=True)
     second = rule_candidate(action, in_sequence=True)
     if not first or not second or first.intent == second.intent:
         return None
     names = {c.fields["student_name"] for c in (first, second) if "student_name" in c.fields}
     return IntentChoice(options=[first.intent, second.intent],
+                        option_fields={first.intent: first.fields, second.intent: second.fields},
                         student_name=next(iter(names)) if len(names) == 1 else None)
 
 
@@ -131,6 +241,7 @@ OUTPUT_DETAIL = re.compile(r"^(?:请)?(?:帮我|给我|给他|给她)?(?:写(?:�
 # Standalone presentation requests can follow a question/transition. Match the
 # entire clause so additional data requests remain visible to the planner.
 _PRESENTATION = re.compile(
+    r"(?:请)?(?:帮我?)?(?:看看|瞅|看|瞧|核对)(?:一?眼|一下|下)|"
     r"(?:请)?(?:(?:只)?用[一两二三四五1-5](?:句(?:话)?|条|点)(?:说清楚|回答|说明)?|"
     r"把(?:事实和建议|建议和事实|事实与判断)分开(?:说|列出)?|(?:简短)?说一下(?:判断)?依据|"
     r"(?:写|指出|列出)(?:一个|两点)需要补强的点|(?:材料|资料|记录)(?:中)?没有的就(?:留空|不写)|"
@@ -179,8 +290,10 @@ def coordinated_reads(text: str) -> tuple[str, str] | None:
         first, rest = text[:link.start()], text[link.end():]
         left = rule_candidate(first, in_sequence=True)
         right = rule_candidate(rest, in_sequence=True)
-        if (left and right and {left.intent, right.intent} == {"academic_review", "career_advice"}
-                and (right.fields.get("student_name") or right.use_subject or continues_student(rest))):
+        if (left and right and left.intent != right.intent
+                and {left.intent, right.intent} <= {"academic_review", "career_advice", "warning_lookup"}
+                and (right.fields.get("student_name") or right.use_subject or continues_student(rest)
+                     or right.intent == "warning_lookup")):
             return first, rest
     return None
 
@@ -263,6 +376,8 @@ MEETING_TOPICS = re.compile(
 
 def _leading_name(text: str) -> re.Match | None:
     value = strip_prefix(text)
+    if value.startswith("那") and NAME_BEFORE_TASK.match(value[1:]):
+        value = value[1:]
     # 从本学期、从上学期 and 从这学期 start with a preposition, not a surname.
     if re.match(r"从(?:本|上|下|这(?:个|一)?)(?:学期|学年|周)", value):
         return None
@@ -270,6 +385,7 @@ def _leading_name(text: str) -> re.Match | None:
 
 
 def stated_name(text: str) -> str | None:
+    text = corrected_text(text)
     # An introductory clause may contain a pronoun before the actual named query.
     first, comma, rest = text.replace(",", "，").partition("，")
     # A named addressee is the subject only in a bounded, single-student frame.
@@ -353,6 +469,8 @@ def rule_candidate(text: str, *, in_sequence: bool) -> Candidate | None:
     graduation_gap = GRADUATION_GAP.search(text)
     if graduation_gap:
         matches.add("academic_review")
+    if matches <= {"academic_review", "academic_risk"} and risk_focus(text):
+        matches = {"academic_risk"}
     if "rewrite_reply" in matches and not in_sequence:
         # The topic of the quoted or referenced answer does not launch another business task.
         matches = {"rewrite_reply"}
@@ -361,6 +479,10 @@ def rule_candidate(text: str, *, in_sequence: bool) -> Candidate | None:
     ):
         matches.discard("academic_review")
     if "todo_lookup" in matches and re.search(r"待复核|(?:等|待|需要)我(?:复核|审核)", text):
+        matches.discard("warning_lookup")
+    if matches == {"academic_risk", "warning_lookup"} and re.search(
+        r"(?:会不会|是否会|会)(?:被|收到|触发)(?:学业)?(?:预警|警告)(?!记录)", text
+    ):
         matches.discard("warning_lookup")
     if matches == {"academic_risk", "academic_review"} and re.search(r"因为|由于", text):
         matches.discard("academic_review")
@@ -377,8 +499,8 @@ def rule_candidate(text: str, *, in_sequence: bool) -> Candidate | None:
             fields["policy_topic"] = topic[0]
     if intent == "academic_review" and graduation_gap:
         fields["academic_focus"] = "graduation_gap"
-    if intent in {"todo_lookup", "academic_review", "warning_lookup"} and (period := TIME.search(text)):
-        fields["time_range"] = "本学期" if period[0].startswith("这") else period[0]
+    if intent in {"todo_lookup", "academic_review", "warning_lookup", "academic_risk"} and (period := TIME.search(text)):
+        fields["time_range"] = canonical_period(period[0])
     if intent == "todo_lookup":
         if status := TODO_STATUS.search(text):
             fields["todo_status"] = status[0]

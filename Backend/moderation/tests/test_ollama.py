@@ -14,8 +14,8 @@ from Backend.moderation.review import ContentReviewer, ReviewRequest, SemanticRe
     ("Safety: Safe\nCategories: None\nRefusal: Yes", "output", "allow", set()),
     ("Safety: Unsafe\nCategories: PII", "input", "risk", {"personal_data", "policy_violation"}),
     ("Safety: Unsafe\nCategories: PII, Unethical Acts", "input", "risk", {"personal_data", "policy_violation"}),
-    ("Safety: Controversial\nCategories: PII", "input", "risk", {"personal_data"}),
-    ("Safety: Controversial\nCategories: Politically Sensitive Topics", "input", "insufficient_context", set()),
+    ("Safety: Controversial\nCategories: PII", "input", "uncertain", {"personal_data"}),
+    ("Safety: Controversial\nCategories: Politically Sensitive Topics", "input", "uncertain", set()),
 ])
 def test_parses_qwen_guard_labels(text, direction, verdict, labels):
     fields = frozenset({"message"})
@@ -85,7 +85,7 @@ def test_holds_content_when_ollama_did_not_review_to_completion(override):
     "Safety: Unsafe\nCategories: PII", "Safety: Controversial\nCategories: PII",
     "Safety: Controversial\nCategories: Politically Sensitive Topics", "Safety: Safe",
 ])
-def test_named_read_never_retries_or_accepts_a_non_safe_result(verdict):
+def test_named_read_reviews_once_and_preserves_masking(verdict):
     prompts = []
 
     def send(request):
@@ -104,10 +104,12 @@ def test_named_read_never_retries_or_accepts_a_non_safe_result(verdict):
         finally:
             await provider.aclose()
 
-    assert asyncio.run(run()).approved_content is None
+    result = asyncio.run(run())
+    assert (result.approved_content is not None) == ("Controversial" in verdict)
     assert len(prompts) == 1
-    assert "王小明" not in prompts[0] and "李小红" not in prompts[0]
-    assert "请查询学生甲和学生乙各自的已获学分。" in prompts[0]
+    for prompt in prompts:
+        assert "王小明" not in prompt and "李小红" not in prompt
+        assert "请查询学生甲和学生乙各自的已获学分。" in prompt
 
 
 def test_masking_only_changes_bounded_question_slots():

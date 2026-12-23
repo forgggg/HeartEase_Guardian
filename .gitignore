@@ -3,4 +3,9 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.venv/
 .run/
+/config/database.local.ini*
+/config/changfeng.local.ini*
+/config/*.manifest.local.json
+/config/yiban.local.*

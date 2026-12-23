@@ -20,10 +20,16 @@ class MockIdentityAuthorization:
             return False
         data = json.loads(self.identity_file.read_text(encoding="utf-8"))
         user = data.get("users", {}).get(counselor_id)
-        if not user or user.get("role") != "counselor":
+        if not user or user.get("role") != "counselor" or user.get("active", True) is not True:
             return False
         scopes = user.get("student_scope") or []
-        return any(scope == "*" or student_id.startswith(str(scope)) for scope in scopes)
+        if not student_id or not isinstance(scopes, list):
+            return False
+        return any(isinstance(scope, str) and scope and (
+            scope == "*" or scope == student_id
+            or (len(scope) < 12 and scope.isdigit() and len(student_id) == 12 and student_id.isdigit()
+                and student_id.startswith(scope))
+        ) for scope in scopes)
 
 
 class AnyStudentAuthorization:

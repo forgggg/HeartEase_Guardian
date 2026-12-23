@@ -14,6 +14,7 @@ from ..config import settings
 from .mock_schema import (
     AcademicEntry,
     CareerTaxonomy,
+    CounselorSupplement,
     ExperienceFile,
     FixedExperiences,
     FixedProfileData,
@@ -89,8 +90,10 @@ def load() -> MockBundle:
     if not isinstance(manifest, dict):
         raise MockDataError(f"{root}/manifest.json 应为对象")
 
+    supplements = root / "counselor_profiles.json"
     bundle = MockBundle(
         students=_read_map(root / "students.json", MockStudent),
+        counselor_profiles=_read_map(supplements, CounselorSupplement) if supplements.exists() else {},
         academic=_read_map(root / "academic.json", AcademicEntry),
         experiences=_read(root / "experiences.json", ExperienceFile),
         pools=_read(root / "profile_pools.json", ProfilePools),
@@ -107,6 +110,13 @@ def load() -> MockBundle:
 
 
 def _cross_check(bundle: MockBundle, root: Path) -> None:
+    if bundle.counselor_profiles.keys() - bundle.students.keys():
+        raise MockDataError(f"{root}/counselor_profiles.json 含未定义学号")
+    if bundle.fixed_profiles and any(
+        item.as_of != bundle.fixed_profiles.as_of for item in bundle.counselor_profiles.values()
+    ):
+        raise MockDataError(f"{root}/counselor_profiles.json 与画像批次日期不一致")
+
     unknown = set(bundle.academic) - set(bundle.students)
     if unknown:
         raise MockDataError(f"{root}/academic.json 含未定义学号：{sorted(unknown)[:5]}")

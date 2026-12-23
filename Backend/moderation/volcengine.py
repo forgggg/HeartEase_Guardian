@@ -103,5 +103,5 @@ class VolcengineReviewer:
         if action in (2, 5):
             return SemanticResult(verdict="risk", reviewed_fields=fields, risk_labels={"policy_violation"})
         if action == 3 and risks and any(risk.personal_data for risk in risks):
-            return SemanticResult(verdict="risk", reviewed_fields=fields, risk_labels={"personal_data"})
+            return SemanticResult(verdict="uncertain", reviewed_fields=fields, risk_labels={"personal_data"})
         return SemanticResult(verdict="allow", reviewed_fields=fields, risk_labels=set())

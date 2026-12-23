@@ -1,0 +1,120 @@
+{
+  "groups": {
+    "filter": {
+      "calls": {
+        "intent": 20,
+        "review": 35
+      },
+      "errors": {
+        "unexpected_status": 5
+      },
+      "failures": {
+        "contract": 11,
+        "domain_conflict": 9
+      },
+      "ms": {
+        "mean": 2873.34,
+        "n": 20,
+        "p50": 2983.71,
+        "p95": 3481.36
+      },
+      "n": 20,
+      "passed": 15,
+      "reads": {},
+      "statuses": {
+        "needs_info": 15,
+        "unavailable": 5
+      },
+      "turns": 20,
+      "visible": 0
+    },
+    "follow": {
+      "calls": 3,
+      "errors": {
+        "count": 3,
+        "incomplete": 3,
+        "session": 1
+      },
+      "failures": {
+        "field_source": 3
+      },
+      "ms": {
+        "mean": 291.53,
+        "n": 20,
+        "p50": 0.33,
+        "p95": 1938.88
+      },
+      "n": 10,
+      "outcomes": {
+        "ok": 3
+      },
+      "passed": 6,
+      "rules": {
+        "complete": 17,
+        "unmatched": 3
+      },
+      "turns": 20
+    },
+    "multi": {
+      "calls": 2,
+      "errors": {
+        "count": 3,
+        "false_clarification": 1,
+        "incomplete": 2
+      },
+      "failures": {
+        "field_source": 2
+      },
+      "ms": {
+        "mean": 553.21,
+        "n": 10,
+        "p50": 0.36,
+        "p95": 4197.26
+      },
+      "n": 10,
+      "outcomes": {
+        "ok": 2
+      },
+      "passed": 7,
+      "rules": {
+        "ambiguous": 1,
+        "complete": 8,
+        "partial": 1
+      },
+      "turns": 10
+    },
+    "single": {
+      "calls": 89,
+      "errors": {
+        "count": 9,
+        "false_clarification": 3,
+        "incomplete": 9
+      },
+      "failures": {
+        "contract": 2,
+        "field_source": 5,
+        "subject_conflict": 2
+      },
+      "ms": {
+        "mean": 2413.26,
+        "n": 100,
+        "p50": 2071.29,
+        "p95": 4798.43
+      },
+      "n": 100,
+      "outcomes": {
+        "ok": 89
+      },
+      "passed": 91,
+      "rules": {
+        "ambiguous": 1,
+        "complete": 11,
+        "partial": 20,
+        "unmatched": 68
+      },
+      "turns": 100
+    }
+  },
+  "observations": "a005b2fa14c6b1dfc0bdb8064c868dacc64e23aad0e2e3b34218dd3b4342fde1",
+  "sha256": "f5349979e14b1a2404f3324d05e43cf0501242951a9b7e11e7861162faca1fa1"
+}

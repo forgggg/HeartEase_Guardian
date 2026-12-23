@@ -200,3 +200,62 @@ def test_internal_harness_requires_token_and_filters_same_name(client, monkeypat
     assert client.post(f"{prefix}/resolve", headers=headers, json={
         **body, "counselor_id": "student_001",
     }).status_code == 403
+
+
+def test_roster_filters_by_service_scope_and_requested_ids(client, monkeypatch):
+    monkeypatch.setenv("CAREER_HARNESS_TOKEN", "pc-test-service")
+    settings.cache_clear()
+    path = "/internal/v1/career/roster"
+    headers = {"Authorization": "Bearer pc-test-service"}
+    body = {"counselor_id": "teacher_003", "request_id": "roster-test",
+            "student_ids": ["202210700001", "202210700001", "202210700003"]}
+    assert client.post(path, json=body).status_code == 401
+    assert client.post(path, headers=headers, json={**body, "counselor_id": "student_001"}).status_code == 403
+    assert client.post(path, headers=headers, json={**body, "student_ids": []}).json() == []
+    response = client.post(path, headers=headers, json=body)
+    assert response.status_code == 200 and "no-store" in response.headers["cache-control"]
+    row, = response.json()
+    assert set(row) == {"student_id", "name", "class_name"}
+    assert row["student_id"] == "202210700001" and row["name"] == "张晨" and row["class_name"]
+
+
+def test_counselor_display_requires_scope_and_only_returns_requested_contact(client, monkeypatch):
+    monkeypatch.setenv("CAREER_HARNESS_TOKEN", "pc-test-service")
+    settings.cache_clear()
+    headers = {"Authorization": "Bearer pc-test-service"}
+    body = {"counselor_id": "teacher_003", "request_id": "display-test", "student_id": "202210700001"}
+    for action, extra in (("profile", {}), ("contacts", {"field": "phone"})):
+        path = f"/internal/v1/career/{action}"
+        query = {**body, **extra}
+        assert client.post(path, json=query).status_code == 401
+        for rejected in ({"counselor_id": "student_001"}, {"student_id": "202210700003"}):
+            assert client.post(path, headers=headers, json={**query, **rejected}).status_code == 403
+        response = client.post(path, headers=headers, json=query)
+        assert response.status_code == 200
+        data = response.json()
+        if action == "profile":
+            assert data["cities"] == ["西安市"] and "Java" in data["skills"]
+            assert not {"phone", "email", "name", "hometown", "support"} & data.keys()
+            assert (data["progress"]["earned"], data["progress"]["minimum"]) == (154, 160)
+            assert "46 小时" in data["campus"]["志愿服务"]
+            assert "已投递" in data["job_search"]["求职进度"]
+            assert "2025-07" in data["internships"][0]
+            other = client.post(path, headers=headers, json={**body, "student_id": "202210700002"})
+            assert other.status_code == 200 and "campus" not in other.json()
+        else:
+            assert "no-store" in response.headers["cache-control"]
+            assert data.keys() == {"student_id", "name", "class_name", "phone"}
+            assert data["phone"] == source.profile(body["student_id"]).phone
+    assert client.post(path, headers=headers, json={**body, "field": "all"}).status_code == 422
+    support = client.post(path, headers=headers, json={**body, "field": "support"}).json()
+    assert "support" in support and "phone" not in support and "email" not in support
+    for field in ("email", "contacts", "profile"):
+        query = {**body, "field": field}
+        result = client.post(path, headers=headers, json=query).json()
+        assert result["email"] == "gra****@example.com"
+        assert ("support" in result) == (field == "profile")
+        if field == "profile":
+            assert result["support"]["资料日期"] == "2026-05-01"
+            assert "竹园" in result["support"]["校区与住宿"]
+        assert ("phone" in result) == (field != "email")
+        assert client.post(path, headers=headers, json={**query, "student_id": "202210700003"}).status_code == 403

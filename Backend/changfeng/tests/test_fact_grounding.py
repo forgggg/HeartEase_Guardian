@@ -23,6 +23,22 @@ def academic(question, *, period="本学期", **changes):
     return "\n".join(details), partial, choices
 
 
+def test_academic_overview_uses_course_data_only_for_the_matching_term():
+    record = dict(
+        rank="28/96", cet4=528, late_count=1, leave_count=1,
+        courses=[{"course_name": "数据库原理", "credits": 4, "score": 79.8, "passed": True}],
+    )
+    text, partial, _ = academic("张晨的学习情况如何？", **record)
+    assert not partial
+    assert all(s in text for s in ("28/96", "四级 528", "迟到 1 次", "请假 1 次", "数据库原理", "79.8 分"))
+    text, partial, _ = academic("各科成绩和班级排名", **record)
+    assert partial and "未标明排名范围" in text and "没有逐门" not in text
+    text, _, _ = academic("只查绩点", **record)
+    assert all(s not in text for s in ("数据库原理", "排名", "四级"))
+    text, partial, _ = academic("上学期的学习情况", period="上学期", period_matches=False, **record)
+    assert partial and "数据库原理" not in text and "28/96" not in text
+
+
 def test_absent_attendance_cannot_become_zero_even_with_a_source_default():
     for changes in ({"absence_count": None}, {"missing_fields": ["attendance"]}):
         text, partial, choices = academic("这个学期缺勤几次？", **changes)

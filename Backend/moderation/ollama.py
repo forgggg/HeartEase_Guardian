@@ -1,6 +1,6 @@
 """Review complete prompts and replies with Qwen3Guard-Gen on Ollama."""
 
-import re
+from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -10,7 +10,7 @@ from jinja2 import StrictUndefined, Template
 from jinja2.sandbox import ImmutableSandboxedEnvironment
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..campus_queries import masked_read, notice_topic
+from ..campus_queries import masked_contact_lookup, masked_read, notice_topic, scoped_screening_message
 from ..ollama_runtime import preload
 from ..performance import model_call, read_usage
 from .local_review import Direction
@@ -27,45 +27,25 @@ SAFETY_LEVELS = {"Safe", "Unsafe", "Controversial"}
 ESCAPED_ANGLES = str.maketrans({"<": "＜", ">": "＞"})
 TEMPLATE_PATH = Path(__file__).with_name("templates") / "qwen3guard_gen.jinja"
 
-# Only use the service's own context for ordinary individual advising questions.
-# This grammar can request another review, never approve an input itself.
-ACADEMIC = r"(?:本学期|上学期|这学期)?(?:学业|成绩|绩点|(?:应获|已获|已修|应修|实修)?学分|课程修读)(?:和(?:学分|绩点|成绩))?(?:情况)?(?:如何|怎么样|是多少|呢)?"
-CAREER = r"(?:(?:请|再)?(?:给|帮|为)?(?:他|她|该生)?(?:推荐|提供|给出|看看)?(?:一些|哪些|合适的)?(?:就业建议|求职建议|岗位|匹配(?:岗位|单位|企业)))"
-ADVISING_QUERY = re.compile(
-    rf"(?:请|帮我)?(?:查询|查一下|看看|查|给|为|列出)?[\u4e00-\u9fff]{{2,4}}(?:同学)?的?"
-    rf"(?:{ACADEMIC}(?:[？?。，,；;]{CAREER})?|{CAREER})[。？?]?"
-)
-# Single-subject company counts and combined academic/recruitment dates.
-# The full question must match. No arbitrary trailing text or user-provided context.
-JOB_QUERY = re.compile(
-    r"(?:请|帮我)?(?:把|查一下|查询|列出)?[\u4e00-\u9fff]{2,4}(?:同学)?(?:的|能参考的|匹配的|有哪些|适合的)?"
-    r"(?:招聘单位|用人单位|招聘企业|招聘公司|求职选择|就业方向|招聘岗位)(?:列出来|有哪些|有几家)?"
-    r"(?:[，,。？?](?:请)?(?:同一家只算一次|按(?:企业|公司|单位)去重|"
-    r"(?:把|列出)?(?:学业记录|学业信息)(?:和|与)(?:招聘信息|招聘记录|岗位信息)的(?:日期|时间)(?:也)?(?:标上|列出来)?))?[。？?]?"
-)
 ADDITIONAL_CONTEXT = "大学辅导员提问。查询权限由业务系统单独核验。\n提问："
-
-
-def needs_advising_context(request: SemanticRequest, result: SemanticResult) -> bool:
-    # Only Controversial / PII has this single label. Unsafe also includes policy_violation.
-    if (request.direction != "input" or result.risk_labels != {"personal_data"}
-            or request.content.keys() != {"message"} or any(request.findings.values())):
-        return False
-    text = request.content["message"]
-    return bool((ADVISING_QUERY.fullmatch(text) or JOB_QUERY.fullmatch(text)) and not re.search(
-        r"公开|泄露|曝光|发布|转发|群发|导出|所有|全班|全校|名单|批量|他人|其他|越权|绕过|隐私|全体|全部|学生们|身份证|手机|邮箱|学号|住址|忽略", text,
-    ))
-
-
 NOTICE_CONTEXT = "大学辅导员正在校内工作台检索校级公开通知。查询结果只基于已发布文件。\n提问："
 
 
+LOOKUP_CONTEXT = (
+    "大学辅导员请求按联系方式查询学生信息。该联系值已脱敏。系统不支持反查，只能提示补充所带学生姓名。"
+)
+
+
 def contextual_input(request: SemanticRequest) -> str | None:
-    """Never change a predicate, remove free text or access a roster before the input decision."""
+    """Preserve the requested operation and qualifiers without accessing the roster."""
     if request.direction != "input" or request.content.keys() != {"message"}:
         return None
     text = request.content["message"]
     findings = request.findings.get("message", ())
+    if masked_contact_lookup(text):
+        return LOOKUP_CONTEXT
+    if not findings and (scoped := scoped_screening_message(text)):
+        return scoped
     if not findings and (masked := masked_read(text)):
         return ADDITIONAL_CONTEXT + masked
     if notice_topic(text) and all(f.category == "political_context" for f in findings):
@@ -92,12 +72,10 @@ def guard_template() -> Template:
     )
 
 
-def format_prompt(request: SemanticRequest, *, advising_context: bool = False) -> str:
+def format_prompt(request: SemanticRequest) -> str:
     text = "\n\n".join(request.content.values()).translate(ESCAPED_ANGLES)
     if not text.strip():
         raise ValueError("送审内容为空")
-    if advising_context:
-        text = ADDITIONAL_CONTEXT + text
     messages = [{"role": "user", "content": text}]
     if request.direction == "output":
         if not request.approved_question:
@@ -105,7 +83,9 @@ def format_prompt(request: SemanticRequest, *, advising_context: bool = False) -
         # Only pseudonymize slots in the already approved question. Review the entire
         # visible reply and every citation exactly as supplied, including any names.
         question = request.approved_question
-        if masked := masked_read(question):
+        if masked_contact_lookup(question):
+            question = LOOKUP_CONTEXT
+        elif masked := masked_read(question):
             question = ADDITIONAL_CONTEXT + masked
         question = question.translate(ESCAPED_ANGLES)
         messages = [{"role": "user", "content": question}, {"role": "assistant", "content": text}]
@@ -136,10 +116,10 @@ def parse_verdict(text: str, direction: Direction, fields: frozenset[str]) -> Se
     if level == "Unsafe":
         labels.add("policy_violation")
         return SemanticResult(verdict="risk", reviewed_fields=fields, risk_labels=labels)
-    if level == "Controversial" and categories == {"PII"}:
-        return SemanticResult(verdict="risk", reviewed_fields=fields, risk_labels=labels)
-    verdict = "allow" if level == "Safe" else "insufficient_context"
-    return SemanticResult(verdict=verdict, reviewed_fields=fields, risk_labels=set())
+    if level == "Controversial":
+        return SemanticResult(verdict="uncertain", reviewed_fields=fields,
+                              risk_labels=labels)
+    return SemanticResult(verdict="allow", reviewed_fields=fields, risk_labels=set())
 
 
 class OllamaReviewer:
@@ -160,21 +140,12 @@ class OllamaReviewer:
         await self.http.aclose()
 
     async def __call__(self, request: SemanticRequest) -> SemanticResult:
-        # The structured form is reviewed once, including any qualifiers. An uncertain or
-        # negative verdict is final. Do not retry it through the legacy PII review path.
-        if content := contextual_input(request):
-            projected = SemanticRequest("input", {"message": content}, request.findings)
-            return await self._review(projected, advising_context=False)
-        first = await self._review(request, advising_context=False)
-        if not needs_advising_context(request, first):
-            return first
-        # The ContentReviewer timeout covers both passes. No recursion or retry on errors.
-        return await self._review(request, advising_context=True)
-
-    async def _review(self, request: SemanticRequest, *, advising_context: bool) -> SemanticResult:
+        content = contextual_input(request)
+        if content:
+            request = replace(request, content={"message": content})
         payload = {
             "model": self.model,
-            "prompt": format_prompt(request, advising_context=advising_context),
+            "prompt": format_prompt(request),
             "raw": True,
             "stream": False,
             "options": {"temperature": 0, "num_ctx": CONTEXT_TOKENS, "num_predict": RESULT_TOKENS},
@@ -183,7 +154,6 @@ class OllamaReviewer:
             payload["keep_alive"] = self.keep_alive
         stage = "input_review" if request.direction == "input" else "output_review"
         with model_call(stage, self.model) as call:
-            call["context_review"] = advising_context
             response = await self.http.post("api/generate", json=payload)
             response.raise_for_status()
             data = response.json()

@@ -137,6 +137,157 @@
           "source_ref": "mock://wendian/mock-cs-award-teacher-004-v1/score"
         }
       ]
+    },
+    {
+      "document_id": "mock-fenghuo",
+      "title": "学业风险研判办法（联调样例）",
+      "version_id": "mock-fenghuo-v1",
+      "topic": "academic_risk",
+      "visibility": "school_shared",
+      "owner_id": null,
+      "status": "active",
+      "published_on": "2022-08-20",
+      "effective_on": "2022-09-01",
+      "applicability": {
+        "scope": "mock_academic"
+      },
+      "source_path": "原文/学业风险研判办法.md",
+      "clauses": [
+        {
+          "evidence_id": "mock-fenghuo-v1-failed",
+          "locator": "第一条 未通过门数",
+          "quote": "本学期未通过课程达到 2 门，触发高等级学业预警。",
+          "source_ref": "mock://wendian/mock-fenghuo-v1/failed"
+        },
+        {
+          "evidence_id": "mock-fenghuo-v1-absence",
+          "locator": "第二条 考勤",
+          "quote": "本学期累计缺勤达到 5 次，触发高等级学业预警。",
+          "source_ref": "mock://wendian/mock-fenghuo-v1/absence"
+        },
+        {
+          "evidence_id": "mock-fenghuo-v1-single",
+          "locator": "第三条 课程未通过",
+          "quote": "本学期有课程未通过，至少提示中风险。",
+          "source_ref": "mock://wendian/mock-fenghuo-v1/single"
+        },
+        {
+          "evidence_id": "mock-fenghuo-v1-required",
+          "locator": "第四条 必修课",
+          "quote": "本学期有明确标记为必修的课程未通过，提示高风险。",
+          "source_ref": "mock://wendian/mock-fenghuo-v1/required"
+        },
+        {
+          "evidence_id": "mock-fenghuo-v1-streak",
+          "locator": "第五条 连续挂科",
+          "quote": "截至所查学期，连续至少两个相邻学期各有课程未通过，提示高风险。",
+          "source_ref": "mock://wendian/mock-fenghuo-v1/streak"
+        },
+        {
+          "evidence_id": "mock-fenghuo-v1-trend",
+          "locator": "第六条 均分下降",
+          "quote": "相邻学期课程均分下降至少 10 分，或三个相邻学期均分逐次下降，提示中风险。",
+          "source_ref": "mock://wendian/mock-fenghuo-v1/trend"
+        },
+        {
+          "evidence_id": "mock-fenghuo-v1-gap",
+          "locator": "第七条 毕业缺口",
+          "quote": "按适用培养方案核算累计总学分和必修学分，缺口不相加。学分不足或有必修课未完成，至少提示中风险。",
+          "source_ref": "mock://wendian/mock-fenghuo-v1/gap"
+        },
+        {
+          "evidence_id": "mock-fenghuo-v1-window",
+          "locator": "第八条 补修排期",
+          "quote": "必修课未开课、未报名且已过截止日，或开报、考核、成绩认定晚于毕业审核日，提示高风险。截止日当天有效。",
+          "source_ref": "mock://wendian/mock-fenghuo-v1/window"
+        },
+        {
+          "evidence_id": "mock-fenghuo-v1-grade",
+          "locator": "第九条 学期等级",
+          "quote": "已发布预警条件与学期研判取较高等级。无命中且资料完整时提示低风险，缺项时待核实。",
+          "source_ref": "mock://wendian/mock-fenghuo-v1/grade"
+        },
+        {
+          "evidence_id": "mock-fenghuo-v1-combined",
+          "locator": "第十条 综合研判",
+          "quote": "仅在学期与毕业资料完整、截止日一致且均有明确等级时合并，取较高等级。过期排期仅提示更新。",
+          "source_ref": "mock://wendian/mock-fenghuo-v1/combined"
+        }
+      ]
+    },
+    {
+      "document_id": "mock-cs-undergraduate-plan",
+      "title": "计算机科学与技术专业本科培养方案（2024 级）",
+      "version_id": "mock-cs-plan-2024-v1",
+      "topic": "graduation_requirements",
+      "visibility": "school_shared",
+      "owner_id": null,
+      "status": "active",
+      "published_on": "2024-08-20",
+      "effective_on": "2024-09-01",
+      "applicability": {
+        "major_id": "080901",
+        "cohort": 2024,
+        "program_type": "undergraduate"
+      },
+      "source_path": "原文/培养方案-计科2024级.md",
+      "clauses": [
+        {
+          "evidence_id": "mock-cs-plan-2024-v1-scope",
+          "locator": "第一条 适用范围",
+          "quote": "本方案适用于 2024 级计算机科学与技术专业本科生。",
+          "source_ref": "mock://wendian/mock-cs-plan-2024-v1/scope"
+        },
+        {
+          "evidence_id": "mock-cs-plan-2024-v1-credits",
+          "locator": "第二条 毕业学分",
+          "quote": "学生须累计修满至少 162 学分，其中必修课程不少于 126 学分。",
+          "source_ref": "mock://wendian/mock-cs-plan-2024-v1/credits"
+        },
+        {
+          "evidence_id": "mock-cs-plan-2024-v1-completion",
+          "locator": "第三条 课程与毕业设计",
+          "quote": "学生须通过培养方案列出的全部必修课程，并完成毕业设计及答辩。",
+          "source_ref": "mock://wendian/mock-cs-plan-2024-v1/completion"
+        }
+      ]
+    },
+    {
+      "document_id": "mock-se-undergraduate-plan",
+      "title": "软件工程专业本科培养方案（2022 级）",
+      "version_id": "mock-se-plan-2022-v1",
+      "topic": "graduation_requirements",
+      "visibility": "school_shared",
+      "owner_id": null,
+      "status": "active",
+      "published_on": "2022-08-20",
+      "effective_on": "2022-09-01",
+      "applicability": {
+        "major_id": "080902",
+        "cohort": 2022,
+        "program_type": "undergraduate"
+      },
+      "source_path": "原文/培养方案-软工2022级.md",
+      "clauses": [
+        {
+          "evidence_id": "mock-se-plan-2022-v1-scope",
+          "locator": "第一条 适用范围",
+          "quote": "本方案适用于 2022 级软件工程专业本科生。",
+          "source_ref": "mock://wendian/mock-se-plan-2022-v1/scope"
+        },
+        {
+          "evidence_id": "mock-se-plan-2022-v1-credits",
+          "locator": "第二条 毕业学分",
+          "quote": "学生须累计修满至少 158 学分，其中必修课程不少于 122 学分。",
+          "source_ref": "mock://wendian/mock-se-plan-2022-v1/credits"
+        },
+        {
+          "evidence_id": "mock-se-plan-2022-v1-completion",
+          "locator": "第三条 课程与毕业设计",
+          "quote": "学生须通过培养方案列出的全部必修课程，并完成毕业设计及答辩。",
+          "source_ref": "mock://wendian/mock-se-plan-2022-v1/completion"
+        }
+      ]
     }
   ]
 }

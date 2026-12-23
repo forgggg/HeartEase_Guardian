@@ -1,9 +1,9 @@
 """Expose the existing recommendation service to the development Harness."""
 
 import hmac
-from typing import Annotated
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -13,6 +13,8 @@ from .data import source
 from .data.mock_store import load
 from .errors import AppError
 from .identity import CurrentUser, can_access
+from .models import StudentExperience
+from .student_profiles import get_profile
 
 bearer = HTTPBearer(auto_error=False)
 Identifier = Annotated[str, Field(min_length=1, max_length=100)]
@@ -56,6 +58,22 @@ class RecommendationRequest(AccessRequest):
     student_id: StudentId
 
 
+class ContactRequest(RecommendationRequest):
+    field: Literal["phone", "email", "contacts", "profile", "support"]
+
+
+class RosterEntry(BaseModel):
+    student_id: str
+    name: str
+    class_name: str
+
+
+class DisplayContact(RosterEntry):
+    phone: str | None = None
+    email: str | None = None
+    support: dict[str, str] | None = None
+
+
 class ResolvedStudents(BaseModel):
     student_ids: list[str]
     class_names: dict[str, str] = Field(default_factory=dict)
@@ -86,6 +104,66 @@ def visibility(body: VisibilityRequest, request: Request) -> ResolvedStudents:
     return ResolvedStudents(student_ids=[
         student.id for student in source.all_students() if student.id in candidates and can_access(actor, student.id)
     ])
+
+
+@router.post("/roster", response_model=list[RosterEntry])
+def roster(body: VisibilityRequest, request: Request, response: Response) -> list[RosterEntry]:
+    """Only the requested, currently visible identities. Never fetch contact or profile details."""
+    actor = counselor(request, body.counselor_id)
+    candidates = set(body.student_ids)
+    response.headers["Cache-Control"] = "private, no-store"
+    return [
+        RosterEntry(student_id=student.id, name=student.name, class_name=student.class_name)
+        for student in source.all_students() if student.id in candidates and can_access(actor, student.id)
+    ]
+
+
+def experience_detail(item: StudentExperience) -> str:
+    period = " 至 ".join(v for v in (item.start, item.end) if v)
+    header = " · ".join(v for v in (item.title, item.org, period) if v)
+    return "　".join([header, *(b.text for b in item.bullets if b.text)])
+
+
+@router.post("/profile")
+def profile(body: RecommendationRequest, request: Request) -> dict:
+    """Return only profile facts. Direct identifiers and contact fields stay out of the answer pipeline."""
+    student = get_profile(body.student_id, counselor(request, body.counselor_id))
+    result = student.model_dump(include={
+        "class_name", "college", "major", "degree", "enroll_year", "grad_year", "skills",
+        "awards", "certificates", "profile_as_of",
+    })
+    result.update(student_id=student.id, projects=[p.title for p in student.projects],
+                  internships=[i.title for i in student.internships])
+    if extra := load().counselor_profiles.get(student.id):
+        result.update(
+            school=student.school, enrollment=extra.enrollment, campus=extra.campus,
+            recognition=extra.recognition, job_search=extra.job_search,
+            progress=extra.progress.model_dump(), projects=[experience_detail(p) for p in student.projects],
+            internships=[experience_detail(i) for i in student.internships],
+        )
+    if (preferences := student.preferences) and (fixed := load().fixed_profiles):
+        taxonomy = fixed.taxonomy
+        result["roles"] = [taxonomy.roles[k].name for k in preferences.role_ids or [] if k in taxonomy.roles]
+        result["cities"] = [taxonomy.cities[k].name for k in preferences.city_ids or [] if k in taxonomy.cities]
+    return result
+
+
+@router.post("/contacts", response_model=DisplayContact, response_model_exclude_none=True)
+def contacts(body: ContactRequest, request: Request, response: Response) -> DisplayContact:
+    student = get_profile(body.student_id, counselor(request, body.counselor_id))
+    response.headers["Cache-Control"] = "private, no-store"
+    support = None
+    if body.field in {"profile", "support"} and (extra := load().counselor_profiles.get(student.id)):
+        support = {
+            "资料日期": extra.as_of.isoformat(), "性别": student.gender, "生源地": student.hometown,
+            **extra.support,
+        }
+    return DisplayContact(
+        student_id=student.id, name=student.name, class_name=student.class_name,
+        phone=student.phone if body.field in {"phone", "contacts", "profile"} else None,
+        email=student.email if body.field in {"email", "contacts", "profile"} else None,
+        support=support,
+    )
 
 
 @router.post("/recommendations", response_model=CareerRecommendation)

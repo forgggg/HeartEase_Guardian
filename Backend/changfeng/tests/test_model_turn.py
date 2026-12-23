@@ -90,7 +90,6 @@ def test_longfeng_models_run_in_order_and_replay_preserves_approved_answer(tmp_p
         assert "长风解读" in result["reply"]["text"]
         assert GENERATED in result["reply"]["text"]
         assert {step["step"]: step["state"] for step in result["processing_steps"]} == {
-            "input_rules": "done",
             "input_semantic": "allowed",
             "input_decision": "allowed",
             "intent_context": "done",
@@ -102,7 +101,6 @@ def test_longfeng_models_run_in_order_and_replay_preserves_approved_answer(tmp_p
             "academic_data": "done",
             "reply_assembly": "done",
             "reply_model": "done",
-            "output_rules": "done",
             "output_semantic": "allowed",
             "output_decision": "allowed",
         }

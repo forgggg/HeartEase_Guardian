@@ -3,34 +3,42 @@
 import asyncio
 import re
 from collections.abc import Callable
-from typing import TYPE_CHECKING
 
-from ..campus_queries import named_read, notice_topic
+from ..campus_queries import NUMBER_READ, basic_student_fields, named_read, notice_topic, without_greeting
 from ..wendian.notices import MockNotices
-from ..intent.models import IntentRequest, IntentSnapshot, IntentTask
+from ..intent.conversation import capability_gap
+from ..intent.models import CONVERSATION_INTENTS, IntentRequest, IntentResult, IntentSnapshot, IntentTask, RoutingVersion
+from ..intent.rules import continues_student, refers_to_student
 from ..intent.service import ModelRecognizer, recognize_intent
-from ..progress import Step, StepReporter, StepState
+from ..moderation.redaction import question_content
+from ..progress import Step, StepReporter
 from .academic import academic_brief, academic_facts, period_notice, single_metric, unavailable_period
 from .career import (
     CareerRecommendation, confirmed_skills, describe_job, format_recommendation, preparation_options,
     profile_summary, verified_draft,
 )
-from .demo import DEMO_REPLIES, demo_result
-from .harness import RECORD_TARGETS, AcademicOverview, Harness, StudentProfile, TaskExecution, student_id_from_ref
+from .conversation import ConversationModel, conversation_turn
+from .fenghuo import run_fenghuo, screen_citations
+from .harness import (
+    RECORD_TARGETS, AcademicOverview, Harness, ServiceUnavailable, StudentProfile, TaskExecution, fenghuo_purpose,
+    prepare_execution, student_id_from_ref,
+)
 from .joint import JointAnswer, compose_joint, wants_draft
 from .intent_preview import (
     PLAN_CREDITS, DemoResult, demo_general_result, demo_student_result, resolve_demo_students,
 )
-from .models import ApprovedReply, Citation, ProgressStage, PublishedTurn, SendMessage, SessionState
+from ..common.models import ApprovedReply, Citation, ProgressStage, PublishedTurn, SendMessage, SessionState, TurnContext
+from .memory import MemoryManager, Observation
+from .profile import read_profile
 from .reply_model import Evidence, ReplyModel, interpret
-
-if TYPE_CHECKING:
-    from .main import TurnContext
+from .synthesis import synthesize
 
 
 def format_academic(
     execution: TaskExecution, task: IntentTask, question: str = "", *, allow_brief: bool = True,
 ) -> tuple[list[str], str, list[str], tuple[str, ...]]:
+    if execution.resolution == "ambiguous":
+        return ["当前有同名学生，请先按学号确认学生。"], "no_evidence", [], ()
     if execution.resolution == "no_evidence":
         return ["在当前可查范围内未找到匹配学生，请核对姓名。"], "no_evidence", [], ()
     if execution.resolution == "unavailable":
@@ -44,10 +52,12 @@ def format_academic(
     for branch in execution.branches:
         data = branch.data
         if isinstance(data, StudentProfile) and task.intent == "student_lookup":
-            visible_refs.append(branch.subject_ref)
-            selected = request.fields if request else question
-            profile = [("专业", data.major), ("班级", data.class_name)]
-            requested = [(key, value) for key, value in profile if key in selected] or profile
+            # A directory-only lookup never borrows the academic-summary permission.
+            visible_refs.append(f"pc:{data.student_id}" if data.source_kind == "mysql" else branch.subject_ref)
+            selected = (task.query.requested_fields if task.query and not task.profile_view
+                        else basic_student_fields(request.fields if request else question))
+            profile = [("major", "专业", data.major), ("class_name", "班级", data.class_name)]
+            requested = [(key, value) for field, key, value in profile if field in selected]
             lines.append("，".join(f"{key}为{value}" if value else f"{key}未提供" for key, value in requested) + "。")
             incomplete |= any(not value for _, value in requested)
             continue
@@ -62,18 +72,20 @@ def format_academic(
         source = {"mock": "Mock", "excel": "Excel", "mysql": "MySQL"}[data.source_kind]
         label = f"{data.name}（{data.class_name}）" if data.class_name else data.name
         term = "数据未标明学期" if data.term == "unknown" else f"数据学期 {data.term}"
-        fields = [f"{label} · 学海 {source} 联调数据，{term}"]
+        fields = ([f"{label} · 学海，{term}，截至 {data.data_as_of[:10]}"] if data.source_kind == "mysql"
+                  else [f"{label} · 学海 {source} 联调数据，{term}"])
         if period := unavailable_period(data, task, question):
             prefix = f"{label} · " if len(execution.branches) > 1 or not allow_brief else ""
             lines.append(prefix + period_notice(data, period, question))
             incomplete = True
             continue
         # No unrelated profile fields in the answer or in a free-form summary.
-        if request and (focused := single_metric(data, task, question, request.fields)):
+        fields_requested = task.metric or (request.fields if request else None)
+        if fields_requested and (focused := single_metric(data, task, question, fields_requested)):
             prefix = ""
-            if len(request.names) > 1:
+            if request and len(request.names) > 1:
                 prefix = f"{label} · "
-            elif request.distinguish or len(execution.branches) > 1:
+            elif (request and request.distinguish) or len(execution.branches) > 1:
                 # One queried name. Class alone distinguishes the visible results.
                 prefix = f"{data.class_name or data.name} · "
             lines.append(prefix + focused[0])
@@ -99,6 +111,8 @@ def format_academic(
 def format_career(
     execution: TaskExecution, citations: list[Citation], request_id: str, question: str, *, allow_brief: bool = True,
 ) -> tuple[list[str], str, list[str], list[str], tuple[str, ...]]:
+    if execution.resolution == "ambiguous":
+        return ["当前有同名学生，请先按学号确认学生。"], "no_evidence", [], [], ()
     if execution.resolution == "no_evidence":
         return ["在当前可查范围内未找到匹配学生，请核对姓名。"], "no_evidence", [], [], ()
     if execution.resolution == "unavailable":
@@ -213,7 +227,7 @@ def joint_brief(
         return None
     refs.append(job_ref.model_copy(update={"title": "[2] 招聘岗位"}))
     return JointAnswer(
-        f"给学生的草稿（未发送）\n同学你好，你在 {academic.term} 学期的课程平均分是 {academic.average_score:g} 分。"
+        f"给学生的草稿（未发送）\n同学您好，您在 {academic.term} 学期的课程平均分是 {academic.average_score:g} 分。"
         f"求职准备可以参考 {career.as_of} 模拟快照中的「{role}」，整理一段能体现 {skills[0]} 技能的项目经历，"
         "写清自己的任务和成果。岗位信息请以最新招聘公告为准。", refs)
 
@@ -242,23 +256,183 @@ async def school_notice(
 async def run_intent_turn(
     message: SendMessage, context: "TurnContext", model: ModelRecognizer | None = None,
     harness: Harness | None = None, *, model_first: bool = False, reply_model: ReplyModel | None = None,
-    notices: MockNotices | None = None, topic_only: bool = False,
+    routing_version: RoutingVersion = "v2",
+    conversation_model: ConversationModel | None = None,
+    notices: MockNotices | None = None,
     report_stage: Callable[[ProgressStage], None] | None = None,
     report_step: StepReporter | None = None,
 ) -> PublishedTurn:
-    if message.message in DEMO_REPLIES and not topic_only and not notice_topic(message.message):
-        return demo_result(message, context.request_id)
+    text = question_content(message.message)
+    question = without_greeting(text) or text
+    # Route the remaining task. The workflow keeps the reviewed wording in history.
+    if question and question != message.message:
+        message = message.model_copy(update={"message": question})
     latest = next((item.reply for item in reversed(context.history) if item.reply and item.status != "needs_info"), None)
     snapshot = context.state.intent_snapshot or IntentSnapshot()
     snapshot = snapshot.model_copy(update={"reply_message_id": latest.message_id if latest else None})
     if report_stage:
         report_stage("recognize_intent")
-    result = await recognize_intent(IntentRequest(
-        request_id=context.request_id, approved_message=message.message,
-        session_snapshot=snapshot, template_hint=message.template_hint,
-    ), model=model, model_first=model_first, report_step=report_step, topic_only=topic_only)
-    if result.status in {"out_of_scope", "unavailable"}:
-        return PublishedTurn(status=result.status, approved_message=message.message)
+    if harness and not harness.allow_demo and re.search(r"(?<!\d)[0-9]{10}(?!\d)", question):
+        # Resolve only an exact, single-person directory query after input review.
+        # Never pass a literal number to the model, task digest, or pending slots.
+        match = NUMBER_READ.fullmatch(question)
+        message = message.model_copy(update={"message": re.sub(r"[0-9]{10}", "【编号已隐藏】", question)})
+        if not match or not harness.career or (not match[2] and "学号" not in question and not (
+                context.history and context.history[-1].missing_fields == ["student_id"])):
+            return PublishedTurn(status="needs_info", approved_message=message.message, missing_fields=["intent"],
+                                 reply=ApprovedReply(message_id=context.request_id,
+                                 text="请明确要查的学号和字段。一次只能按一个学号查询学生资料。"))
+        if (match[2] in {"邮箱", "电话", "联系方式"} and context.principal
+                and not context.principal.permits("contact.read")):
+            return PublishedTurn(status="denied")
+        try:
+            ref = await harness.career.number_ref(context.counselor_id, match[1], context.request_id)
+        except (PermissionError, ServiceUnavailable):
+            return PublishedTurn(status="unavailable", business_notice="directory_unavailable")
+        if not ref:
+            return PublishedTurn(status="no_evidence", approved_message=message.message, session_update=SessionState(),
+                                 reply=ApprovedReply(message_id=context.request_id, text="在当前可查范围内未找到匹配学生。"))
+        prior_view = (context.history[-1].profile_view if context.history
+                      and context.history[-1].missing_fields == ["student_id"] else None)
+        view = {"电话": "phone", "邮箱": "email", "联系方式": "contacts"}.get(match[2], "profile")
+        if not match[2] and prior_view:
+            view = prior_view
+        result = IntentResult(status="matched", path="rules", tasks=[IntentTask(
+            id="t1", intent="student_lookup", target="data_engine", subject_ref=ref, profile_view=view,
+        )])
+    else:
+        result = await recognize_intent(IntentRequest(
+            request_id=context.request_id, approved_message=message.message,
+            session_snapshot=snapshot, template_hint=message.template_hint,
+            roster_context=context.roster_context, routing_version=routing_version,
+        ), model=model, model_first=model_first, report_step=report_step)
+    # No student identifiers are carried through a failed recheck. Distinguish a
+    # dependent follow-up from an independent question that can still proceed.
+    if context.context_unavailable and (
+        any(t.roster_scope == "previous" for t in result.tasks)
+        or result.clarification and (
+            result.path == "session" or "reply_reference" in result.clarification.missing_fields
+            or "roster_scope" in result.clarification.missing_fields
+            or ("student_name" in result.clarification.missing_fields
+                and (refers_to_student(question) or continues_student(question)))
+        )
+    ):
+        return PublishedTurn(status="unavailable")
+    if result.status == "unavailable" and routing_version == "v2" and result.issue == "conflict":
+        return PublishedTurn(
+            status="needs_info", approved_message=message.message, missing_fields=["intent"],
+            session_update=SessionState(),
+            reply=ApprovedReply(message_id=context.request_id,
+                                text="还无法确定查询范围。请说明要回顾本次会话，还是查询学生，并补充具体事项。"),
+        )
+    if result.status == "unavailable":
+        notice = {"model_unavailable": "intent_unavailable", "invalid_candidate": "intent_unconfirmed"}.get(result.issue)
+        return PublishedTurn(status="unavailable", approved_message=message.message, business_notice=notice)
+    if result.status == "out_of_scope":
+        return PublishedTurn(status=result.status, approved_message=message.message,
+                             business_notice=capability_gap(message.message))
+
+    if result.tasks and (analysis := result.tasks[0].synthesis):
+        if context.prepare_synthesis is None:
+            return PublishedTurn(status="unavailable")
+        if report_stage:
+            report_stage("select_evidence")
+        plan = await context.prepare_synthesis(analysis)
+        if isinstance(plan, PublishedTurn):
+            return plan
+        return await synthesize(analysis, plan, message.message, context, harness, reply_model,
+                                report_stage, report_step)
+    if result.tasks and (query := result.tasks[0].history_query):
+        if context.lookup_questions is None:
+            return PublishedTurn(status="unavailable")
+        if report_stage:
+            report_stage("query_history")
+        return await context.lookup_questions(query)
+    if result.tasks and (operation := result.tasks[0].session_query):
+        if context.session_operation is None:
+            return PublishedTurn(status="unavailable")
+        if report_stage:
+            report_stage("restore_topic" if operation.operation == "restore" else
+                         "summarize_session" if result.tasks[0].intent == "session_summary" else "query_history")
+        selected = await context.session_operation(operation)
+        if isinstance(selected, PublishedTurn):
+            return selected
+        # The authorized descriptor supplies only the requested task and subject.
+        # Discard the active topic, and never replay the old user text as instructions.
+        result, snapshot, latest = selected, IntentSnapshot(), None
+        reply_model = None
+    manager = harness.memory if harness else MemoryManager()
+    manager.bind_ids(result, snapshot, context.request_id)
+    observations: dict[str, Observation] = {}
+    try:
+        published = await _dispatch(
+            message, context, result, snapshot, latest, observations, harness, reply_model, conversation_model,
+            notices, report_stage, report_step,
+        )
+    except PermissionError:
+        return PublishedTurn(status="denied")
+    manager.capture(result, snapshot, published)
+    published.task_updates = manager.deltas(result, snapshot, published, observations)
+    return published
+
+
+async def _dispatch(
+    message: SendMessage, context: TurnContext, result: IntentResult, snapshot: IntentSnapshot,
+    latest: ApprovedReply | None, observations: dict[str, Observation], harness: Harness | None,
+    reply_model: ReplyModel | None, conversation_model: ConversationModel | None, notices: MockNotices | None,
+    report_stage: Callable[[ProgressStage], None] | None, report_step: StepReporter | None,
+) -> PublishedTurn:
+    if result.tasks and result.tasks[0].intent in CONVERSATION_INTENTS:
+        if report_stage:
+            report_stage("compose_reply")
+        return await conversation_turn(result, message.message, context.request_id, conversation_model, report_step)
+
+    # A scope question may already have a confirmed field, even when there is
+    # no runnable task. Do not ask for more identifiers for an unavailable field.
+    pending = result.clarification.pending if result.clarification else None
+    if (pending and pending.topic == "student_lookup" and context.principal
+            and not context.principal.permits("contact.read")
+            and ({"phone", "email"}.intersection(pending.confirmed_fields)
+                 or pending.scope == "previous_group" and pending.missing_fields == ("query_fields",))):
+        return PublishedTurn(status="denied")
+    plan = prepare_execution(result.tasks, context.principal)
+
+    if len(result.tasks) == 1 and (focus := result.tasks[0].screen_focus):
+        if not harness or not harness.academic:
+            return PublishedTurn(status="unavailable", approved_message=message.message, roster_screen=True,
+                                 business_notice="academic_unavailable")
+        if report_step:
+            report_step("dispatch", "done")
+        if report_stage:
+            report_stage("screen_roster")
+        try:
+            batch = await harness.academic.screen(context.counselor_id, context.request_id, focus)
+            refs = await asyncio.to_thread(screen_citations, batch, result.tasks[0].screen_page)
+        except PermissionError:
+            return PublishedTurn(status="denied")
+        except (ValueError, ServiceUnavailable):
+            return PublishedTurn(status="unavailable", approved_message=message.message, roster_screen=True,
+                                 business_notice="academic_unavailable")
+        if report_stage:
+            report_stage("compose_reply")
+        text, labels = batch.summary(page=result.tasks[0].screen_page)
+        return PublishedTurn(
+            status="partial" if batch.incomplete else "answered", approved_message=message.message,
+            session_update=SessionState(), protected_subject_refs=batch.refs, roster_screen=True, screen_labels=labels,
+            reply=ApprovedReply(message_id=context.request_id, text=text, citations=refs),
+        )
+
+    # Standalone intent preview has only the scoped demo roster. Never substitute
+    # demo data for a failed service, and never emulate a contact lookup.
+    live_directory = harness and getattr(harness.career, "live_directory", False)
+    if (len(result.tasks) == 1 and result.tasks[0].intent == "student_lookup"
+            and (result.tasks[0].profile_view or live_directory and not result.tasks[0].missing_fields)
+            and (harness is not None or result.tasks[0].profile_view != "profile")
+            and not result.clarification and not result.unrecognized_parts and not result.tasks[0].depends_on):
+        return await read_profile(
+            result.tasks[0], message.message, context.counselor_id, context.request_id,
+            harness, report_stage, report_step, previous=context.history[-1] if context.history else None,
+        )
 
     if (len(result.tasks) == 1 and result.tasks[0].intent == "policy_lookup"
             and not result.clarification and not result.unrecognized_parts and (topic := notice_topic(message.message))
@@ -274,55 +448,60 @@ async def run_intent_turn(
     if (harness and len(result.tasks) == 1 and result.tasks[0].intent == "rewrite_reply"
             and not result.unrecognized_parts and not result.clarification and latest and context.history
             and result.tasks[0].known_fields.get("reply_message_id") == latest.message_id
-            and context.history[-1].reply == latest and len(context.history[-1].protected_subject_refs) == 1
+            and context.history[-1].reply == latest and not context.history[-1].profile_view
+            and len(context.history[-1].protected_subject_refs) == 1
             and context.history[-1].protected_subject_refs[0].startswith("pc:")
             and re.search("两句|2句|发给学生|转发给", message.message)):
         return await rewrite_career(message, context, harness, latest, report_stage, report_step)
 
-    record_tasks = [t for t in result.tasks if t.intent in RECORD_TARGETS
-                    and not t.missing_fields and not t.depends_on]
+    risk_tasks = [
+        t for t in plan.runnable if harness and harness.academic and fenghuo_purpose(t)
+        and not (t.intent == "warning_lookup" and harness.record_reader is not None)
+    ]
+    risk_ids = {t.id for t in risk_tasks}
+    record_tasks = [t for t in plan.runnable if t.intent in RECORD_TARGETS and t.id not in risk_ids
+                    and not t.depends_on]
+    risk_results = {}
     record_results = {}
-    if record_tasks:
-        if report_stage:
-            report_stage("handle_task")
-        try:
-            if harness:
-                batches = await asyncio.gather(*(
-                    harness.read_records(task, context.counselor_id, context.request_id) for task in record_tasks
-                ))
-                record_results = {t.id: batch for t, batch in zip(record_tasks, batches, strict=True)}
-        except PermissionError:
-            return PublishedTurn(status="denied")
-
     executed = {}
     if harness:
-        ready = [task for task in result.tasks if harness.supports(task) and not task.missing_fields and not task.depends_on]
-        if ready and report_stage:
-            targets = {task.target for task in ready}
-            if targets == {"xuehai", "pengcheng"}:
-                report_stage("query_academic_and_career")
-            elif targets == {"xuehai"}:
-                report_stage("query_academic")
-            elif targets == {"pengcheng"}:
-                report_stage("query_career")
-            else:
-                report_stage("handle_task")
-        if ready:
-            if report_step:
-                report_step("dispatch", "done")
-            groups: dict[str, list[IntentTask]] = {}
-            for task in ready:
+        groups: dict[str, list[IntentTask]] = {}
+        for task in plan.runnable:
+            if task.id not in risk_ids and harness.supports(task) and not task.depends_on:
                 groups.setdefault(task.target, []).append(task)
-            batches = await asyncio.gather(*(
-                execute_service(harness, group, context, report_step) for group in groups.values()
-            ))
-            executed = {item.task_id: item for batch in batches for item in batch}
+        if report_step and (risk_tasks or groups or record_tasks):
+            report_step("dispatch", "done")
+        if report_stage and (groups or record_tasks):
+            stage = {
+                frozenset({"xuehai", "pengcheng"}): "query_academic_and_career",
+                frozenset({"xuehai"}): "query_academic",
+                frozenset({"pengcheng"}): "query_career",
+            }.get(frozenset(groups), "handle_task")
+            report_stage(stage)
+
+        # Never launch a dependent read on its own. Fenghuo resolves its policy/risk
+        # pair in the same authorized student branch. Other domains can run concurrently.
+        try:
+            async with asyncio.TaskGroup() as work:
+                risk_job = work.create_task(run_fenghuo(
+                    risk_tasks, harness.academic, context.counselor_id, context.request_id, report_stage,
+                )) if risk_tasks else None
+                records = {task.id: work.create_task(harness.read_records(
+                    task, context.counselor_id, context.request_id,
+                )) for task in record_tasks}
+                batches = [work.create_task(execute_service(harness, group, context, report_step))
+                           for group in groups.values()]
+        except* PermissionError as exc:
+            raise PermissionError from exc
+        risk_results = risk_job.result() if risk_job else {}
+        record_results = {key: job.result() for key, job in records.items()}
+        executed = {item.task_id: item for job in batches for item in job.result()}
 
         # Never fill a missing service in a live joint query with the unrelated preview student.
         domains = {"academic_review": "academic", "career_advice": "career"}
         if domains.keys() <= {t.intent for t in result.tasks}:
             for task in result.tasks:
-                if (task.intent in domains and task.id not in executed
+                if (task.intent in domains and task.id not in executed and task.id not in risk_results
                         and not task.missing_fields and not task.depends_on):
                     executed[task.id] = TaskExecution(task.id, domains[task.intent], resolution="unavailable")
 
@@ -334,19 +513,38 @@ async def run_intent_turn(
     outcomes: list[str] = []
     used_demo = False
     waiting: list[IntentTask] = []
-    waiting_ids: set[str] = set()
     lines: list[str] = []
     incomplete = bool(result.unrecognized_parts)
     discussion_attempted = False
     student_tasks: list[IntentTask] = []
-    last_policy = snapshot.last_policy
+    last_policy = None if result.context_relation == "cancellation" else snapshot.last_policy
     for task in result.tasks:
-        if task.missing_fields or waiting_ids.intersection(task.depends_on):
+        if task.id in plan.waiting:
+            observations[task.id] = Observation("needs_info")
             waiting.append(task)
-            waiting_ids.add(task.id)
+            continue
+        if task.id in risk_results:
+            discussion_attempted = True
+            student_tasks.append(task)
+            if task.intent == "policy_lookup":
+                last_policy = task
+            risk = risk_results[task.id]
+            if risk is not None:
+                observations[task.id] = Observation(risk.status, risk.refs, risk.citations,
+                                                    unique=risk.unique, as_of=risk.as_of)
+                lines.append(risk.text)
+                protected_subjects.update(risk.refs)
+                subjects.update("student:" + student_id_from_ref(ref) for ref in risk.refs)
+                citations.extend(c for c in risk.citations if c not in citations)
+                outcomes.append(risk.status)
+                incomplete |= risk.status != "answered"
+            elif task.depends_on:
+                # The fused policy/risk service returned a single, same-subject result for both tasks.
+                observations[task.id] = observations[task.depends_on[0]]
             continue
         if task.intent in RECORD_TARGETS:
             batch = record_results.get(task.id)
+            observations[task.id] = Observation("answered", batch.subject_refs) if batch else Observation("unavailable")
             if batch is None:
                 label = "预警记录" if task.intent == "warning_lookup" else "待办事项"
                 lines.append(f"{label}暂时无法查询，请稍后重试。")
@@ -363,6 +561,7 @@ async def run_intent_turn(
                     subjects.update("student:" + student_id_from_ref(ref) for ref in batch.subject_refs)
             continue
         if execution := executed.get(task.id):
+            start = len(citations)
             discussion_attempted = True
             student_tasks.append(task)
             focus_job = ""
@@ -387,12 +586,27 @@ async def run_intent_turn(
                 )
                 facts = [line.partition(" · ")[-1] for line in text]
             lines.extend(text)
+            versions = {d.data_as_of if isinstance(d, AcademicOverview) else d.dataset_version
+                        for branch in execution.branches if isinstance((d := branch.data),
+                                                                       (AcademicOverview, CareerRecommendation))}
+            observations[task.id] = Observation(
+                outcome, visible_refs, citations[start:], next(iter(versions)) if len(versions) == 1 else None,
+                unique=len(execution.branches) == 1,
+                as_of=(str(data.as_of) if len(execution.branches) == 1
+                       and isinstance((data := execution.branches[0].data), CareerRecommendation) else None),
+            )
             protected_subjects.update(visible_refs)
             if visible_refs:
                 source = "鹏程" if execution.service == "career" else "学海"
                 evidence.append(Evidence(task.id, source, "\n\n".join(facts), choices, focus_job))
             outcomes.append(outcome)
             incomplete |= outcome != "answered"
+            continue
+        if harness and not harness.allow_demo:
+            observations[task.id] = Observation("no_evidence")
+            lines.append("当前没有可核验的业务资料。")
+            outcomes.append("no_evidence")
+            incomplete = True
             continue
         used_demo = True
         name = task.known_fields.get("student_name")
@@ -401,6 +615,8 @@ async def run_intent_turn(
             last_policy = task
         if not needs_student:
             resolved = demo_general_result(task, context)
+            observations[task.id] = Observation("answered" if resolved.complete else "partial",
+                                               resolved.protected_subject_refs, resolved.citations)
             lines.append(resolved.text)
             protected_subjects.update(resolved.protected_subject_refs)
             citations.extend(resolved.citations)
@@ -409,9 +625,12 @@ async def run_intent_turn(
         discussion_attempted = True
         student_tasks.append(task)
         matches = resolve_demo_students(task, context.counselor_id)
+        if context.principal:
+            matches = [s for s in matches if context.principal.allows_student(s.ref)]
         if not matches:
             lines.append("在当前可查范围内未找到匹配学生，请核对姓名。" if name else "当前讨论对象不可查询，请核对姓名。")
             incomplete = True
+        complete = True
         for student in matches:
             subjects.add(student.ref)
             protected_subjects.add(student.ref)
@@ -424,17 +643,23 @@ async def run_intent_turn(
             lines.append(resolved.text)
             protected_subjects.update(resolved.protected_subject_refs)
             incomplete |= not resolved.complete
+            complete &= resolved.complete
+        observations[task.id] = Observation(
+            "no_evidence" if not matches else "answered" if complete else "partial",
+            [s.ref for s in matches], unique=len(matches) == 1,
+        )
 
     had_results = bool(lines)
     follow_up = result.clarification
     service_only = bool(outcomes) and not used_demo and follow_up is None and not result.unrecognized_parts
-    if record_tasks and all(outcome == "unavailable" for outcome in outcomes):
+    if record_tasks and not used_demo and not follow_up and all(outcome == "unavailable" for outcome in outcomes):
         return PublishedTurn(status="unavailable")
     if service_only and all(outcome == "unavailable" for outcome in outcomes):
         services = {execution.service for execution in executed.values()}
         notice = (
             "career_unavailable" if services == {"career"}
-            else "academic_unavailable" if services == {"academic"} else None
+            else "academic_unavailable" if services == {"academic"}
+            else "student_services_unavailable" if services == {"academic", "career"} else None
         )
         return PublishedTurn(status="unavailable", approved_message=message.message, business_notice=notice)
     if report_stage:
@@ -444,7 +669,12 @@ async def run_intent_turn(
     if follow_up:
         lines.append(follow_up.question)
     if result.unrecognized_parts:
-        lines.append("部分请求暂未识别，请单独说明要查询的事项。")
+        lines.append({
+            "model_unavailable": "其余问题暂时无法识别，请稍后重试。",
+            "unsupported": "其余操作尚未接入，本轮未执行。",
+            "conflict": "其余问题的查询对象或条件还不明确，请单独说明要查谁、查什么。",
+            "invalid_candidate": "其余问题未能可靠识别，请单独说明要查询的事项。",
+        }.get(result.issue, "部分请求暂未识别，请单独说明要查询的事项。"))
     if not had_results:
         status = "needs_info"
     elif service_only and all(outcome == "no_evidence" for outcome in outcomes):
@@ -472,7 +702,7 @@ async def run_intent_turn(
         lines = ["暂时无法核实同一位学生的学业记录和岗位依据，未生成或发送草稿。"]
         citations = []
         status = "partial" if status != "no_evidence" else status
-    elif (not record_tasks and evidence and len(subjects) == 1 and not used_demo
+    elif (not record_tasks and not risk_results and evidence and len(subjects) == 1 and not used_demo
           and len(evidence) == len(executed) and all(item.choices for item in evidence)
           and len({item.source for item in evidence}) == len(evidence)):
         model_inputs = evidence
@@ -509,29 +739,17 @@ async def run_intent_turn(
         unique = len(subjects) == 1 and all(
             len(item.branches) == 1 and item.branches[0].data is not None for item in executed.values()
         )
+        unique &= all(r.unique for r in risk_results.values() if r is not None)
         subject_ref = next(iter(subjects)) if unique else None
-    if any("student_name" in task.missing_fields for task in waiting):
-        subject_ref = None
-    last_student_task = snapshot.last_student_task if subject_ref else None
-    if discussion_attempted:
-        last_student_task = student_tasks[0] if len(student_tasks) == 1 and subject_ref else None
-        if last_student_task:
-            last_student_task = last_student_task.model_copy(update={
-                "known_fields": {k: v for k, v in last_student_task.known_fields.items() if k != "student_name"},
-                "subject_ref": subject_ref,
-            })
+    manager = harness.memory if harness else MemoryManager()
     return PublishedTurn(
         status=status, approved_message=message.message,
         reply=ApprovedReply(message_id=context.request_id, text="\n\n".join(lines), citations=citations),
         protected_subject_refs=sorted(protected_subjects),
         missing_fields=follow_up.missing_fields if status == "needs_info" and follow_up else [],
-        session_update=SessionState(
-            subject_ref=subject_ref,
-            intent_snapshot=IntentSnapshot(
-                subject_ref=subject_ref, pending_tasks=waiting,
-                pending_choice=follow_up.choice if follow_up else None, last_policy=last_policy,
-                last_student_task=last_student_task,
-            ),
+        session_update=manager.task_update(
+            snapshot, subject_ref=subject_ref, student_tasks=student_tasks, waiting=waiting,
+            choice=follow_up.choice if follow_up else None, last_policy=last_policy,
         ),
     )
 
@@ -550,6 +768,8 @@ async def rewrite_career(
     if report_step:
         report_step("dispatch", "done")
     execution, = await execute_service(harness, [task], context, report_step)
+    if execution.resolution == "ambiguous":
+        return ["当前有同名学生，请先按学号确认学生。"], "no_evidence", [], ()
     if execution.resolution == "no_evidence":
         return PublishedTurn(status="denied")
     if len(execution.branches) != 1 or execution.branches[0].status == "unavailable":

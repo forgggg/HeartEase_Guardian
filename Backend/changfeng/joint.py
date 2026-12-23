@@ -8,7 +8,7 @@ from .career import (
     MISSING_LABELS, CareerRecommendation, JobMatch, confirmed_skills, describe_case, describe_job,
 )
 from .harness import AcademicOverview
-from .models import Citation
+from ..common.models import Citation
 from .reply_model import Evidence
 
 
