@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = (
     "Backend/pc/sql/001_schema.sql",
-    "Backend/pc/sql/002_recruitment.sql",
+    "Backend/pc/sql/optional/002_recruitment.sql",
     "docs/database/003_academic.sql",
     "docs/database/004_guardian.sql",
     "docs/database/006_session_memory.sql",

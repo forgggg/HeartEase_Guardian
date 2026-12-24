@@ -1,4 +1,4 @@
--- 在独立的验证库中执行，前六项列出异常记录，后三项用于查看覆盖人数与授权范围。
+-- 在独立的验证库中执行，前六项列出异常记录，后两项用于查看覆盖人数与授权范围。
 -- Q1 学期学分对账，缺少进度时保留差异，不填 0。
 SELECT f.student_id,f.term,f.earned_credits,p.earned_credits
 FROM academic_term_fact f
@@ -28,9 +28,10 @@ WHERE EXISTS (
 )
    OR DATE(e.submitted_at)>p.data_as_of OR DATE(c.submitted_at)>p.data_as_of;
 
--- Q4 已启用版本缺少任何可引用条款。
-SELECT v.version_id FROM knowledge_document_version v
-WHERE v.status='active' AND NOT EXISTS (SELECT 1 FROM knowledge_clause c WHERE c.version_id=v.version_id);
+-- Q4 已保存的引用必须有来源类型和可回查的标识。版本有效性及可见范围由知识库核验。
+SELECT request_id,task_id,seq FROM chat_evidence
+WHERE CHAR_LENGTH(TRIM(source_type))=0 OR CHAR_LENGTH(TRIM(source_ref))=0
+   OR (evidence_id IS NOT NULL AND CHAR_LENGTH(TRIM(evidence_id))=0);
 
 -- Q5 核对课程号和规范课名是否一一对应。
 SELECT course_id AS conflicting_key,'course_id' AS key_type
@@ -66,14 +67,3 @@ WITH permitted AS (
 SELECT u.actor_id,COUNT(DISTINCT f.student_id) AS permitted_students
 FROM permitted u JOIN academic_term_fact f USING(student_id)
 GROUP BY u.actor_id;
-
--- Q9 验证库按基准日核验文档范围。两人各能读两份公开版本及一份自己的资料。
--- 此处只检验可见性。问具体制度还必须过滤主题、专业、年级与其他适用条件。
-SELECT a.actor_id,COUNT(DISTINCT v.version_id) AS visible_versions
-FROM app_actor a JOIN knowledge_document d
- ON d.enabled=1 AND (d.visibility='school_shared' OR d.owner_id=a.actor_id)
-JOIN knowledge_document_version v ON v.document_id=d.document_id
-WHERE a.enabled=1 AND a.actor_id IN ('teacher_003','teacher_004') AND v.status='active'
-  AND v.published_on<='2026-05-01' AND v.effective_on<='2026-05-01'
-  AND (v.expires_on IS NULL OR v.expires_on>='2026-05-01')
-GROUP BY a.actor_id;

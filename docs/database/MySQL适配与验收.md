@@ -24,9 +24,9 @@ python scripts/test_application_db.py
 
 ### 需要保留测试会话时
 
-1. 由运维创建**全新、独立**的 `changfeng_test`。先核实当前实例和 `SELECT DATABASE()`。仅在这个库按顺序执行以下脚本，使用遇错即停的客户端。旧脚本没有库名保护，禁止在来源库执行。已有 001 至 004、006 的空应用测试库可在备份后只装 008。MySQL DDL 不保证整套脚本一次回滚，失败后核对实际状态再恢复。
-   - [001](../../Backend/pc/sql/001_schema.sql) 和 [002](../../Backend/pc/sql/002_recruitment.sql)
-   - [003](003_academic.sql)、[004](004_guardian.sql)、[006](006_session_memory.sql)、[008](008_application.sql)
+1. 由运维创建**全新、独立**的 `changfeng_test`。先核实当前实例和 `SELECT DATABASE()`。仅在这个库按顺序执行以下脚本，使用遇错即停的客户端。旧脚本没有库名保护，禁止在来源库执行。已按当前版本执行 001、003、004、006 的空应用测试库可在备份后只装 008。MySQL DDL 不保证整套脚本一次回滚，失败后核对实际状态再恢复。
+   - 依次执行 [001](../../Backend/pc/sql/001_schema.sql)、[003](003_academic.sql)、[004](004_guardian.sql)、[006](006_session_memory.sql)、[008](008_application.sql)。
+   - 仅兼容旧版 MySQL 招聘查询时，在 001 后加装[可选的 002](../../Backend/pc/sql/optional/002_recruitment.sql)。上面的隔离回归脚本包含这个兼容步骤。
 2. 复制 [changfeng.example.ini](../../config/changfeng.example.ini) 到 `config/changfeng.local.ini`，已有文件请保留。权限设为 600。填写独立应用库地址、用户名、密码和可信 CA。TCP 强制 TLS 并验证主机名。仅本机虚构测试库允许使用 `localhost` 和绝对路径 `unix-socket`。来源仍用 `config/database.local.ini`，两份配置不能互换。
 3. 在空测试库执行一次 seed。它写入 4 个虚构学生、2 个辅导员和独立授予的范围，批次有效 24 小时。已有账号或批次时拒绝覆盖。运行身份无需 DDL 权限。
 
@@ -101,6 +101,8 @@ python scripts/application_db.py approve --managed --manifest config/assignment.
 - 退回开发环境时恢复 `CHANGFENG_DATA_SOURCE=mock` 和原配置。两套会话相互隔离。已有正式写入时先暂停服务、备份对账、恢复到独立验证实例并核实后再切换，不以旧 SQLite 覆盖正式数据。
 
 ## 验证记录
+
+以下记录对应精简前的 65 张表。当前版本的基础表、扩展表与可选招聘表数量见[建库说明](README.md#2-如何建库)。
 
 本次在 MySQL 9.7.0 隔离实例和 Python 3.12 下验证。检查范围含建表、重复批次、异常隔离、回滚、同名、跨人拒绝、调班、过期、撤权、五个并发请求、历史级联清理、回执和学期缺项。临时 HTTP 服务验证了登录、SSE、重启后回顾和幂等重放。虚构库备份恢复到另一空库后 65 张基础表校验值一致。另用 76,960 条虚构学籍验证整批导入，26,359 条通过，50,601 条因未确认在校而隔离，400 人授权名单分 4 批读取。这些数字是测试输入和结果。
 

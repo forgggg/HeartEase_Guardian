@@ -1,4 +1,4 @@
--- 模块 1.2 招聘企业、岗位及匹配条件
+-- 仅供 RECRUITMENT_BACKEND=mysql 的旧招聘数据源。知识库方案无需执行。
 CREATE TABLE IF NOT EXISTS recruitment_company (
   company_id           VARCHAR(64) COLLATE utf8mb4_bin NOT NULL,
   name                 VARCHAR(255) NOT NULL,

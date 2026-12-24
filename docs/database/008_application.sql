@@ -1,4 +1,4 @@
--- 只在独立的长风应用库安装，前置 001/002/003/004/006。应用启动不执行 DDL。
+-- 只在独立的长风应用库安装，前置 001/003/004/006。应用启动不执行 DDL。
 -- 预检查在非目标库中报错。部署工具必须遇错即停。
 SET @cf_guard = IF(DATABASE() IN ('changfeng','changfeng_test') AND
     CAST(DATABASE() AS BINARY) IN ('changfeng','changfeng_test'), 'SELECT 1', 'INVALID DATABASE');

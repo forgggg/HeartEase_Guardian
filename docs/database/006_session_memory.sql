@@ -1,4 +1,4 @@
--- 仅用于已执行 001 至 004 的应用测试库。禁止在校方源库执行。
+-- 仅用于已执行 001、003、004 的应用测试库。禁止在校方源库执行。
 -- 保留原 chat_task 的调用记录。只有通过审核、建立索引的任务使用新增列。
 SET NAMES utf8mb4;
 ALTER TABLE chat_turn ADD UNIQUE KEY uq_memory_turn (session_id, request_id);

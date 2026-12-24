@@ -1,4 +1,4 @@
--- 西理长风 V1 扩展。须先在同一应用库执行鹏程的 001_schema.sql、002_recruitment.sql 和 003_academic.sql。
+-- 西理长风 V1 扩展。先执行 003_academic.sql。制度与招聘资料由外部知识库维护。
 -- 不创建账号，不选库，不改变已有表。时间按北京时间写入。
 SET NAMES utf8mb4;
 SET time_zone = '+08:00';
@@ -33,59 +33,7 @@ CREATE TABLE academic_cumulative_summary (
     FOREIGN KEY (student_id) REFERENCES school_student(student_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='每名学生按摘要类别和统计截止日保留累计值';
 
--- 问典。可见性归属逻辑文档，标题与适用范围属于版本。
-CREATE TABLE knowledge_document (
-    document_id VARCHAR(96) PRIMARY KEY, visibility ENUM('school_shared','owner_private') NOT NULL,
-    owner_id VARCHAR(64), enabled BOOLEAN NOT NULL DEFAULT TRUE,
-    KEY ix_doc_owner (visibility,owner_id,enabled),
-    FOREIGN KEY (owner_id) REFERENCES app_actor(actor_id),
-    CHECK ((visibility='owner_private' AND owner_id IS NOT NULL) OR
-           (visibility='school_shared' AND owner_id IS NULL))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='逻辑制度或个人资料，标题相同不合并';
-
-CREATE TABLE knowledge_document_version (
-    version_id VARCHAR(96) PRIMARY KEY, document_id VARCHAR(96) NOT NULL,
-    title VARCHAR(255) NOT NULL, topic VARCHAR(80) NOT NULL,
-    status ENUM('draft','active','inactive','retired') NOT NULL,
-    published_on DATE, effective_on DATE, expires_on DATE COMMENT '含截止日',
-    major_id VARCHAR(64), cohort SMALLINT UNSIGNED, program_type VARCHAR(48),
-    college_id VARCHAR(64), award_year SMALLINT UNSIGNED, award_type VARCHAR(80),
-    other_conditions JSON, source_path VARCHAR(512) NOT NULL,
-    KEY ix_doc_version (document_id,status),
-    KEY ix_doc_match (topic,status,major_id,cohort,program_type,effective_on),
-    FOREIGN KEY (document_id) REFERENCES knowledge_document(document_id),
-    CHECK (effective_on IS NULL OR expires_on IS NULL OR effective_on<=expires_on),
-    CHECK (status<>'active' OR (published_on IS NOT NULL AND effective_on IS NOT NULL))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='版本与适用条件，不同入学年级可同时有效';
-
-CREATE TABLE knowledge_clause (
-    evidence_id VARCHAR(120) PRIMARY KEY, version_id VARCHAR(96) NOT NULL,
-    locator VARCHAR(191) NOT NULL, quote_text TEXT NOT NULL, source_ref VARCHAR(512) NOT NULL,
-    page_no INT UNSIGNED, UNIQUE KEY uq_clause_ref (version_id,source_ref),
-    FOREIGN KEY (version_id) REFERENCES knowledge_document_version(version_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='制度原文及可复核的条款位置';
-
-CREATE TABLE knowledge_relation (
-    evidence_id VARCHAR(120) NOT NULL, relation_type VARCHAR(48) NOT NULL,
-    related_evidence_id VARCHAR(120) NOT NULL,
-    PRIMARY KEY (evidence_id,relation_type,related_evidence_id),
-    FOREIGN KEY (evidence_id) REFERENCES knowledge_clause(evidence_id),
-    FOREIGN KEY (related_evidence_id) REFERENCES knowledge_clause(evidence_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='条款引用、修订或冲突关系，读取时双端复核';
-
-CREATE TABLE program_requirement (
-    evidence_id VARCHAR(120) NOT NULL,
-    metric_code VARCHAR(64) NOT NULL COMMENT 'total_credits、required_credits、practice_credits、thesis 等',
-    comparator ENUM('>=','=','passed') NOT NULL, threshold_value DECIMAL(8,2),
-    verified_by VARCHAR(64) NOT NULL, verified_at DATETIME(3) NOT NULL,
-    PRIMARY KEY (evidence_id,metric_code),
-    FOREIGN KEY (evidence_id) REFERENCES knowledge_clause(evidence_id),
-    FOREIGN KEY (verified_by) REFERENCES app_actor(actor_id),
-    CHECK ((comparator='passed' AND threshold_value IS NULL) OR
-           (comparator<>'passed' AND threshold_value IS NOT NULL))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='人工核验后的培养指标，按条款追溯';
-
--- 鹏程。复用已有简历与招聘十表。求职时画像、真实去向与匿名案例分开。
+-- 鹏程。求职画像、毕业去向和匿名案例留在业务库，外部企业编号仅用于引用。
 CREATE TABLE taxonomy_entry (
     taxonomy_version VARCHAR(32) NOT NULL, category VARCHAR(48) NOT NULL,
     code VARCHAR(64) NOT NULL, display_name VARCHAR(128) NOT NULL, aliases JSON NOT NULL,
@@ -125,11 +73,10 @@ CREATE TABLE student_experience_set (
 CREATE TABLE student_experience (
     set_id BIGINT UNSIGNED NOT NULL, kind ENUM('project','internship') NOT NULL,
     seq SMALLINT UNSIGNED NOT NULL, title VARCHAR(191) NOT NULL, organization VARCHAR(191),
-    company_id VARCHAR(64), start_month CHAR(7), end_month CHAR(7),
+    company_id VARCHAR(64) COMMENT '知识库企业标识，可空', start_month CHAR(7), end_month CHAR(7),
     tags JSON, skill_ids JSON, bullets JSON COMMENT '按顺序保存 text 及 source',
     PRIMARY KEY (set_id,kind,seq),
     FOREIGN KEY (set_id) REFERENCES student_experience_set(set_id),
-    FOREIGN KEY (company_id) REFERENCES recruitment_company(company_id),
     CHECK (end_month IS NULL OR start_month IS NULL OR end_month>=start_month)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='项目与实习明细，月份保留到月';
 
@@ -168,13 +115,12 @@ CREATE TABLE alumni_case (
     major_id VARCHAR(64), degree_id VARCHAR(32), profile_as_of DATE NOT NULL, gpa DECIMAL(6,3),
     skill_ids JSON, certificate_ids JSON, project_tags JSON, internship_tags JSON,
     outcome_type ENUM('employment','internship','further_study') NOT NULL,
-    role_id VARCHAR(64), job_title VARCHAR(191), company_id VARCHAR(64),
+    role_id VARCHAR(64), job_title VARCHAR(191), company_id VARCHAR(64) COMMENT '知识库企业标识，可空',
     organization VARCHAR(191), city_id VARCHAR(64), observed_on DATE NOT NULL,
     study_degree_id VARCHAR(32), study_field VARCHAR(128),
     source_kind VARCHAR(32) NOT NULL, source_record_id VARCHAR(128) NOT NULL,
     KEY ix_case_match (major_id,graduation_year,observed_on),
     KEY ix_case_role (role_id,graduation_year),
-    FOREIGN KEY (company_id) REFERENCES recruitment_company(company_id),
     CHECK (observed_on>=profile_as_of)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='脱敏历史案例，申请时信息与后来观察的去向分列，不回链学号';
 
@@ -206,10 +152,10 @@ CREATE TABLE employment_progress_event (
 CREATE TABLE career_match_run (
     request_id VARCHAR(64) NOT NULL, profile_id BIGINT UNSIGNED NOT NULL,
     rule_version VARCHAR(64) NOT NULL,
-    as_of_date DATE NOT NULL, result_refs JSON NOT NULL COMMENT '岗位和案例标识、证据快照、分项与待确认原因',
+    as_of_date DATE NOT NULL, result_refs JSON NOT NULL COMMENT '知识库岗位标识与版本、案例编号、匹配依据及待确认项',
     PRIMARY KEY (request_id,profile_id),
     FOREIGN KEY (profile_id) REFERENCES student_profile_snapshot(profile_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='每次推荐按画像留存决策依据，岗位现表更新后不反推旧值';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='每次推荐按画像留存判断依据与岗位版本';
 
 -- 学海问题信号、烽火预警、心港关怀与待办
 CREATE TABLE rule_set_version (
@@ -328,12 +274,12 @@ CREATE TABLE chat_task (
 
 CREATE TABLE chat_evidence (
     request_id VARCHAR(64) NOT NULL, task_id VARCHAR(96) NOT NULL, seq SMALLINT UNSIGNED NOT NULL,
-    source_type VARCHAR(48) NOT NULL, source_ref VARCHAR(512) NOT NULL,
-    evidence_id VARCHAR(120), locator VARCHAR(191),
+    source_type VARCHAR(48) NOT NULL,
+    source_ref VARCHAR(512) NOT NULL COMMENT '业务记录引用或含资源编号及版本的知识库引用',
+    evidence_id VARCHAR(120) COMMENT '知识库证据标识，可空', locator VARCHAR(191),
     PRIMARY KEY (request_id,task_id,seq),
-    FOREIGN KEY (request_id,task_id) REFERENCES chat_task(request_id,task_id),
-    FOREIGN KEY (evidence_id) REFERENCES knowledge_clause(evidence_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='问答引用的业务记录或制度条款，展示时重新校验';
+    FOREIGN KEY (request_id,task_id) REFERENCES chat_task(request_id,task_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='问答引用的业务记录或知识库证据，展示时重新校验';
 
 CREATE TABLE metric_snapshot (
     metric_code VARCHAR(64) NOT NULL, definition_version VARCHAR(64) NOT NULL,

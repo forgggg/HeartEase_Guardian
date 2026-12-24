@@ -1,4 +1,4 @@
-"""初始化数据库：建库 + 按序执行 sql/*.sql（幂等）。
+"""初始化鹏程数据库。仅在 MySQL 招聘模式下附加旧版招聘表。
 
 用法：.venv/bin/python scripts/init_db.py
 """
@@ -30,13 +30,22 @@ def split_statements(sql: str) -> list[str]:
     return statements
 
 
+def schema_files(recruitment_backend: str) -> list[Path]:
+    files = sorted(SQL_DIR.glob("*.sql"))
+    if recruitment_backend == "mysql":
+        files.append(SQL_DIR / "optional" / "002_recruitment.sql")
+    return files
+
+
 def main() -> None:
-    url = make_url(settings().database_url)
+    config = settings()
+    url = make_url(config.database_url)
     database = url.database
     if not database:
         raise SystemExit("DATABASE_URL 缺少数据库名")
 
-    server = create_engine(url.set(database=None), connect_args={"connect_timeout": 5})
+    # URL.set 会忽略 None。建库时先连接服务器，避免要求目标库已经存在。
+    server = create_engine(url.set(database=""), connect_args={"connect_timeout": 5})
     with server.begin() as conn:
         conn.execute(
             text(
@@ -53,7 +62,7 @@ def main() -> None:
         },
     )
     applied = 0
-    for file in sorted(SQL_DIR.glob("*.sql")):
+    for file in schema_files(config.recruitment_backend):
         for statement in split_statements(re.sub(r"/\*.*?\*/", "", file.read_text(encoding="utf-8"), flags=re.S)):
             with engine.begin() as conn:
                 conn.execute(text(statement))
