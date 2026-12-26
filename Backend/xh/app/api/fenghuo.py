@@ -136,7 +136,9 @@ def review_warning(
             raise AppError(403, "ACCESS_DENIED", "当前账号无复核权限")
         return academic_source(current).is_authorized(reviewer.actor, sid)
 
-    return WarningStore(current.var_dir).review(record_id, review, reviewer, still_authorized)
+    from app.api.casework import on_review
+    record = WarningStore(current.var_dir).review(record_id, review, reviewer, still_authorized)
+    return on_review(current, record)
 
 
 @router.get("/audit")
