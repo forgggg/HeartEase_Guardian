@@ -1,6 +1,17 @@
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, BeforeValidator, Field, model_validator
+
+
+def canonical_term(value):
+    if not isinstance(value, str):
+        raise ValueError("请提供学期代码")
+    year, _, season = value.strip().lower().partition("-")
+    season = {"1": "spring", "2": "autumn"}.get(season, season)
+    return f"{year}-{season}"
+
+
+AcademicTerm = Annotated[str, Field(pattern=r"^[0-9]{4}-(spring|autumn)$"), BeforeValidator(canonical_term)]
 
 
 class StudentScope(BaseModel):
@@ -24,7 +35,7 @@ class AcademicAnalyzeRequest(BaseModel):
     request_id: str = Field(min_length=1, max_length=100)
     counselor_id: str = Field(min_length=1, max_length=100)
     student_scope: StudentScope
-    term: str = Field(pattern=r"^\d{4}-(spring|autumn)$")
+    term: AcademicTerm
     task_type: Literal["academic_risk_analysis"]
     requirement: str = Field(min_length=1, max_length=1000)
     focus: list[Literal["grades", "attendance", "credits"]] = Field(min_length=1)

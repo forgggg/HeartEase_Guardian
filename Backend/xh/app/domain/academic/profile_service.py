@@ -3,6 +3,7 @@ from __future__ import annotations
 from app.agents.profile import AcademicProfileAgent
 from app.data.source import AcademicDataSource
 from app.errors import AppError
+from app.domain.academic.indicators import require_quality
 from app.schemas.agent_outputs import AcademicProfile
 from app.storage.profile_store import JsonAcademicProfileStore
 
@@ -44,4 +45,5 @@ class AcademicProfileService:
             raise AppError(404, "STUDENT_NOT_FOUND", "未找到学生")
         if facts.current_courses is None and facts.attendance is None and facts.credits is None:
             raise AppError(503, "ACADEMIC_DATA_UNAVAILABLE", "关键学业数据全部不可用")
+        require_quality(facts, student_id, facts.term)
         return self.store.save(self.agent.build_profile(facts))

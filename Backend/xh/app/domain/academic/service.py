@@ -9,6 +9,8 @@ from app.audit import record_audit
 from app.config import Settings
 from app.data.source import AcademicDataSource
 from app.domain.academic.findings import ConfigurableAcademicSignalEngine
+from app.domain.academic.indicators import require_quality
+from app.data.terms import normalize_term
 from app.errors import AppError
 from app.integrations.fenghuo import FenghuoAdapter
 from app.integrations.wendian import WendianAdapter
@@ -65,7 +67,7 @@ class AcademicService:
         if previous:
             if (
                 previous.student.student_id != student_id
-                or previous.data_snapshot.term != plan.term
+                or normalize_term(previous.data_snapshot.term) != normalize_term(plan.term)
             ):
                 raise AppError(
                     409,
@@ -80,6 +82,7 @@ class AcademicService:
         if facts.current_courses is None and facts.attendance is None and facts.credits is None:
             raise AppError(503, "ACADEMIC_DATA_UNAVAILABLE", "关键学业数据全部不可用")
 
+        require_quality(facts, student_id, plan.term)
         profile = self.profile_agent.build_profile(facts)
         indicators = profile.indicators
         findings = self.signal_engine.evaluate(indicators)

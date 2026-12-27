@@ -1,6 +1,9 @@
 from __future__ import annotations
+import math
 
 from app.data.source import AcademicFacts
+from app.data.terms import normalize_term
+from app.errors import AppError
 from app.schemas.responses import IndicatorSet
 
 
@@ -18,9 +21,43 @@ def repeated_courses(courses: list[dict]) -> bool:
 
 
 def course_average(courses: list[dict] | None) -> float | None:
-    if not courses or any(course.get("score") is None for course in courses):
+    if not courses or repeated_courses(courses) or any(
+        type(c.get("score")) not in (int, float) or not 0 <= c["score"] <= 100 for c in courses
+    ):
         return None
     return round(sum(float(course["score"]) for course in courses) / len(courses), 2)
+
+
+def quality_issues(facts: AcademicFacts) -> list[str]:
+    issues = []
+    if sum(normalize_term(h.term) == normalize_term(facts.term) for h in facts.history) > 1:
+        issues.append("ambiguous_term")
+    courses = facts.current_courses or []
+    if repeated_courses(courses):
+        issues.append("duplicate_course")
+    if any(c.get("score") is not None and (
+            type(c["score"]) not in (int, float) or not 0 <= c["score"] <= 100) for c in courses):
+        issues.append("invalid_score")
+    if any(c.get("passed") is not None and type(c["passed"]) is not bool for c in courses):
+        issues.append("invalid_passed")
+    for row in facts.attendance or []:
+        for key in ("absence_count", "late_count", "leave_count"):
+            if row.get(key) is not None and (type(row[key]) is not int or row[key] < 0):
+                issues.append("invalid_" + key)
+    for value in [*(c.get("credits") for c in courses),
+                  *((facts.credits or {}).get(k) for k in ("earned_credits", "expected_credits", "required_credits")),
+                  (facts.academic_summary or {}).get("gpa")]:
+        if value is not None and (type(value) not in (float, int) or not math.isfinite(value) or value < 0):
+            issues.append("invalid_credit_or_gpa")
+    return sorted(set(issues))
+
+
+def require_quality(facts, student_id, term):
+    issues = quality_issues(facts)
+    if facts.student.get("student_id") != student_id or normalize_term(facts.term) != normalize_term(term):
+        issues.append("identity_or_term_mismatch")
+    if issues:
+        raise AppError(422, "INVALID_ACADEMIC_FACTS", "资料存在冲突，暂不研判", {"fields": issues})
 
 
 def attendance_total(rows: list[dict] | None, field: str) -> int | None:

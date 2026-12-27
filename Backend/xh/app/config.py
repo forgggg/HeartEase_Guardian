@@ -6,6 +6,7 @@ from pydantic import Field, SecretStr
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from app.schemas.requests import AcademicTerm
 
 XH_DIR = Path(__file__).resolve().parent.parent
 REPO_DIR = XH_DIR.parent.parent
@@ -18,8 +19,8 @@ class Settings(BaseSettings):
     academic_excel_dir: Path = REPO_DIR / "data" / "academic"
     academic_data_mode: Literal["auto", "mock"] = "auto"
     academic_harness_token: SecretStr = SecretStr("")
-    academic_current_term: str | None = Field(default=None, pattern=r"^\d{4}-(spring|autumn)$")
-    academic_previous_term: str | None = Field(default=None, pattern=r"^\d{4}-(spring|autumn)$")
+    academic_current_term: AcademicTerm | None = None
+    academic_previous_term: AcademicTerm | None = None
     mock_identity_file: Path = REPO_DIR / "data" / "mock" / "identity.json"
     var_dir: Path = XH_DIR / "var"
     academic_rules_file: Path = XH_DIR / "app" / "domain" / "academic" / "rules" / "academic_rules.json"

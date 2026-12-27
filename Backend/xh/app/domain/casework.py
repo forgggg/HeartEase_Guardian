@@ -4,6 +4,7 @@ from pathlib import Path
 from threading import RLock
 from typing import Protocol
 from uuid import uuid4
+from app.data.terms import normalize_term
 
 from app.errors import AppError
 from app.schemas.casework import Action, Followup, Review, Verdict, WorkTask
@@ -32,30 +33,60 @@ class CasePort(Protocol):
     def tasks(self) -> list[WorkTask]: ...
     def history(self, task_id: str) -> list[Followup]: ...
     def apply(self, task_id: str, actor: str, action: Action) -> WorkTask: ...
+    def reassessment(self, record_id: str) -> str | None: ...
+    def transitions(self, task_id: str) -> list[dict]: ...
 
 
 class MemoryCases:
     def __init__(self):
         self.lock = RLock()
         self._events = {}
+        self._latest = {}
         self._by_request = {}
         self._reviews = {}
         self._tasks = {}
         self._history = {}
+        self._transitions = {}
         self._sequence = 0
 
     def receive(self, verdict):
-        key = (verdict.request_id, verdict.student_id, verdict.warning_type)
+        key = (verdict.checked_by, verdict.request_id, verdict.student_id, verdict.warning_type)
+        scope = (verdict.checked_by, verdict.student_id, normalize_term(verdict.term),
+                 verdict.warning_type, verdict.ruleset_id)
+        def identity(v):
+            facts = sorted((f.rule_id, f.rule_version, f.field_code, f.comparator, f.threshold_value,
+                            f.actual_value, f.decision, tuple(sorted(f.evidence_refs))) for f in v.facts)
+            return v.ruleset_version, v.status, v.warning_level, facts
         with self.lock:
             if key in self._by_request:
-                rid = self._by_request[key]
-                if self._events[rid][0] != verdict:
+                rid, original = self._by_request[key]
+                if original != verdict:
                     conflict()
                 return rid
+            last = self._latest.get(scope)
+            if last and identity(self._events[last][0]) == identity(verdict):
+                self._by_request[key] = (last, verdict)
+                return last
             rid = uuid4().hex
             self._events[rid] = (verdict, now())
-            self._by_request[key] = rid
+            self._by_request[key] = (rid, verdict)
+            self._latest[scope] = rid
             return rid
+
+    def reassessment(self, record_id):
+        with self.lock:
+            if record_id not in self._events:
+                return None
+            old = self._events[record_id][0]
+            latest = self._latest[(old.checked_by, old.student_id, normalize_term(old.term),
+                                   old.warning_type, old.ruleset_id)]
+            result = self._events[latest][0]
+            if result.status != "miss" or result.ruleset_version != old.ruleset_version:
+                return None
+            def rule(f):
+                return f.rule_id, f.rule_version, f.field_code, f.comparator, f.threshold_value
+            cleared = {rule(f) for f in result.facts if f.decision == "miss" and f.evidence_refs}
+            return latest if all(rule(f) in cleared for f in old.facts if f.decision == "hit") else None
 
     def decisions(self):
         with self.lock:
@@ -105,9 +136,11 @@ class MemoryCases:
                 change.update(assignee_id=action.assignee_id, status="pending")
             elif code == "schedule":
                 change.update(due_at=action.due_at)
-            elif code in ("complete", "cancel"):
-                change.update(status="done" if code == "complete" else "cancelled",
-                              completed_at=stamp if code == "complete" else None)
+            elif code in ("complete", "cancel", "release"):
+                if code == "release" and task_id in self._events and self.reassessment(task_id) != action.evidence_ref:
+                    conflict()
+                change.update(status="cancelled" if code == "cancel" else "done",
+                              completed_at=None if code == "cancel" else stamp)
             else:
                 if code == "claim" and t.status != "pending":
                     conflict()
@@ -116,10 +149,18 @@ class MemoryCases:
             self._sequence += 1
             self._history[task_id].append(Followup(
                 followup_id=self._sequence, task_id=task_id, actor_id=actor, occurred_at=stamp,
-                action_code=code, next_due_at=action.next_due_at, outcome_code=action.outcome_code,
+                action_code=code, next_due_at=action.due_at if code == "schedule" else action.next_due_at,
+                outcome_code=action.outcome_code,
                 evidence_ref=action.evidence_ref))
             self._tasks[task_id] = updated
+            self._transitions[self._sequence] = dict(previous_status=t.status, status=updated.status,
+                previous_assignee=t.assignee_id, assignee_id=updated.assignee_id,
+                previous_due_at=t.due_at, due_at=updated.due_at, revision=updated.revision)
             return updated
+
+    def transitions(self, task_id):
+        with self.lock:
+            return [dict(**h.model_dump(), **self._transitions[h.followup_id]) for h in self._history[task_id]]
 
 
 _ports: dict[Path, CasePort] = {}

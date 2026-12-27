@@ -1,5 +1,7 @@
 """V1 transport contracts. No persistence or database dependencies."""
 from datetime import datetime
+import operator
+from app.schemas.requests import AcademicTerm
 from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, FiniteFloat, model_validator
@@ -18,17 +20,26 @@ class DecisionFact(Contract):
     rule_id: Id
     rule_version: Id = Field(max_length=64)
     field_code: Id = Field(max_length=80)
-    comparator: str = Field(min_length=1, max_length=8)
-    threshold_value: FiniteFloat
-    actual_value: FiniteFloat | None = None
+    comparator: Literal[">=", ">", "==", "<", "<="]
+    threshold_value: FiniteFloat = Field(strict=True)
+    actual_value: FiniteFloat | None = Field(default=None, strict=True)
     decision: Literal["hit", "miss", "insufficient_data"]
     evidence_refs: tuple[Annotated[str, Field(min_length=1, max_length=255)], ...] = Field(default=(), max_length=32)
+
+    @model_validator(mode="after")
+    def verify_comparison(self):
+        if self.decision == "insufficient_data":
+            return self
+        compare = {">=": operator.ge, ">": operator.gt, "==": operator.eq, "<": operator.lt, "<=": operator.le}
+        if self.actual_value is None or compare[self.comparator](self.actual_value, self.threshold_value) != (self.decision == "hit"):
+            raise ValueError("判定结果与指标、阈值不一致")
+        return self
 
 
 class Verdict(Contract):
     request_id: Id = Field(max_length=64)
     student_id: Id = Field(max_length=32)
-    term: Id = Field(max_length=32)
+    term: AcademicTerm
     warning_type: Literal["academic_risk", "employment_risk"]
     checked_by: Source
     warning_level: Literal["none", "low", "medium", "high", "critical", "unknown"]
@@ -49,7 +60,7 @@ class Verdict(Contract):
         if len({f.rule_id for f in self.facts}) != len(self.facts):
             raise ValueError("重复规则")
         hits = [f for f in self.facts if f.decision == "hit"]
-        if self.status == "miss" and any(f.decision != "miss" for f in self.facts):
+        if self.status == "miss" and (not self.facts or any(f.decision != "miss" for f in self.facts)):
             raise ValueError("未命中结果中存在未确认的条件")
         if self.status == "hit":
             if self.warning_level in ("none", "unknown") or not hits or any(
@@ -85,8 +96,8 @@ class WorkTask(Contract):
 
 
 class Action(Contract):
-    revision: int = Field(ge=1)
-    action_code: Literal["claim", "assign", "schedule", "talk", "follow_up", "complete", "cancel"]
+    revision: int = Field(ge=1, strict=True)
+    action_code: Literal["claim", "assign", "schedule", "talk", "follow_up", "complete", "cancel", "release"]
     assignee_id: Id | None = Field(default=None, max_length=64)
     due_at: AwareDatetime | None = None
     next_due_at: AwareDatetime | None = None
@@ -95,6 +106,11 @@ class Action(Contract):
 
     @model_validator(mode="after")
     def appropriate_fields(self):
+        if self.action_code == "release" and not self.evidence_ref:
+            raise ValueError("解除前请提供复评依据")
+        for date in (self.due_at, self.next_due_at):
+            if date and not 1900 <= date.year <= 9998:
+                raise ValueError("期限超出支持范围")
         if (self.action_code == "assign") != (self.assignee_id is not None):
             raise ValueError("分派时指定负责人")
         if (self.action_code == "schedule") != ("due_at" in self.model_fields_set):

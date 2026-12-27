@@ -15,6 +15,7 @@ from app.config import Settings, settings
 from app.data.dependencies import academic_source
 from app.data.source import AcademicFacts
 from app.domain.academic.indicators import attendance_total, calculate_indicators
+from app.domain.academic.indicators import require_quality, quality_issues
 from app.domain.fenghuo import RuleSet, evaluate_rules, recent_terms, term_alias
 from app.domain.fenghuo_policy import VERSION
 from app.errors import AppError
@@ -195,6 +196,8 @@ def _projection(facts: AcademicFacts, purpose: str, term: str | None, rules: Rul
         return result  # Never substitute the latest grade report for an unspecified school calendar.
     result["term"] = facts.term
     if rules and has_term_data(facts):
+        if set(quality_issues(facts)) - {"ambiguous_term", "duplicate_course", "invalid_passed"}:
+            return result
         history = recent_terms(facts)
         metrics = calculate_indicators(facts).model_dump()
         if facts.current_courses and not history:
@@ -306,6 +309,7 @@ def overview(body: OverviewRequest, current: Annotated[Settings, Depends(setting
     if not has_term_data(facts) and not facts.academic_summary:
         raise AppError(404, "NO_ACADEMIC_DATA", "学生暂无可核验的学业数据")
 
+    require_quality(facts, body.student_id, facts.term)
     profile = RuleBasedProfileAgent(current.profile_decay_factor, current.profile_max_history_terms).build_profile(facts)
     unknown_courses = not facts.current_courses or any(course.passed is None for course in profile.course_facts)
     failed_courses = [course.course_name for course in profile.course_facts if course.passed is False]

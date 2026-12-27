@@ -76,11 +76,27 @@ class TemplateAssessmentAgent(AcademicAssessmentAgent):
             )
 
         if hits:
+            actions = {
+                "attendance_anomaly": "核对缺勤节次、请假凭证与销假结果",
+                "credit_progress_lag": "核对学分缺口并列出待补课程",
+                "score_decline": "比较相邻学期的课程成绩，确定复习重点",
+                "repeated_retake": "逐门核实重修报名和考核日期",
+                "repeated_remedial": "确认补考科目并安排考前复习",
+                "multiple_failed_courses": "确认未通过课程的补考或重修方式",
+                "core_course_failure": "优先联系核心课任课教师安排答疑",
+            }
+            steps = [actions[item.type] for item in hits if item.type in actions]
+            failed = [c.course_name for c in context.profile.course_facts if c.passed is False]
+            if failed:
+                steps.insert(0, "逐门核实" + "、".join(failed[:3]) + "的补修资格")
+            if any(item.type == "attendance_anomaly" for item in hits) and failed:
+                steps.insert(0, "对照未通过课程和缺勤记录，与学生核对原因")
             recommendations.append(
                 Recommendation(
                     priority=len(recommendations) + 1,
-                    action="与学生共同制定短期课程改进计划",
-                    reason="将已识别问题转化为可跟踪目标",
+                    action="，".join(steps[:3]) or "与学生共同制定短期课程改进计划",
+                    reason="，".join(f"{item.conclusion}（实测 {item.actual_value:g}，条件 {item.threshold}）"
+                                    for item in hits if item.actual_value is not None) or "核对命中指标",
                     related_evidence=[item.finding_id for item in hits],
                     follow_up=FollowUpPlan(days_after_review=14, goal="按关联问题逐项检查约定的课程改进目标"),
                 )

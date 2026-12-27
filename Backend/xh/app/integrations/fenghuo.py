@@ -3,14 +3,29 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from datetime import datetime, timezone
 from uuid import uuid4
+from threading import RLock
+from app.data.terms import normalize_term
 
 from app.config import Settings
+from app.errors import AppError
 from app.domain.fenghuo import RuleSet, evaluate_rules
 from app.domain.fenghuo_policy import DEMO_RULES, DEMO_VERSION, TITLE, VERSION, risk_policy
 from app.schemas.integrations import FenghuoRequest
 from app.schemas.responses import WarningResult
 from app.storage.fenghuo_rule_store import RuleStore
 from app.storage.warning_store import WarningRecord, WarningStore
+
+
+_detection_lock = RLock()
+_last = {}
+
+
+def forget_released(directory, student_id, record_id):
+    """An identical finding after a verified clearance starts a new incident."""
+    with _detection_lock:
+        for key, (_, rid) in list(_last.items()):
+            if key[:2] == (directory.resolve(), student_id) and rid == record_id:
+                del _last[key]
 
 
 class FenghuoAdapter(ABC):
@@ -48,6 +63,26 @@ class LocalFenghuoAdapter(FenghuoAdapter):
 
     def detect(self, request: FenghuoRequest) -> WarningResult:
         warning = self.evaluate(facts=request.facts, term=request.term)
+        with _detection_lock:
+            key = (self.settings.var_dir.resolve(), request.student_id, normalize_term(request.term or ""))
+            signature = warning.model_dump_json(exclude={"record_id"})
+            prior = _last.get(key)
+            if warning.triggered and prior and prior[0] == signature:
+                try:
+                    stored = WarningStore(self.settings.var_dir).get(prior[1])
+                except AppError as exc:
+                    if exc.status_code != 404:
+                        raise
+                else:
+                    return stored.warning
+            saved = self._save(request, warning)
+            if saved.triggered:
+                _last[key] = (saved.model_dump_json(exclude={"record_id"}), saved.record_id)
+            else:
+                _last.pop(key, None)
+            return saved
+
+    def _save(self, request, warning):
         warning.record_id = uuid4().hex
         saved = WarningStore(self.settings.var_dir).save(
             WarningRecord(
